@@ -71,7 +71,7 @@ export default async function LoginPage({ params }: PageProps<"/[locale]/login">
   const s = t.auth.showcase;
   return (
     // Columns are pinned left to right (the showcase stays on the left in Arabic too); each side keeps the page direction inside.
-    <div className="grid flex-1 grid-cols-1 md:min-h-dvh md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:[direction:ltr]">
+    <div className="grid flex-1 grid-cols-1 md:min-h-dvh md:grid-cols-[39%_minmax(0,1fr)] 2xl:grid-cols-[46%_minmax(0,1fr)] md:[direction:ltr]">
       <aside
         dir={locale === "ar" ? "rtl" : "ltr"}
         aria-labelledby="showcase-title"
@@ -116,12 +116,13 @@ export default async function LoginPage({ params }: PageProps<"/[locale]/login">
           <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />
         </header>
         <main id="main" className="flex flex-1 items-start justify-center px-4 pt-8 pb-12 md:items-center md:pt-0">
-          <div className="rise-in flex w-full max-w-md flex-col gap-6" style={delay(120)}>
-            <div className="flex flex-col gap-1">
-              <p className="text-sm font-medium text-fg-muted">{t.auth.welcome}</p>
-              <h1 className="text-3xl font-bold">{t.auth.signInTitle}</h1>
-            </div>
-            <Card className="flex flex-col gap-4 p-6 shadow-lg md:p-8">
+          {/* nShare: a 592px card (radius 24) holding the eyebrow, the title and the form. */}
+          <div className="rise-in flex w-full max-w-[592px] flex-col" style={delay(120)}>
+            <Card className="flex flex-col gap-6 rounded-xl p-6 md:p-10">
+              <div className="flex flex-col gap-1">
+                <p className="eyebrow text-brand-ink">{t.auth.welcome}</p>
+                <h1 className="text-3xl font-extrabold">{t.auth.signInTitle}</h1>
+              </div>
               <Suspense fallback={<Spinner label={t.auth.checking} />}>
                 <SignInFlow locale={locale} text={t.auth} errors={t.errors} twoFactor={{ text: t.controlPlane.twoFactor, errors: t.errors }} />
               </Suspense>
