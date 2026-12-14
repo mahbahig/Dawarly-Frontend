@@ -3,7 +3,7 @@
 The resume point. Read this first in every session; update it last.
 
 **Current unit:** Platform transformation (Backend `spec/platform/`). Phases 1 (UI refactor) and 2 (system roles, Administrators page) done.
-**Next step:** Phase 3 (support tickets, disputes, audit centre, feature flags, configuration), Backend first. F9 (shop orders) is paused in `git stash` ("F9 shop orders WIP").
+**Next step:** finish the nShare redesign of the remaining pages, then Phase 3 continues with disputes (tickets done). F9 (shop orders) is paused in `git stash` ("F9 shop orders WIP").
 
 ## Units
 
@@ -35,6 +35,13 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-14: nShare design replication
+
+- nShare inspected read-only (an Employee account: its admin pages were not reachable), measured spec and 20 masked screenshots in docs/design-reference/.
+- Tokens, shell, primitives, dashboards (buyer, shop, Control Plane), sign-in and settings layouts rebuilt on nShare's structure in Dawarly's palette; deviations recorded in the spec.
+- Mahmoud's review round: sidebar header and scrollbar side, rail dividers, profile hover, pointer cursors, language only in settings when signed in, admin 2FA on the sign-in page with a QR code, code boxes for every one-time code, /dashboard start with /home always reachable.
+- Next: the remaining shop pages (offer form, imports, staff) and the buyer detail pages against the reference; then Phase 3 continues with disputes (paused when this directive arrived; nothing was written for it yet).
 
 ### 2026-12-14: UI/UX transformation, Phase 1
 
