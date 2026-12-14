@@ -51,6 +51,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html
       lang={locale}
+      data-scroll-behavior="smooth"
       dir={directionOf(locale)}
       className={`${plexArabic.variable} ${plexMono.variable} antialiased`}
     >

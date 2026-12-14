@@ -28,16 +28,16 @@ export function SiteHeader({ locale, t }: Props) {
               ["#faq", l.faq],
             ] as const
           ).map(([href, label]) => (
-            <a key={href} href={href} className="inline-flex min-h-11 items-center rounded-md px-3 text-fg hover:bg-surface-muted">
+            <a key={href} href={href} className="nav-link">
               {label}
             </a>
           ))}
         </nav>
         <div className="flex items-center gap-1">
-          <Link href={`/search`} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted">
+          <Link href="/search" className="nav-link">
             {t.search.navLabel}
           </Link>
-          <Link href={`/sign-in`} className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-brand hover:bg-surface-muted">
+          <Link href="/sign-in" className="nav-link font-medium text-brand">
             {t.auth.signIn}
           </Link>
           <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />

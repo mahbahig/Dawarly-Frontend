@@ -36,6 +36,14 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 
 Newest first.
 
+### 2026-12-14: navbar motion and sign-in redesign (Mahmoud's request)
+
+- In-page navbar links scroll smoothly (`scroll-behavior: smooth`, `data-scroll-behavior="smooth"` so route changes jump as before; off for reduced motion).
+- Navbar links (`.nav-link`): brand colour and an accent underline that grows from the reading start, mirrored in RTL; an inverse tone for dark surfaces.
+- Sign-in page: split screen with a Three.js showcase (two interlocking gears at their true ratio, accent particles, pointer tilt), headline and trust points; a band above the form on phones. Colours come from tokens. Three.js loads in the browser after the page, renders one still frame for reduced motion, pauses in hidden tabs, and leaves the CSS gradient without WebGL.
+- New dependency: `three` 0.187.0 (MIT; maintained by mrdoob and Mugen87, last release 2026-10), pinned exactly because 0.x minors can break; `@types/three` (dev). Reason: requested animation. Loaded only by the sign-in page.
+- Evidence: lint and typecheck clean; unit 191 passed; Playwright 96 passed (sign-in accessibility checks in both languages); screenshots checked on desktop and phone, Arabic and English.
+
 ### 2026-12-14: language without /ar and /en in the URL (Mahmoud's request)
 
 - URLs no longer carry the language. The choice is saved in the `dawarly_locale` cookie (a cookie, not localStorage, so the server renders the right language and direction). `proxy.ts` rewrites to the internal `app/[locale]` routes. `/en/…` and `/ar/…` links save the choice and redirect to the clean URL, so old links and the switch work without JavaScript.

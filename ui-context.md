@@ -102,9 +102,14 @@ Touch targets: at least 44 × 44 px (48 px in the rider app).
 | --- | --- |
 | `--duration-fast` | 120ms |
 | `--duration-base` | 200ms |
+| `--duration-slow` | 360ms (decorative: nav underline, entrances) |
 | `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` |
 
 Respect `prefers-reduced-motion`: no non-essential animation.
+
+- In-page links scroll smoothly (`scroll-behavior: smooth` on `<html>`, with `data-scroll-behavior="smooth"` so Next.js skips it on route changes).
+- Navbar links use `.nav-link`: brand colour plus an accent underline that grows from the reading start on hover and focus.
+- The sign-in page has a Three.js showcase (`AuthShowcase`). It renders one still frame for reduced motion, pauses when the tab is hidden, and falls back to the CSS gradient without WebGL.
 
 ## Implementation in `globals.css`
 

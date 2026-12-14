@@ -17,6 +17,8 @@ interface SwitchProps {
   /** Accessible description, written in the other language. */
   switchLabel: string;
   className?: string;
+  /** "inverse" on dark brand surfaces. */
+  tone?: "default" | "inverse";
 }
 
 export function LanguageSwitch(props: SwitchProps) {
@@ -29,7 +31,7 @@ export function LanguageSwitch(props: SwitchProps) {
  * request data, so the switch streams in and this link to the other
  * language's home page shows until then (Cache Components).
  */
-export function LanguageLink({ locale, label, switchLabel, className, href }: SwitchProps & { href?: string }) {
+export function LanguageLink({ locale, label, switchLabel, className, tone = "default", href }: SwitchProps & { href?: string }) {
   const target = otherLocale(locale);
   return (
     <a
@@ -38,7 +40,7 @@ export function LanguageLink({ locale, label, switchLabel, className, href }: Sw
       lang={target}
       aria-label={switchLabel}
       className={cx(
-        "inline-flex min-h-11 items-center rounded-md px-3 font-medium text-brand transition-colors duration-200 hover:bg-surface-muted",
+        "nav-link font-medium", tone === "inverse" ? "nav-link-inverse" : "text-brand",
         className,
       )}
     >

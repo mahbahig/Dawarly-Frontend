@@ -31,16 +31,16 @@ export function AppHeader({ locale, t }: { locale: Locale; t: Messages }) {
         </Link>
         {/* On phones the links take their own row under the brand and language switch. */}
         <nav aria-label={t.auth.account} className="order-last -mx-3 flex w-full flex-wrap gap-x-1 md:order-none md:mx-0 md:w-auto">
-          <Link href={`/search`} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted">
+          <Link href="/search" className="nav-link">
             {t.search.navLabel}
           </Link>
-          <Link href={`/garage`} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted">
+          <Link href="/garage" className="nav-link">
             {t.garage.navLabel}
           </Link>
-          <Link href={`/account`} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted">
+          <Link href="/account" className="nav-link">
             {t.auth.account}
           </Link>
-          <Link href={`/shop`} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted">
+          <Link href="/shop" className="nav-link">
             {t.auth.shopTitle}
           </Link>
         </nav>
