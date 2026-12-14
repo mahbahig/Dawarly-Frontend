@@ -2,8 +2,8 @@
 
 The resume point. Read this first in every session; update it last.
 
-**Current unit:** none (F2 done)
-**Next step:** F3 (landing page) and F4 (auth) wait on Backend B5/B2; their UI can be built against the API contracts in the specs.
+**Current unit:** none (F3 done)
+**Next step:** F4 (auth: phone OTP sign-in); Backend B2 is done, so it can run against the real API.
 
 ## Units
 
@@ -14,7 +14,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F0 | Scaffold Next.js app and project docs | Done | — | — |
 | F1 | Foundation: design tokens, UI primitives, test harness, CI, security headers | Done | [F01](spec/implemented/F01-foundation-design-tokens.md) | F0 |
 | F2 | Arabic/English and RTL | Done | [F02](spec/implemented/F02-i18n-rtl.md) | F1 |
-| F3 | Landing page and sign-up forms | Not started | [F03](spec/planned/F03-landing-page.md) | F2, Backend B5 |
+| F3 | Landing page and sign-up forms | Done (copy is a draft) | [F03](spec/implemented/F03-landing-page.md) | F2, Backend B5 |
 | F4 | Auth: phone OTP sign-in, session, route guards | Not started | [F04](spec/planned/F04-auth.md) | F2, Backend B2 |
 | F5 | Buyer garage and vehicle picker | Not started | [F05](spec/planned/F05-garage.md) | F4, Backend B6 |
 | F6 | Search and part pages | Not started | [F06](spec/planned/F06-search-part-pages.md) | F5, Backend B10 |
@@ -35,6 +35,13 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-14: F3 landing page
+
+- Static landing page in both languages with shop and rider sign-up forms posting to `POST /v1/leads`; new `Select`, `Checkbox`, `RadioGroup`; escaped JSON-LD component; `NEXT_PUBLIC_SITE_URL` added to `.env.example`.
+- Lesson: with Cache Components, `new Date()` in a prerendered page fails the build; keep build-time dates out of static pages.
+- Evidence: lint and typecheck clean; vitest 105 passed; Playwright 36 passed (axe on `/ar` and `/en`); LCP about 0.7–0.8 s on throttled mobile.
+- Copy is a draft for Mahmoud (spec F03, Open questions).
 
 ### 2026-12-14: F2 Arabic/English and RTL
 

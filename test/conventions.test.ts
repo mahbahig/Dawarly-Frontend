@@ -52,7 +52,7 @@ describe("conventions", () => {
     expect(offenders(/\b(localStorage|sessionStorage)\b/)).toEqual([]);
   });
 
-  it("does not use dangerouslySetInnerHTML", () => {
-    expect(offenders(/dangerouslySetInnerHTML/)).toEqual([]);
+  it("does not use dangerouslySetInnerHTML (except the escaping JSON-LD component)", () => {
+    expect(offenders(/dangerouslySetInnerHTML/).filter((f) => f !== "components/seo/JsonLd.tsx")).toEqual([]);
   });
 });

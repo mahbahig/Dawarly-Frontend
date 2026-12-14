@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   if (!isLocale(locale)) return {};
   const t = await getDictionary(locale);
   return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
     title: { default: t.meta.title, template: `%s | ${t.common.brand}` },
     description: t.meta.description,
     alternates: {

@@ -31,7 +31,7 @@ test.describe("locale routing", () => {
     await page.goto("/ar");
     await page.getByRole("link", { name: "Switch to English" }).click();
     await expect(page).toHaveURL(/\/en$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dawarly");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/spare parts/);
 
     // Visiting / again returns to the remembered language.
     await page.goto("/");
@@ -39,7 +39,7 @@ test.describe("locale routing", () => {
 
     await page.getByRole("link", { name: "التبديل إلى العربية" }).click();
     await expect(page).toHaveURL(/\/ar$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("دورلي");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/قطع غيار/);
   });
 
   test("each locale has its own title, description and hreflang links", async ({ page }) => {
