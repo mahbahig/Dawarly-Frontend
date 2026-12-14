@@ -41,7 +41,7 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
  */
 export async function requireUser(locale: Locale, currentPath: string): Promise<User> {
   const user = await getCurrentUser();
-  if (!user) redirect(signInPath(locale, currentPath));
+  if (!user) redirect(signInPath(currentPath));
   return user;
 }
 

@@ -56,14 +56,14 @@ describe("SignInFlow", () => {
   });
 
   it("returns straight to the requested page when the session can be renewed", async () => {
-    search = new URLSearchParams({ next: "/en/shop" });
+    search = new URLSearchParams({ next: "/shop" });
     api({ "/auth/refresh": [{ status: 200, body: { user } }] });
     renderFlow();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/en/shop"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"));
   });
 
   it("signs in with phone and code, then goes to the requested page", async () => {
-    search = new URLSearchParams({ next: "/en/shop" });
+    search = new URLSearchParams({ next: "/shop" });
     const calls = api({
       "/auth/refresh": [err(401, "UNAUTHENTICATED")],
       "/auth/otp/request": [{ status: 202, body: { expiresInSeconds: 300, resendAfterSeconds: 60 } }],
@@ -80,7 +80,7 @@ describe("SignInFlow", () => {
 
     await userEvent.type(code, "١٢٣٤٥٦");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/en/shop"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"));
     expect(refresh).toHaveBeenCalled();
     expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/otp/request", "/auth/otp/verify"]);
     expect(calls[1].body).toEqual({ phone: "+201012345678", locale: "en" });
@@ -91,7 +91,7 @@ describe("SignInFlow", () => {
     search = new URLSearchParams({ next: "https://evil.example" });
     api({ "/auth/refresh": [{ status: 200, body: { user } }] });
     renderFlow();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/en/account"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/account"));
   });
 
   it("checks the phone before asking the API", async () => {

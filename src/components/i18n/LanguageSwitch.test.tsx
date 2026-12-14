@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LanguageSwitch } from "./LanguageSwitch";
 
-const pathname = vi.hoisted(() => ({ value: "/ar/parts/oil-filter" }));
+const pathname = vi.hoisted(() => ({ value: "/parts/oil-filter" }));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname.value,
@@ -19,7 +19,7 @@ describe("LanguageSwitch", () => {
   });
 
   it("switches English back to Arabic", () => {
-    pathname.value = "/en";
+    pathname.value = "/";
     render(<LanguageSwitch locale="en" label="العربية" switchLabel="التبديل إلى العربية" />);
     expect(screen.getByRole("link")).toHaveAttribute("href", "/ar");
   });

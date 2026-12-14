@@ -4,7 +4,12 @@ export type Locale = (typeof LOCALES)[number];
 /** Arabic first (ui-context: Principles). */
 export const DEFAULT_LOCALE: Locale = "ar";
 
-/** Remembers the visitor's last language; set by proxy.ts. Not sensitive. */
+/**
+ * The visitor's language. URLs carry no language: proxy.ts reads this cookie
+ * (then Accept-Language, then Arabic) and serves the page in that language.
+ * A cookie, not localStorage, because the server renders the page (text, lang
+ * and dir) before any script runs. Not sensitive.
+ */
 export const LOCALE_COOKIE = "dawarly_locale";
 
 export function isLocale(value: unknown): value is Locale {
@@ -47,10 +52,19 @@ export function localeFromPathname(pathname: string): Locale | null {
   return isLocale(first) ? first : null;
 }
 
-/** Swaps (or adds) the locale prefix of a pathname, keeping the rest. */
-export function switchLocaleInPathname(pathname: string, target: Locale): string {
+/** Removes a locale prefix, if any: "/en/parts" → "/parts", "/en" → "/". */
+export function stripLocale(pathname: string): string {
   const current = localeFromPathname(pathname);
-  const rest = current ? pathname.slice(current.length + 1) : pathname;
-  const tail = rest === "/" ? "" : rest;
-  return `/${target}${tail}`;
+  if (!current) return pathname || "/";
+  return pathname.slice(current.length + 1) || "/";
+}
+
+/**
+ * The link that switches language on the current page: "/en/parts/1". The
+ * proxy saves the choice in the cookie and redirects to the clean URL, so it
+ * works without JavaScript.
+ */
+export function languageSwitchPath(pathname: string, target: Locale): string {
+  const rest = stripLocale(pathname);
+  return `/${target}${rest === "/" ? "" : rest}`;
 }

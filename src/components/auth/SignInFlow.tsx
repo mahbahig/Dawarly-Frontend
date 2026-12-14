@@ -39,7 +39,7 @@ function useCountdown(until: number | null, initial: number): number {
  */
 export function SignInFlow({ locale, text, errors }: { locale: Locale; text: SignInText; errors: Record<string, string> }) {
   const router = useRouter();
-  const next = safeNextPath(useSearchParams().get("next"), locale);
+  const next = safeNextPath(useSearchParams().get("next"));
 
   const [step, setStep] = useState<Step>("checking");
   const [phone, setPhone] = useState<string | null>(null);

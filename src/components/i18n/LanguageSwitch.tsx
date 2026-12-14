@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { otherLocale, switchLocaleInPathname, type Locale } from "@/lib/i18n/config";
+import { languageSwitchPath, otherLocale, type Locale } from "@/lib/i18n/config";
 import { cx } from "@/lib/cx";
 
 /**
- * Links to the same page in the other language. A plain link, so it works
- * without JavaScript; proxy.ts remembers the choice in a cookie.
+ * Shows the same page in the other language. Links to "/en/<page>": proxy.ts
+ * saves the choice in the language cookie and redirects to the clean URL.
+ * A plain <a>, not next/link: a full page load is needed so <html lang dir>
+ * and every server-rendered text change, and it works without JavaScript.
  */
 interface SwitchProps {
   locale: Locale;
@@ -19,8 +20,8 @@ interface SwitchProps {
 }
 
 export function LanguageSwitch(props: SwitchProps) {
-  const pathname = usePathname() ?? `/${props.locale}`;
-  return <LanguageLink {...props} href={switchLocaleInPathname(pathname, otherLocale(props.locale))} />;
+  const pathname = usePathname() ?? "/";
+  return <LanguageLink {...props} href={languageSwitchPath(pathname, otherLocale(props.locale))} />;
 }
 
 /**
@@ -31,18 +32,17 @@ export function LanguageSwitch(props: SwitchProps) {
 export function LanguageLink({ locale, label, switchLabel, className, href }: SwitchProps & { href?: string }) {
   const target = otherLocale(locale);
   return (
-    <Link
+    <a
       href={href ?? `/${target}`}
       hrefLang={target}
       lang={target}
       aria-label={switchLabel}
-      prefetch={false}
       className={cx(
-        "inline-flex min-h-11 items-center rounded-md px-3 font-medium text-brand hover:bg-surface-muted",
+        "inline-flex min-h-11 items-center rounded-md px-3 font-medium text-brand transition-colors duration-200 hover:bg-surface-muted",
         className,
       )}
     >
       {label}
-    </Link>
+    </a>
   );
 }

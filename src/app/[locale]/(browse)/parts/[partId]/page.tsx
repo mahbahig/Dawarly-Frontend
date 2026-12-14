@@ -34,11 +34,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/parts/[p
   if (!part) return { robots: { index: false } };
   const title = nameIn(locale, part);
   const description = describe(part, locale, t);
-  const path = (l: Locale) => `/${l}/parts/${part.id}`;
+  const path = `/parts/${part.id}`;
   return {
     title,
     description,
-    alternates: { canonical: path(locale), languages: Object.fromEntries(LOCALES.map((l) => [l, path(l)])) },
+    alternates: { canonical: path },
     openGraph: {
       type: "website",
       siteName: t.common.brand,
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/parts/[p
       description,
       locale: OG_LOCALE[locale],
       alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
-      url: path(locale),
+      url: path,
     },
     twitter: { card: "summary", title, description },
   };
@@ -80,7 +80,7 @@ async function PartContent({ locale, t, params }: { locale: Locale; t: Messages;
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <nav aria-label={t.part.category} className="text-sm">
-          <Link href={searchHref(locale, { q: "", categoryId: part.category.id, page: 1 })} className="text-brand underline-offset-2 hover:underline">
+          <Link href={searchHref({ q: "", categoryId: part.category.id, page: 1 })} className="text-brand underline-offset-2 hover:underline">
             {nameIn(locale, part.category)}
           </Link>
         </nav>

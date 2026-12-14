@@ -2,28 +2,29 @@ import { describe, expect, it } from "vitest";
 import { safeNextPath, signInPath } from "./next-path";
 
 describe("safeNextPath", () => {
-  it.each(["/ar/account", "/ar/shop?tab=orders", "/ar"])("keeps %s", (path) => {
-    expect(safeNextPath(path, "ar")).toBe(path);
+  it.each(["/account", "/shop?tab=orders", "/", "/search?q=x"])("keeps %s", (path) => {
+    expect(safeNextPath(path)).toBe(path);
   });
 
   it.each([
     null,
     "",
-    "https://evil.example/ar/account",
+    "account",
+    "https://evil.example/account",
     "//evil.example/ar",
-    "/ar//evil.example",
+    "/account//evil.example",
     "/\\evil.example",
-    "/ar/\\evil.example",
+    "/shop/\\evil.example",
     "javascript:alert(1)",
-    "/en/account",
-    "/ar/sign-in?next=/ar/account",
-    "/ar/account\n",
-    `/ar/${"a".repeat(600)}`,
+    "/sign-in",
+    "/sign-in?next=/account",
+    "/account\n",
+    `/${"a".repeat(600)}`,
   ])("replaces %j with the account page", (path) => {
-    expect(safeNextPath(path, "ar")).toBe("/ar/account");
+    expect(safeNextPath(path)).toBe("/account");
   });
 
   it("builds an encoded sign-in link", () => {
-    expect(signInPath("en", "/en/shop?x=1&y=2")).toBe("/en/sign-in?next=%2Fen%2Fshop%3Fx%3D1%26y%3D2");
+    expect(signInPath("/shop?x=1&y=2")).toBe("/sign-in?next=%2Fshop%3Fx%3D1%26y%3D2");
   });
 });

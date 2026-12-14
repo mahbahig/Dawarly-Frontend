@@ -16,7 +16,7 @@ export function SiteHeader({ locale, t }: Props) {
   return (
     <header className="border-b border-border bg-surface">
       <div className={`${container} flex min-h-16 items-center justify-between gap-4`}>
-        <Link href={`/${locale}`} className="text-xl font-bold text-brand">
+        <Link href="/" className="text-xl font-bold text-brand">
           {t.common.brand}
         </Link>
         <nav aria-label={t.common.brand} className="hidden gap-1 md:flex">
@@ -34,10 +34,10 @@ export function SiteHeader({ locale, t }: Props) {
           ))}
         </nav>
         <div className="flex items-center gap-1">
-          <Link href={`/${locale}/search`} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted">
+          <Link href={`/search`} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted">
             {t.search.navLabel}
           </Link>
-          <Link href={`/${locale}/sign-in`} className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-brand hover:bg-surface-muted">
+          <Link href={`/sign-in`} className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-brand hover:bg-surface-muted">
             {t.auth.signIn}
           </Link>
           <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />

@@ -9,7 +9,7 @@ One Next.js app (App Router, TypeScript) serving the landing page and every web 
 | Framework | Next.js 16 (App Router), React 19 | Installed version is newer than most training data: read `node_modules/next/dist/docs/` before using an API |
 | Language | TypeScript, strict | |
 | Styling | Tailwind CSS 4, tokens from [ui-context.md](ui-context.md) as CSS variables | Logical properties only (RTL) |
-| i18n | Locale segment `/[locale]` (`ar` default, `en`), `proxy.ts` for locale detection | Next 16 renamed Middleware to Proxy; see `node_modules/next/dist/docs/app/guides/internationalization.md`. Library (next-intl or similar) chosen in unit F2. |
+| i18n | URLs carry no language. The language is a cookie (`dawarly_locale`; then Accept-Language; then `ar`); `proxy.ts` rewrites each request to the internal `app/[locale]` route | Next 16 renamed Middleware to Proxy; see `node_modules/next/dist/docs/app/guides/internationalization.md`. Library (next-intl or similar) chosen in unit F2. |
 | Server data | Server Components fetch from the API | Cache only public catalog data; never cache user, cart, order, stock or price-at-checkout data |
 | Client data | TanStack Query (proposed, confirm in F1) | Mutations, polling, optimistic UI where safe |
 | Forms and validation | React Hook Form + Zod | Zod schemas mirror the Backend contract |
@@ -38,7 +38,7 @@ src/
   lib/auth/               session helpers, route guards
   lib/i18n/               messages/ar.json, messages/en.json, formatters
   lib/validation/         Zod schemas (contract with the Backend)
-  proxy.ts                locale detection and redirects
+  proxy.ts                language from cookie, rewrite to app/[locale], /en|/ar → save choice and redirect
 ```
 
 ## Data flow
@@ -57,9 +57,9 @@ Browser ──► Next.js (Server Components / Route Handlers) ──► NestJS 
 - **Cookies.** The API sets `dawarly_at` (access, path `/`, 15 min) and `dawarly_rt` (refresh, path `/v1/auth`), both httpOnly, SameSite=Lax. The browser sends them to the API with `credentials: "include"`.
 - **Server-side reads.** `src/lib/auth/server.ts` is the only place that reads the session: it forwards `dawarly_at` (and nothing else) to `GET /v1/auth/me` and `GET /v1/me/organizations`, once per request (`React.cache`). Pages read it inside `<Suspense>` so their static shell still prerenders. A 401 means signed out; any other failure is an error, never a silent sign-out.
 - **Hosting requirement.** The Next.js server only receives `dawarly_at` if the API and the site share a cookie domain: in production set the API's `AUTH_COOKIE_DOMAIN` to the parent domain (for example `.dawarly.com` with `api.dawarly.com` and `dawarly.com`). Locally both run on `localhost`, where cookies are shared across ports.
-- **Renewal.** The refresh cookie never reaches the site (its path is `/v1/auth` on the API), so the server cannot renew a session. Instead, private pages without a valid session redirect to `/{locale}/sign-in?next=…`; the sign-in page first calls `POST /v1/auth/refresh` from the browser and, if that works, goes straight back. Client calls that need a session use `withSessionRefresh` (refresh once on 401, retry once).
+- **Renewal.** The refresh cookie never reaches the site (its path is `/v1/auth` on the API), so the server cannot renew a session. Instead, private pages without a valid session redirect to `/sign-in?next=…`; the sign-in page first calls `POST /v1/auth/refresh` from the browser and, if that works, goes straight back. Client calls that need a session use `withSessionRefresh` (refresh once on 401, retry once).
 - **Guards.** `src/proxy.ts` redirects private areas (`PRIVATE_AREAS`) to sign-in when the access cookie is missing; this is only a shortcut. Each private page calls `requireUser` (and, for shop pages, checks memberships) and the API enforces everything again. Rider and admin areas will add their role checks to the same helpers when those API roles exist (B13, B15).
-- **Redirect safety.** `?next=` is accepted only for paths inside the same locale (`safeNextPath`), so it cannot send people to another site.
+- **Redirect safety.** `?next=` is accepted only for paths on this site (`safeNextPath`), so it cannot send people to another site.
 
 ## Catalog and search (F6)
 
@@ -68,7 +68,15 @@ Browser ──► Next.js (Server Components / Route Handlers) ──► NestJS 
 - **URLs are the state.** Search filters live only in the URL; `src/lib/catalog/search-params.ts` parses them (dropping bad values) and builds URLs. Forms are GET forms, so they work before hydration, and the proxy redirects a submitted form to the clean URL. A buyer's active vehicle is added to the URL explicitly, never applied silently, so a shared link shows everyone the same results.
 - **Status codes.** With Cache Components, a missing part is found after the shell is sent: status 200 plus `noindex`. For real 404s, check existence in the proxy or add `generateStaticParams` (open decision for F13 with the real catalog size).
 - **Photos.** Offer photos are signed, short-lived API links (`/v1/files/…`), shown with `<img>` (not the image optimiser, which would cache them); CSP `img-src` allows the API origin.
-- **Proxy and prefetches.** The proxy skips link prefetches (`missing: next-router-prefetch`). Pages never rely on the proxy for security, and prefetches must not change the language cookie.
+- **Proxy and prefetches.** Every page request, prefetches included, goes through the proxy, because each URL needs the rewrite to its language route. Pages never rely on the proxy for security. Prefetches cannot change the language: a clean URL only reads the cookie (it is set only when missing), and the language switch is a plain `<a>`, never prefetched.
+
+## Language (no locale in the URL)
+
+- **One URL per page.** `/search` and `/parts/…` carry no language. The proxy picks the language (cookie `dawarly_locale`, then Accept-Language, then Arabic) and rewrites to the internal `app/[locale]/…` route, so pages still get `params.locale`.
+- **Why a cookie, not localStorage.** The server renders the text, `lang` and `dir` before any script runs; it cannot read localStorage.
+- **Switching.** The switch links to `/en/<page>` or `/ar/<page>`. The proxy saves the choice in the cookie (one year) and redirects to the clean URL. A plain `<a>`, so the full page reloads with the new `lang`/`dir`, and it works without JavaScript. Old prefixed links keep working the same way.
+- **Search engines.** No per-language URLs, so no `hreflang` alternates; canonicals are unprefixed. Crawlers usually send no cookie or Accept-Language, so they index the Arabic version.
+- **Caching.** Next's caches are keyed by the internal `/ar` or `/en` path. A CDN in front must vary on the `dawarly_locale` cookie (deployment item).
 
 ## Invariants
 

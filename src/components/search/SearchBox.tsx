@@ -7,7 +7,6 @@ import type { Messages } from "@/lib/i18n/messages/ar";
  * any JavaScript loads. Suggestions are common part names (no request).
  */
 export function SearchBox({
-  locale,
   t,
   suggestions,
   defaultValue = "",
@@ -27,7 +26,7 @@ export function SearchBox({
 }) {
   const id = useId();
   return (
-    <form role="search" action={`/${locale}/search`} method="get" className="flex w-full flex-wrap gap-2">
+    <form role="search" action={`/search`} method="get" className="flex w-full flex-wrap gap-2">
       {vehicle && <input type="hidden" name="vehicle" value={vehicle} />}
       <label htmlFor={`${id}-q`} className="sr-only">
         {t.label}

@@ -41,11 +41,11 @@ export function SearchFilterForm({
   if (current && !vehicleOptions.some((o) => o.value === current)) vehicleOptions.unshift({ value: current, label: f.chosenVehicle });
 
   return (
-    <form action={`/${locale}/search`} method="get" aria-label={f.title} className="flex flex-col gap-4">
+    <form action={`/search`} method="get" aria-label={f.title} className="flex flex-col gap-4">
       <input type="hidden" name="q" value={filters.q} />
       <Select name="vehicle" label={f.vehicle} placeholder={f.anyVehicle} options={vehicleOptions} defaultValue={current} />
       {vehicles.length === 0 && (
-        <Link href={signedIn ? `/${locale}/garage` : `/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/garage`)}`} className="-mt-2 text-sm text-brand underline-offset-2 hover:underline">
+        <Link href={signedIn ? `/garage` : `/sign-in?next=${encodeURIComponent(`/garage`)}`} className="-mt-2 text-sm text-brand underline-offset-2 hover:underline">
           {f.addVehicle}
         </Link>
       )}
@@ -74,7 +74,7 @@ export function SearchFilterForm({
         <button type="submit" className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover">
           {f.apply}
         </button>
-        <Link href={searchHref(locale, { q: filters.q, page: 1 })} className="inline-flex min-h-11 items-center px-2 text-brand underline-offset-2 hover:underline">
+        <Link href={searchHref({ q: filters.q, page: 1 })} className="inline-flex min-h-11 items-center px-2 text-brand underline-offset-2 hover:underline">
           {f.clear}
         </Link>
       </div>

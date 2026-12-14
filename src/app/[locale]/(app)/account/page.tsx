@@ -29,7 +29,7 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
 }
 
 async function AccountDetails({ locale, t }: { locale: Locale; t: Messages }) {
-  const user = await requireUser(locale, `/${locale}/account`);
+  const user = await requireUser(locale, `/account`);
   return (
     <Card className="flex max-w-md flex-col gap-6 p-5">
       <p>

@@ -36,6 +36,12 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 
 Newest first.
 
+### 2026-12-14: language without /ar and /en in the URL (Mahmoud's request)
+
+- URLs no longer carry the language. The choice is saved in the `dawarly_locale` cookie (a cookie, not localStorage, so the server renders the right language and direction). `proxy.ts` rewrites to the internal `app/[locale]` routes. `/en/…` and `/ar/…` links save the choice and redirect to the clean URL, so old links and the switch work without JavaScript.
+- Trade-offs: no per-language URLs for search engines (no hreflang; crawlers get Arabic). A CDN must vary on the language cookie.
+- Evidence: lint and typecheck clean; unit 190 passed; Playwright 96 passed.
+
 ### 2026-12-14: F6 search and part pages
 
 - Search page driven by the URL (GET forms, clean-URL redirect in the proxy), filters (garage vehicle, category, condition, price), results with fit badges, part request when nothing is found, part page with fitment confidence, live offers with photos, metadata and Product/AggregateOffer JSON-LD in both languages. "Search" in both headers.

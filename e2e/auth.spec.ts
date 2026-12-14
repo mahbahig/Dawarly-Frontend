@@ -14,11 +14,11 @@ async function signIn(page: Page, phone: string, code = "123456") {
 }
 
 test.describe("auth", () => {
-  for (const path of ["/en/account", "/ar/shop", "/en/shop/orders"]) {
+  for (const path of ["/account", "/shop", "/shop/orders"]) {
     test(`signed-out visitors are sent from ${path} to sign-in`, async ({ page }) => {
       await page.goto(path);
       const url = new URL(page.url());
-      expect(url.pathname).toBe(`/${path.split("/")[1]}/sign-in`);
+      expect(url.pathname).toBe("/sign-in");
       expect(url.searchParams.get("next")).toBe(path);
     });
   }
@@ -26,13 +26,13 @@ test.describe("auth", () => {
   test("an expired or fake session cookie is not enough", async ({ page, context }) => {
     await context.addCookies([{ name: "dawarly_at", value: "forged", domain: "localhost", path: "/" }]);
     await page.goto("/en/account");
-    await expect(page).toHaveURL(/\/en\/sign-in\?next=%2Fen%2Faccount$/);
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount$/);
   });
 
   test("a shop owner signs in and returns to the shop page", async ({ page }) => {
     await page.goto("/en/shop");
     await signIn(page, OWNER);
-    await expect(page).toHaveURL(/\/en\/shop$/);
+    await expect(page).toHaveURL(/\/shop$/);
     await expect(page.getByText("El Nour Parts")).toBeVisible();
     await expect(page.getByText("Owner")).toBeVisible();
   });
@@ -40,7 +40,7 @@ test.describe("auth", () => {
   test("a buyer without a shop cannot open the shop pages", async ({ page }) => {
     await page.goto("/en/shop");
     await signIn(page, BUYER);
-    await expect(page).toHaveURL(/\/en\/shop$/);
+    await expect(page).toHaveURL(/\/shop$/);
     await expect(page.getByText("No shop is linked to your account")).toBeVisible();
     await expect(page.getByText("El Nour Parts")).toHaveCount(0);
   });
@@ -48,7 +48,7 @@ test.describe("auth", () => {
   test("no token is readable from JavaScript", async ({ page }) => {
     await page.goto("/en/sign-in");
     await signIn(page, BUYER);
-    await expect(page).toHaveURL(/\/en\/account$/);
+    await expect(page).toHaveURL(/\/account$/);
     const exposed = await page.evaluate(() => ({
       cookie: document.cookie,
       local: Object.keys(localStorage),
@@ -65,7 +65,7 @@ test.describe("auth", () => {
     await expect(page.getByText("That code is wrong. Try again.")).toBeVisible();
     await page.getByLabel(/^Code/).fill("123456");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/en\/account$/);
+    await expect(page).toHaveURL(/\/account$/);
   });
 
   test("a locked number gets the lockout message, in Arabic", async ({ page }) => {
@@ -82,9 +82,9 @@ test.describe("auth", () => {
     await signIn(page, BUYER);
     await expect(page.getByTestId("account-phone")).toHaveText("+201012345678");
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
-    await expect(page).toHaveURL(/\/en$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
     await page.goto("/en/account");
-    await expect(page).toHaveURL(/\/en\/sign-in/);
+    await expect(page).toHaveURL(/\/sign-in/);
   });
 
   test("signing out everywhere ends other devices too", async ({ page, browser }) => {
@@ -98,9 +98,9 @@ test.describe("auth", () => {
     await expect(otherPage.getByTestId("account-phone")).toBeVisible();
 
     await page.getByRole("button", { name: "Sign out on all devices" }).click();
-    await expect(page).toHaveURL(/\/en$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
     await otherPage.reload();
-    await expect(otherPage).toHaveURL(/\/en\/sign-in/);
+    await expect(otherPage).toHaveURL(/\/sign-in/);
     await other.close();
   });
 

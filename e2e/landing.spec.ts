@@ -71,7 +71,7 @@ test.describe("landing page", () => {
 
   test("tells search engines what the page is", async ({ page }) => {
     await page.goto("/en");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /:\d+\/?$/);
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "en_EG");
     const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
     const faq = jsonLd["@graph"].find((node: { "@type": string }) => node["@type"] === "FAQPage");

@@ -12,7 +12,7 @@ import { flattenCategories, getCategories, searchParts } from "@/lib/catalog/ser
 import { hasSearch, parseSearchFilters, searchHref, vehicleValue, type SearchFilters } from "@/lib/catalog/search-params";
 import { SEARCH_SUGGESTIONS } from "@/lib/catalog/suggestions";
 import { fillTemplate } from "@/lib/format";
-import { LOCALES, isLocale, type Locale } from "@/lib/i18n/config";
+import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { vehicleTitle } from "@/lib/vehicles/names";
@@ -27,8 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/search">
     // Result pages are thin and endless: keep them out of the index, follow their links to parts.
     robots: { index: false, follow: true },
     alternates: {
-      canonical: `/${locale}/search`,
-      languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}/search`])),
+      canonical: "/search",
     },
   };
 }
@@ -144,7 +143,7 @@ async function Results({ locale, t, filters, signedIn }: { locale: Locale; t: Me
             text={t.partRequest}
             errors={t.errors as Record<string, string>}
             signedIn={signedIn}
-            signInHref={signInPath(locale, searchHref(locale, filters))}
+            signInHref={signInPath(searchHref(filters))}
             defaults={{
               query: filters.q,
               categoryId: filters.categoryId ?? null,

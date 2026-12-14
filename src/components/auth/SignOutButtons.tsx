@@ -14,7 +14,7 @@ export interface SignOutText {
   working: string;
 }
 
-export function SignOutButtons({ locale, text, errors }: { locale: Locale; text: SignOutText; errors: Record<string, string> }) {
+export function SignOutButtons({ text, errors }: { locale: Locale; text: SignOutText; errors: Record<string, string> }) {
   const router = useRouter();
   const [busy, setBusy] = useState<"one" | "all" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +32,7 @@ export function SignOutButtons({ locale, text, errors }: { locale: Locale; text:
         return;
       }
     }
-    router.replace(`/${locale}`);
+    router.replace("/");
     router.refresh();
   }
 

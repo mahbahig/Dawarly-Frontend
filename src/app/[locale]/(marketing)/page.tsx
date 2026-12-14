@@ -15,8 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
     title: { absolute: t.meta.title },
     description: t.meta.description,
     alternates: {
-      canonical: `/${locale}`,
-      languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])),
+      canonical: "/",
     },
     openGraph: {
       type: "website",
@@ -25,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
       description: t.meta.description,
       locale: OG_LOCALE[locale],
       alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
-      url: `/${locale}`,
+      url: "/",
     },
     twitter: { card: "summary", title: t.meta.title, description: t.meta.description },
   };

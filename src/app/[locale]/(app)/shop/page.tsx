@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Badge, Card, EmptyState, Spinner } from "@/components/ui";
@@ -30,7 +31,7 @@ export default async function ShopPage({ params }: PageProps<"/[locale]/shop">) 
 const VERIFICATION_TONE = { pending: "warning", verified: "success", rejected: "danger", suspended: "danger" } as const;
 
 async function ShopHome({ locale, t }: { locale: Locale; t: Messages }) {
-  await requireUser(locale, `/${locale}/shop`);
+  await requireUser(locale, `/shop`);
   const shops = await getMyOrganizations();
 
   if (shops.length === 0) {
@@ -39,9 +40,9 @@ async function ShopHome({ locale, t }: { locale: Locale; t: Messages }) {
         title={t.auth.noShopTitle}
         description={t.auth.noShopBody}
         action={
-          <a href={`/${locale}#shops`} className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover">
+          <Link href="/#shops" className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover">
             {t.auth.registerShop}
-          </a>
+          </Link>
         }
       />
     );

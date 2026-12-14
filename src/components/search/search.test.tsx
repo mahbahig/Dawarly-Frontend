@@ -25,7 +25,7 @@ describe("SearchBox", () => {
     render(<SearchBox locale="ar" t={ar.search} suggestions={["فلتر زيت"]} defaultValue="تيل" vehicle={`${G}~~2016`} vehicleNote="لمركبتك: كورولا" />);
     const form = screen.getByRole("search");
     expect(form).toHaveAttribute("method", "get");
-    expect(form).toHaveAttribute("action", "/ar/search");
+    expect(form).toHaveAttribute("action", "/search");
     const box = screen.getByRole("combobox", { name: ar.search.label });
     expect(box).toHaveValue("تيل");
     expect(box).toHaveAttribute("maxlength", "100");
@@ -46,14 +46,14 @@ describe("SearchFilterForm", () => {
     render(<SearchFilterForm locale="en" t={en} filters={filters} categories={categories} vehicles={[corolla]} signedIn />);
     const form = screen.getByRole("form", { name: en.search.filters.title });
     expect(form).toHaveAttribute("method", "get");
-    expect(form).toHaveAttribute("action", "/en/search");
+    expect(form).toHaveAttribute("action", "/search");
     expect(form.querySelector('input[type="hidden"][name="q"]')).toHaveValue("pads");
     expect(screen.getByLabelText(en.search.filters.vehicle)).toHaveDisplayValue("Toyota Corolla 2016");
     expect(screen.getByLabelText(en.search.filters.category)).toHaveValue(CHILD);
     expect(screen.getByLabelText(en.search.filters.condition)).toHaveValue("used");
     expect(screen.getByLabelText(en.search.filters.minPrice)).toHaveValue(100);
     expect(screen.getByLabelText(en.search.filters.maxPrice)).toHaveValue(null);
-    expect(screen.getByRole("link", { name: en.search.filters.clear })).toHaveAttribute("href", "/en/search?q=pads");
+    expect(screen.getByRole("link", { name: en.search.filters.clear })).toHaveAttribute("href", "/search?q=pads");
     expect(screen.queryByRole("link", { name: en.search.filters.addVehicle })).toBeNull();
   });
 
@@ -77,9 +77,9 @@ describe("SearchFilterForm", () => {
 
   it("sends buyers without a vehicle to the garage, through sign-in when signed out", () => {
     const { rerender } = render(<SearchFilterForm locale="en" t={en} filters={parseSearchFilters({})} categories={[]} vehicles={[]} signedIn={false} />);
-    expect(screen.getByRole("link", { name: en.search.filters.addVehicle })).toHaveAttribute("href", "/en/sign-in?next=%2Fen%2Fgarage");
+    expect(screen.getByRole("link", { name: en.search.filters.addVehicle })).toHaveAttribute("href", "/sign-in?next=%2Fgarage");
     rerender(<SearchFilterForm locale="en" t={en} filters={parseSearchFilters({})} categories={[]} vehicles={[]} signedIn />);
-    expect(screen.getByRole("link", { name: en.search.filters.addVehicle })).toHaveAttribute("href", "/en/garage");
+    expect(screen.getByRole("link", { name: en.search.filters.addVehicle })).toHaveAttribute("href", "/garage");
   });
 });
 
@@ -94,7 +94,7 @@ describe("SearchResults", () => {
   it("shows each part with its lowest price, offer count, conditions and fit", () => {
     render(<SearchResults locale="en" t={en} hits={[hit({ fit: "check_engine" })]} filters={parseSearchFilters({ q: "pads" })} hasMore={false} />);
     const card = screen.getByTestId("search-result");
-    expect(within(card).getByRole("link", { name: "Front brake pads" })).toHaveAttribute("href", "/en/parts/p1");
+    expect(within(card).getByRole("link", { name: "Front brake pads" })).toHaveAttribute("href", "/parts/p1");
     expect(card).toHaveTextContent(/420\.50/);
     expect(card).toHaveTextContent("2 offers");
     expect(within(card).getByText(en.condition.used)).toBeInTheDocument();
@@ -106,14 +106,14 @@ describe("SearchResults", () => {
     render(
       <SearchResults locale="ar" t={ar} hits={[hit({ offers: { count: 0, minPricePiastres: null, maxPricePiastres: null, conditions: [] } })]} filters={parseSearchFilters({ q: "x" })} hasMore={false} />,
     );
-    expect(screen.getByRole("link", { name: "تيل فرامل أمامي" })).toHaveAttribute("href", "/ar/parts/p1");
+    expect(screen.getByRole("link", { name: "تيل فرامل أمامي" })).toHaveAttribute("href", "/parts/p1");
     expect(screen.getByText(ar.search.noOffers)).toBeInTheDocument();
   });
 
   it("links to the previous and next pages, keeping the filters", () => {
     render(<SearchResults locale="en" t={en} hits={[hit()]} filters={parseSearchFilters({ q: "pads", condition: "new", page: "2" })} hasMore />);
-    expect(screen.getByRole("link", { name: en.search.previous })).toHaveAttribute("href", "/en/search?q=pads&condition=new");
-    expect(screen.getByRole("link", { name: en.search.next })).toHaveAttribute("href", "/en/search?q=pads&condition=new&page=3");
+    expect(screen.getByRole("link", { name: en.search.previous })).toHaveAttribute("href", "/search?q=pads&condition=new");
+    expect(screen.getByRole("link", { name: en.search.next })).toHaveAttribute("href", "/search?q=pads&condition=new&page=3");
   });
 });
 
@@ -126,8 +126,8 @@ describe("PartRequestForm", () => {
   const defaults = { query: "turbo", categoryId: null, generationId: G, variantId: null, year: 2016 };
 
   it("asks signed-out buyers to sign in first", () => {
-    render(<PartRequestForm text={en.partRequest} errors={en.errors} signedIn={false} signInHref="/en/sign-in?next=x" defaults={defaults} />);
-    expect(screen.getByRole("link", { name: en.partRequest.signIn })).toHaveAttribute("href", "/en/sign-in?next=x");
+    render(<PartRequestForm text={en.partRequest} errors={en.errors} signedIn={false} signInHref="/sign-in?next=x" defaults={defaults} />);
+    expect(screen.getByRole("link", { name: en.partRequest.signIn })).toHaveAttribute("href", "/sign-in?next=x");
     expect(screen.queryByRole("form")).toBeNull();
   });
 

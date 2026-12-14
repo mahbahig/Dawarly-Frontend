@@ -80,7 +80,7 @@ export function toApiQuery(filters: SearchFilters, limit: number): Record<string
 }
 
 /** The search page URL for these filters (page 1 is left out). */
-export function searchHref(locale: string, filters: SearchFilters, change: Partial<SearchFilters> = {}): string {
+export function searchHref(filters: SearchFilters, change: Partial<SearchFilters> = {}): string {
   const next = { ...filters, ...change };
   const params = new URLSearchParams();
   const put = (key: string, value: string | number | undefined) => {
@@ -96,7 +96,7 @@ export function searchHref(locale: string, filters: SearchFilters, change: Parti
   put("maxPrice", next.maxPrice);
   if (next.page > 1) put("page", next.page);
   const query = params.toString();
-  return `/${locale}/search${query ? `?${query}` : ""}`;
+  return `/search${query ? `?${query}` : ""}`;
 }
 
 /**
@@ -104,10 +104,10 @@ export function searchHref(locale: string, filters: SearchFilters, change: Parti
  * into its parts, nothing malformed), or null when it is already clean. Used
  * by the proxy to redirect after the filter form is submitted.
  */
-export function canonicalSearchQuery(locale: string, params: URLSearchParams): string | null {
+export function canonicalSearchQuery(params: URLSearchParams): string | null {
   const raw: Raw = {};
   for (const [key, value] of params) if (!(key in raw)) raw[key] = value;
-  const canonical = searchHref(locale, parseSearchFilters(raw)).split("?")[1] ?? "";
+  const canonical = searchHref(parseSearchFilters(raw)).split("?")[1] ?? "";
   const sorted = (query: URLSearchParams) => [...query].map(([k, v]) => `${k}=${v}`).sort().join("&");
   return sorted(params) === sorted(new URLSearchParams(canonical)) ? null : canonical;
 }

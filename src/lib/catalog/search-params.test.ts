@@ -50,11 +50,11 @@ describe("search filters in the URL", () => {
 
   it("round-trips through the URL", () => {
     const filters = parseSearchFilters({ q: "تيل فرامل", generationId: G, condition: "new", page: "3" });
-    const href = searchHref("ar", filters);
-    expect(href).toBe(`/ar/search?q=${encodeURIComponent("تيل فرامل").replace(/%20/g, "+")}&generationId=${G}&condition=new&page=3`);
+    const href = searchHref(filters);
+    expect(href).toBe(`/search?q=${encodeURIComponent("تيل فرامل").replace(/%20/g, "+")}&generationId=${G}&condition=new&page=3`);
     const back = parseSearchFilters(Object.fromEntries(new URL(href, "http://x").searchParams));
     expect(back).toEqual(filters);
-    expect(searchHref("en", filters, { page: 1, condition: undefined })).toBe(`/en/search?q=${"تيل فرامل".replace(" ", "+").replace(/[^\s+]+/g, (s) => encodeURIComponent(s))}&generationId=${G}`);
+    expect(searchHref(filters, { page: 1, condition: undefined })).toBe(`/search?q=${"تيل فرامل".replace(" ", "+").replace(/[^\s+]+/g, (s) => encodeURIComponent(s))}&generationId=${G}`);
   });
 
   it("knows when there is nothing to search for", () => {
@@ -66,14 +66,14 @@ describe("search filters in the URL", () => {
 describe("canonicalSearchQuery", () => {
   it("cleans a submitted filter form and leaves clean URLs alone", () => {
     const submitted = new URLSearchParams({ q: "تيل", vehicle: `${G}~~2016`, categoryId: "", condition: "", minPrice: "", maxPrice: "300" });
-    const clean = canonicalSearchQuery("ar", submitted);
+    const clean = canonicalSearchQuery(submitted);
     expect(new URLSearchParams(clean!)).toEqual(new URLSearchParams({ q: "تيل", generationId: G, year: "2016", maxPrice: "300" }));
-    expect(canonicalSearchQuery("ar", new URLSearchParams(clean!))).toBeNull();
+    expect(canonicalSearchQuery(new URLSearchParams(clean!))).toBeNull();
   });
 
   it("drops unknown and malformed parameters", () => {
-    expect(canonicalSearchQuery("en", new URLSearchParams("q=x&utm=1&page=abc"))).toBe("q=x");
-    expect(canonicalSearchQuery("en", new URLSearchParams(""))).toBeNull();
-    expect(canonicalSearchQuery("en", new URLSearchParams("page=1"))).toBe("");
+    expect(canonicalSearchQuery(new URLSearchParams("q=x&utm=1&page=abc"))).toBe("q=x");
+    expect(canonicalSearchQuery(new URLSearchParams(""))).toBeNull();
+    expect(canonicalSearchQuery(new URLSearchParams("page=1"))).toBe("");
   });
 });

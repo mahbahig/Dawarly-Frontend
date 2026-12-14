@@ -28,7 +28,7 @@ export function SearchResults({
           <li key={hit.part.id} data-testid="search-result">
             <Card className="flex h-full flex-col gap-2 p-4">
               <h2 className="text-lg font-bold">
-                <Link href={`/${locale}/parts/${hit.part.id}`} className="text-brand underline-offset-2 hover:underline">
+                <Link href={`/parts/${hit.part.id}`} className="text-brand underline-offset-2 hover:underline">
                   {nameIn(locale, hit.part)}
                 </Link>
               </h2>
@@ -64,7 +64,7 @@ export function SearchResults({
       {(filters.page > 1 || hasMore) && (
         <nav aria-label={fillTemplate(t.search.pageOf, { page: formatNumber(filters.page, locale) })} className="flex items-center justify-between gap-2">
           {filters.page > 1 ? (
-            <Link rel="prev" href={searchHref(locale, filters, { page: filters.page - 1 })} className="inline-flex min-h-11 items-center rounded-md px-3 text-brand hover:bg-surface-muted">
+            <Link rel="prev" href={searchHref(filters, { page: filters.page - 1 })} className="inline-flex min-h-11 items-center rounded-md px-3 text-brand hover:bg-surface-muted">
               {t.search.previous}
             </Link>
           ) : (
@@ -72,7 +72,7 @@ export function SearchResults({
           )}
           <span className="text-sm text-fg-muted">{fillTemplate(t.search.pageOf, { page: formatNumber(filters.page, locale) })}</span>
           {hasMore ? (
-            <Link rel="next" href={searchHref(locale, filters, { page: filters.page + 1 })} className="inline-flex min-h-11 items-center rounded-md px-3 text-brand hover:bg-surface-muted">
+            <Link rel="next" href={searchHref(filters, { page: filters.page + 1 })} className="inline-flex min-h-11 items-center rounded-md px-3 text-brand hover:bg-surface-muted">
               {t.search.next}
             </Link>
           ) : (

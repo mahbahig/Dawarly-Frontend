@@ -4,7 +4,8 @@ import {
   directionOf,
   localeFromPathname,
   negotiateLocale,
-  switchLocaleInPathname,
+  languageSwitchPath,
+  stripLocale,
 } from "./config";
 import { errorMessage } from "./dictionaries";
 import { ar } from "./messages/ar";
@@ -94,12 +95,22 @@ describe("pathname helpers", () => {
   });
 
   it.each([
-    ["/ar", "en", "/en"],
-    ["/ar/parts/oil-filter", "en", "/en/parts/oil-filter"],
+    ["/", "en", "/en"],
+    ["/parts/oil-filter", "en", "/en/parts/oil-filter"],
     ["/en/", "ar", "/ar"],
-    ["/parts", "ar", "/ar/parts"],
-  ] as const)("switchLocaleInPathname(%j, %s) → %j", (path, target, expected) => {
-    expect(switchLocaleInPathname(path, target)).toBe(expected);
+    ["/ar/search", "en", "/en/search"],
+  ] as const)("languageSwitchPath(%j, %s) → %j", (path, target, expected) => {
+    expect(languageSwitchPath(path, target)).toBe(expected);
+  });
+
+  it.each([
+    ["/en/parts", "/parts"],
+    ["/en", "/"],
+    ["/ar/", "/"],
+    ["/parts", "/parts"],
+    ["/", "/"],
+  ])("stripLocale(%j) → %j", (path, expected) => {
+    expect(stripLocale(path)).toBe(expected);
   });
 
   it("gives the reading direction", () => {

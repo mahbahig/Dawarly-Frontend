@@ -40,7 +40,7 @@ export default async function GaragePage({ params }: PageProps<"/[locale]/garage
 }
 
 async function GarageList({ locale, t }: { locale: Locale; t: Messages }) {
-  await requireUser(locale, `/${locale}/garage`);
+  await requireUser(locale, `/garage`);
   const vehicles = await getGarage();
   if (vehicles.length === 0) return <EmptyState title={t.garage.empty} description={t.garage.emptyHint} />;
 

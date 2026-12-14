@@ -17,12 +17,12 @@ test.describe("search to part page", () => {
   test("English: search, filter by URL, open the part", async ({ page }) => {
     await page.goto("/en");
     await page.getByRole("banner").getByRole("link", { name: "Search", exact: true }).click();
-    await expect(page).toHaveURL(/\/en\/search$/);
+    await expect(page).toHaveURL(/\/search$/);
     await expect(page.getByText("Type a part name or number")).toBeVisible();
 
     await page.getByRole("combobox", { name: "Part name or number" }).fill("brake");
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    await expect(page).toHaveURL(/\/en\/search\?q=brake$/);
+    await expect(page).toHaveURL(/\/search\?q=brake$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Results for “brake”");
     const result = page.getByTestId("search-result");
     await expect(result).toHaveCount(1);
@@ -34,7 +34,7 @@ test.describe("search to part page", () => {
     await filters.getByLabel("Condition").selectOption("new");
     await filters.getByLabel("Price up to (EGP)").fill("900");
     await filters.getByRole("button", { name: "Apply" }).click();
-    await expect(page).toHaveURL(/\/en\/search\?q=brake&condition=new&maxPrice=900$/);
+    await expect(page).toHaveURL(/\/search\?q=brake&condition=new&maxPrice=900$/);
     await expect(result).toContainText("EGP 850");
     await expect(result).toContainText("1 offers");
     await axe(page);
@@ -44,7 +44,7 @@ test.describe("search to part page", () => {
     await expect(page.getByLabel("Condition")).toHaveValue("new");
 
     await result.getByRole("link", { name: "Front brake pads" }).click();
-    await expect(page).toHaveURL(new RegExp(`/en/parts/${PADS}$`));
+    await expect(page).toHaveURL(new RegExp(`/parts/${PADS}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Front brake pads");
     await expect(page.getByText("04465-02220")).toBeVisible();
     const fitments = page.getByTestId("fitment");
@@ -65,7 +65,7 @@ test.describe("search to part page", () => {
     await page.goto(`/ar/search?q=${encodeURIComponent("تيل")}`);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await page.getByTestId("search-result").getByRole("link", { name: "تيل فرامل أمامي" }).click();
-    await expect(page).toHaveURL(new RegExp(`/ar/parts/${PADS}$`));
+    await expect(page).toHaveURL(new RegExp(`/parts/${PADS}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("تيل فرامل أمامي");
     await expect(page.getByTestId("fitment").first()).toContainText("مؤكدة");
     await expect(page.getByTestId("offer")).toHaveCount(2);
@@ -73,7 +73,7 @@ test.describe("search to part page", () => {
 
     // The language switch keeps the part.
     await page.getByRole("link", { name: /English/ }).click();
-    await expect(page).toHaveURL(new RegExp(`/en/parts/${PADS}$`));
+    await expect(page).toHaveURL(new RegExp(`/parts/${PADS}$`));
   });
 
   test("a vehicle filter from the garage shows how parts fit", async ({ page }) => {
@@ -101,16 +101,16 @@ test.describe("search to part page", () => {
     await expect(page.getByText("For your vehicle: Toyota Corolla 2016")).toBeVisible();
     await page.getByRole("combobox", { name: "Part name or number" }).fill("brake");
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/en/search\\?q=brake&generationId=${COROLLA}&variantId=[0-9a-f-]{36}&year=2016$`));
+    await expect(page).toHaveURL(new RegExp(`/search\\?q=brake&generationId=${COROLLA}&variantId=[0-9a-f-]{36}&year=2016$`));
     await expect(page.getByTestId("search-result")).toContainText("Fits your model");
 
     // Choosing "Any vehicle" sticks for the next search.
     await page.getByLabel("Vehicle").selectOption("");
     await page.getByRole("button", { name: "Apply" }).click();
-    await expect(page).toHaveURL(/\/en\/search\?q=brake$/);
+    await expect(page).toHaveURL(/\/search\?q=brake$/);
     await page.getByRole("combobox", { name: "Part name or number" }).fill("pads");
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    await expect(page).toHaveURL(/\/en\/search\?q=pads$/);
+    await expect(page).toHaveURL(/\/search\?q=pads$/);
   });
 
   test("an unknown part shows the not-found page and is kept out of search engines", async ({ page }) => {
@@ -127,26 +127,26 @@ test.describe("part pages for search engines", () => {
     ["ar", "تيل فرامل أمامي"],
     ["en", "Front brake pads"],
   ] as const) {
-    test(`${locale}: title, description, canonical, languages and structured data`, async ({ request }) => {
+    test(`${locale}: title, description, canonical and structured data`, async ({ request }) => {
       // HTML-limited bots get the metadata in <head>; crawlers that run
       // JavaScript (Googlebot) and browsers get it streamed (generate-metadata.md).
-      const res = await request.get(`/${locale}/parts/${PADS}`, { headers: { "user-agent": "facebookexternalhit/1.1" } });
+      const res = await request.get(`/parts/${PADS}`, { headers: { "user-agent": "facebookexternalhit/1.1", cookie: `dawarly_locale=${locale}` } });
       expect(res.status()).toBe(200);
       const html = await res.text();
       const head = html.slice(0, html.indexOf("</head>"));
       expect(head).toContain(`<title>${title}`);
       expect(head).toMatch(/<meta name="description" content="[^"]*04465-02220/);
       // The host is the configured site URL; the paths are what matter here.
-      expect(head).toMatch(new RegExp(`<link rel="canonical" href="https?://[^"/]+/${locale}/parts/${PADS}"`));
-      expect(head).toMatch(new RegExp(`hrefLang="ar" href="https?://[^"/]+/ar/parts/${PADS}"`));
-      expect(head).toMatch(new RegExp(`hrefLang="en" href="https?://[^"/]+/en/parts/${PADS}"`));
+      // One URL per page: the canonical carries no language, and there are no per-language alternates.
+      expect(head).toMatch(new RegExp(`<link rel="canonical" href="https?://[^"/]+/parts/${PADS}"`));
+      expect(head).not.toContain("hrefLang=");
       expect(head).not.toContain("noindex");
       expect(html).toContain('"@type":"AggregateOffer"');
       expect(html).toContain('"lowPrice":"420.50"');
 
-      const streamed = await (await request.get(`/${locale}/parts/${PADS}`, { headers: { "user-agent": "Googlebot/2.1" } })).text();
+      const streamed = await (await request.get(`/parts/${PADS}`, { headers: { "user-agent": "Googlebot/2.1", cookie: `dawarly_locale=${locale}` } })).text();
       expect(streamed).toContain(`<title>${title}`);
-      expect(streamed).toMatch(new RegExp(`<link rel="canonical" href="https?://[^"/]+/${locale}/parts/${PADS}"`));
+      expect(streamed).toMatch(new RegExp(`<link rel="canonical" href="https?://[^"/]+/parts/${PADS}"`));
     });
   }
 
@@ -165,7 +165,7 @@ test.describe("nothing found", () => {
     await page.getByRole("button", { name: "Send code" }).click();
     await page.getByLabel(/^Code/).fill("123456");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/en\/search\?q=turbo$/);
+    await expect(page).toHaveURL(/\/search\?q=turbo$/);
 
     const form = page.getByRole("form", { name: "Request this part" });
     await expect(form.getByLabel(/^Part name/)).toHaveValue("turbo");

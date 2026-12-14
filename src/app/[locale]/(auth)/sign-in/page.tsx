@@ -22,7 +22,7 @@ export default async function SignInPage({ params }: PageProps<"/[locale]/sign-i
   return (
     <>
       <header className="mx-auto flex min-h-16 w-full max-w-md items-center justify-between px-4">
-        <Link href={`/${locale}`} className="text-xl font-bold text-brand">
+        <Link href="/" className="text-xl font-bold text-brand">
           {t.common.brand}
         </Link>
         <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />

@@ -30,7 +30,7 @@ async function pickCorolla(page: Page, year = "2016") {
 test.describe("garage", () => {
   test("add vehicles, choose the active one, rename and remove", async ({ page }) => {
     await signInTo(page, "/en/garage", newPhone());
-    await expect(page).toHaveURL(/\/en\/garage$/);
+    await expect(page).toHaveURL(/\/garage$/);
     await expect(page.getByText("You have not added a car or motorcycle yet.")).toBeVisible();
     await expect(page.getByTestId("active-vehicle")).toHaveText("Choose a vehicle");
 
@@ -72,7 +72,7 @@ test.describe("garage", () => {
     await pickCorolla(page, "2018");
     await page.goto("/en/account");
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
-    await expect(page).toHaveURL(/\/en$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
 
     await signInTo(page, "/en/garage", phone);
     await expect(page.getByTestId("active-vehicle")).toHaveText("Toyota Corolla 2018");
@@ -85,7 +85,7 @@ test.describe("garage", () => {
     await page.getByRole("button", { name: "ابعت الكود" }).click();
     await page.getByRole("textbox", { name: "الكود" }).fill("123456");
     await page.getByRole("button", { name: "دخول" }).click();
-    await expect(page).toHaveURL(/\/ar\/garage$/);
+    await expect(page).toHaveURL(/\/garage$/);
 
     const car = page.getByRole("button", { name: "عربية", exact: true });
     await car.focus();

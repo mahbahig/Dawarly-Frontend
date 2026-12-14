@@ -6,6 +6,8 @@ import {
   isLocale,
   localeFromPathname,
   negotiateLocale,
+  stripLocale,
+  type Locale,
 } from "@/lib/i18n/config";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
@@ -14,13 +16,30 @@ const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 export const PRIVATE_AREAS = ["account", "garage", "shop"] as const;
 const ACCESS_COOKIE = "dawarly_at";
 
-function isPrivatePath(pathname: string, locale: string): boolean {
-  return PRIVATE_AREAS.some((area) => pathname === `/${locale}/${area}` || pathname.startsWith(`/${locale}/${area}/`));
+function isPrivatePath(pathname: string): boolean {
+  return PRIVATE_AREAS.some((area) => pathname === `/${area}` || pathname.startsWith(`/${area}/`));
+}
+
+function saveLocale(response: NextResponse, request: NextRequest, locale: Locale): NextResponse {
+  if (request.cookies.get(LOCALE_COOKIE)?.value !== locale) {
+    response.cookies.set(LOCALE_COOKIE, locale, {
+      path: "/",
+      maxAge: ONE_YEAR_SECONDS,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+    });
+  }
+  return response;
 }
 
 /**
- * Every page lives under /ar or /en. A path without a locale is redirected:
- * saved cookie first, then Accept-Language, then Arabic.
+ * URLs carry no language (/search, /parts/…). The language comes from the
+ * saved cookie, then Accept-Language, then Arabic, and the request is
+ * rewritten to the internal app/[locale] route.
+ *
+ * A path with a language prefix (/en/search) is how the language switch and
+ * old links pick a language: the choice is saved and the visitor is
+ * redirected to the same page without the prefix.
  * (node_modules/next/dist/docs/app/guides/internationalization.md, file-conventions/proxy.md)
  *
  * Proxy is not a security boundary: authorisation is enforced by the API and
@@ -28,59 +47,50 @@ function isPrivatePath(pathname: string, locale: string): boolean {
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const locale = localeFromPathname(pathname);
 
-  if (locale) {
-    // Quick check only: without the access cookie a private page cannot load,
-    // so go to sign-in now (it renews the session and comes back). Pages still
-    // ask the API (lib/auth/server.ts).
-    if (isPrivatePath(pathname, locale) && !request.cookies.has(ACCESS_COOKIE)) {
+  const chosen = localeFromPathname(pathname);
+  if (chosen) {
+    const url = request.nextUrl.clone();
+    url.pathname = stripLocale(pathname);
+    return saveLocale(NextResponse.redirect(url), request, chosen);
+  }
+
+  // Quick check only: without the access cookie a private page cannot load,
+  // so go to sign-in now (it renews the session and comes back). Pages still
+  // ask the API (lib/auth/server.ts).
+  if (isPrivatePath(pathname) && !request.cookies.has(ACCESS_COOKIE)) {
+    const url = request.nextUrl.clone();
+    const target = new URL(signInPath(`${pathname}${request.nextUrl.search}`), url);
+    url.pathname = target.pathname;
+    url.search = target.search;
+    return NextResponse.redirect(url);
+  }
+  // Search URLs are shared: keep them clean (the filter form submits empty fields).
+  if (pathname === "/search") {
+    const clean = canonicalSearchQuery(request.nextUrl.searchParams);
+    if (clean !== null) {
       const url = request.nextUrl.clone();
-      const target = new URL(signInPath(locale, `${pathname}${request.nextUrl.search}`), url);
-      url.pathname = target.pathname;
-      url.search = target.search;
+      url.search = clean;
       return NextResponse.redirect(url);
     }
-    // Search URLs are shared: keep them clean (the filter form submits empty fields).
-    if (pathname === `/${locale}/search`) {
-      const clean = canonicalSearchQuery(locale, request.nextUrl.searchParams);
-      if (clean !== null) {
-        const url = request.nextUrl.clone();
-        url.search = clean;
-        return NextResponse.redirect(url);
-      }
-    }
-    const response = NextResponse.next();
-    if (request.cookies.get(LOCALE_COOKIE)?.value !== locale) {
-      response.cookies.set(LOCALE_COOKIE, locale, {
-        path: "/",
-        maxAge: ONE_YEAR_SECONDS,
-        sameSite: "lax",
-        secure: request.nextUrl.protocol === "https:",
-      });
-    }
-    return response;
   }
 
   const saved = request.cookies.get(LOCALE_COOKIE)?.value;
-  const target = isLocale(saved) ? saved : negotiateLocale(request.headers.get("accept-language"));
+  const locale = isLocale(saved) ? saved : negotiateLocale(request.headers.get("accept-language"));
   const url = request.nextUrl.clone();
-  url.pathname = `/${target}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(url);
+  url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+  // One URL, two languages. Next's own caches are keyed by the internal
+  // /ar or /en path; a CDN in front must also vary on the language cookie
+  // (Next sets the Vary header itself, so it cannot be set here).
+  return saveLocale(NextResponse.rewrite(url), request, locale);
 }
 
 export const config = {
   matcher: [
     {
       // Everything except Next internals, API routes and files with an extension.
+      // Prefetches too: every page URL needs the rewrite to reach its route.
       source: "/((?!api|_next/static|_next/image|_next/data|.*\\..*).*)",
-      // Not link prefetches: a prefetch of an /ar link that lands after the
-      // buyer switched to English would set the language back. Pages check
-      // the session themselves, and links are always localised and clean.
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
     },
   ],
 };
