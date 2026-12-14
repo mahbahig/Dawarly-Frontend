@@ -34,6 +34,6 @@ async function Admins({ locale, t }: { locale: Locale; t: Messages }) {
   const user = await requireUser(locale, "/admin/admins");
   const status = await getAdminStatus();
   if (!status || status.role !== "super_admin") notFound();
-  if (!status.twoFactorEnabled || !status.sessionVerified) return <TwoFactorGate t={t} enabled={status.twoFactorEnabled} />;
+  if (!status.twoFactorEnabled || !status.sessionVerified) return <TwoFactorGate text={t.controlPlane.twoFactor} errors={t.errors} enabled={status.twoFactorEnabled} />;
   return <AdminsManager locale={locale} t={t} admins={await getAdmins()} me={user.id} />;
 }

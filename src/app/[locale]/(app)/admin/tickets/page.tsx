@@ -44,7 +44,7 @@ async function InboxList({ locale, t, searchParams }: { locale: Locale; t: Messa
   await requireUser(locale, "/admin/tickets");
   const status = await getAdminStatus();
   if (!status) notFound();
-  if (!status.twoFactorEnabled || !status.sessionVerified) return <TwoFactorGate t={t} enabled={status.twoFactorEnabled} />;
+  if (!status.twoFactorEnabled || !status.sessionVerified) return <TwoFactorGate text={t.controlPlane.twoFactor} errors={t.errors} enabled={status.twoFactorEnabled} />;
 
   const raw = await searchParams;
   const cursorRaw = Array.isArray(raw.cursor) ? raw.cursor[0] : raw.cursor;

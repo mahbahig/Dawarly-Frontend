@@ -2,10 +2,12 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
-import { Alert, Button, Input, Spinner } from "@/components/ui";
+import { Alert, Button, Input, OtpInput, Spinner } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";
 import { loginWithPassword, refreshSession, requestOtp, setPasswordWithCode } from "@/lib/auth/api";
 import { safeNextPath } from "@/lib/auth/next-path";
+import { getMyAdminStatus } from "@/lib/admin/api";
+import { TwoFactorGate } from "@/components/admin/TwoFactorGate";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { fillTemplate } from "@/lib/format";
@@ -15,7 +17,7 @@ export type SignInText = Messages["auth"];
 
 /** Sign-up and "forgot password" share one path: prove the phone with a code, then set a password. */
 type Purpose = "signup" | "reset";
-type Step = "checking" | "login" | "setup-phone" | "setup-code";
+type Step = "checking" | "login" | "setup-phone" | "setup-code" | "admin-2fa";
 
 /** Same bounds as the API (Backend NewPasswordSchema). */
 const MIN_PASSWORD = 8;
@@ -103,7 +105,18 @@ function PasswordInput({
  * existing session with the refresh cookie, so a visitor whose access cookie
  * expired returns to where they were without typing anything.
  */
-export function SignInFlow({ locale, text, errors }: { locale: Locale; text: SignInText; errors: Record<string, string> }) {
+export function SignInFlow({
+  locale,
+  text,
+  errors,
+  twoFactor,
+}: {
+  locale: Locale;
+  text: SignInText;
+  errors: Record<string, string>;
+  /** Admins give their second step here, right after the password (not later on an admin page). */
+  twoFactor: { text: Messages["controlPlane"]["twoFactor"]; errors: Messages["errors"] };
+}) {
   const router = useRouter();
   const next = safeNextPath(useSearchParams().get("next"));
 
@@ -114,6 +127,7 @@ export function SignInFlow({ locale, text, errors }: { locale: Locale; text: Sig
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [adminTwoFactorEnabled, setAdminTwoFactorEnabled] = useState(false);
   const [resendAt, setResendAt] = useState<number | null>(null);
   const [resendWait, setResendWait] = useState(0);
   const secondsLeft = useCountdown(resendAt, resendWait);
@@ -129,9 +143,17 @@ export function SignInFlow({ locale, text, errors }: { locale: Locale; text: Sig
     if (checkedRef.current) return;
     checkedRef.current = true;
     refreshSession()
-      .then((user) => {
-        if (user) router.replace(next);
-        else setStep("login");
+      .then(async (user) => {
+        if (!user) return setStep("login");
+        // Already signed in: admins without their second step in this session give it here first.
+        const admin = await getMyAdminStatus().catch(() => null);
+        if (admin && !admin.sessionVerified) {
+          setAdminTwoFactorEnabled(admin.twoFactorEnabled);
+          setStep("admin-2fa");
+        } else {
+          router.replace(next);
+          router.refresh();
+        }
       })
       .catch(() => setStep("login"));
   }, [next, router]);
@@ -155,9 +177,25 @@ export function SignInFlow({ locale, text, errors }: { locale: Locale; text: Sig
     return typeof raw === "string" ? normalizeEgyptianMobile(raw) : null;
   }
 
-  function finish() {
+  function go() {
     router.replace(next);
     router.refresh();
+  }
+
+  /**
+   * Signed in. Admins who have not passed their second step in this session
+   * stay on this page for it (setup with a QR code, or the code); everyone
+   * else goes on. The API enforces 2FA on admin routes either way.
+   */
+  async function finish() {
+    const admin = await getMyAdminStatus().catch(() => null);
+    if (admin && !admin.sessionVerified) {
+      setAdminTwoFactorEnabled(admin.twoFactorEnabled);
+      setBusy(false);
+      goTo("admin-2fa");
+      return;
+    }
+    go();
   }
 
   async function onLogin(event: FormEvent<HTMLFormElement>) {
@@ -176,7 +214,7 @@ export function SignInFlow({ locale, text, errors }: { locale: Locale; text: Sig
     setBusy(true);
     try {
       await loginWithPassword(target, password);
-      finish();
+      await finish();
     } catch (error) {
       setBusy(false);
       setFormError(messageFor(error));
@@ -235,7 +273,7 @@ export function SignInFlow({ locale, text, errors }: { locale: Locale; text: Sig
     setBusy(true);
     try {
       await setPasswordWithCode(phone, code, password);
-      finish();
+      await finish();
     } catch (error) {
       setBusy(false);
       if (error instanceof ApiError && error.code === "OTP_INVALID") {
@@ -276,6 +314,10 @@ export function SignInFlow({ locale, text, errors }: { locale: Locale; text: Sig
     <div className="flex flex-col gap-4">
       {formError && <Alert tone="danger" title={formError} />}
       {notice && <Alert tone="success" title={notice} />}
+
+      {step === "admin-2fa" && (
+        <TwoFactorGate text={twoFactor.text} errors={twoFactor.errors} enabled={adminTwoFactorEnabled} bare onVerified={go} />
+      )}
 
       {step === "login" && (
         <>
@@ -326,18 +368,7 @@ export function SignInFlow({ locale, text, errors }: { locale: Locale; text: Sig
               </span>
             </p>
           </div>
-          <Input
-            ref={codeRef}
-            name="code"
-            inputMode="numeric"
-            dir="ltr"
-            autoComplete="one-time-code"
-            maxLength={6}
-            label={text.code}
-            required
-            error={fieldErrors.code}
-            className="[&_input]:text-center [&_input]:font-mono [&_input]:text-xl [&_input]:tracking-[0.5em]"
-          />
+          <OtpInput ref={codeRef} name="code" label={text.code} required error={fieldErrors.code} />
           <PasswordInput
             label={text.newPassword}
             hint={text.newPasswordHint}

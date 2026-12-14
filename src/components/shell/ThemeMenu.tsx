@@ -96,12 +96,12 @@ export function ThemePicker({ t, legend, compact = false }: { t: Messages["shell
                   listeners.forEach((listener) => listener());
                 }}
                 className={
-                  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-colors " +
+                  "inline-flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-colors " +
                   (selected ? "bg-brand text-brand-fg" : "text-fg-muted hover:text-fg")
                 }
               >
                 <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-                {t[value]}
+                <span className="truncate">{t[value]}</span>
               </button>
             );
           })}

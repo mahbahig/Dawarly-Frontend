@@ -3,6 +3,8 @@ export * from "./Avatar";
 export * from "./Badge";
 export * from "./Button";
 export * from "./Card";
+export * from "./OtpInput";
+export * from "./QrCode";
 export * from "./Dashboard";
 export * from "./Checkbox";
 export * from "./ConditionBadge";

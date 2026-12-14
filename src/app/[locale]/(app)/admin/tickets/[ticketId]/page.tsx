@@ -37,7 +37,7 @@ async function Ticket({ locale, t, params }: { locale: Locale; t: Messages; para
   const user = await requireUser(locale, `/admin/tickets/${ticketId}`);
   const status = await getAdminStatus();
   if (!status) notFound();
-  if (!status.twoFactorEnabled || !status.sessionVerified) return <TwoFactorGate t={t} enabled={status.twoFactorEnabled} />;
+  if (!status.twoFactorEnabled || !status.sessionVerified) return <TwoFactorGate text={t.controlPlane.twoFactor} errors={t.errors} enabled={status.twoFactorEnabled} />;
   if (!/^[0-9a-f-]{36}$/i.test(ticketId)) notFound();
   const detail = await getStaffTicket(ticketId);
   if (!detail) notFound();

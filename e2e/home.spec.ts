@@ -6,7 +6,7 @@ import { setLanguage } from "./lang";
 let counter = 0;
 const phone = (suffix: string) => `010${String((Date.now() + ++counter * 37) % 1e4).padStart(4, "0")}${suffix}`;
 
-async function signIn(page: Page, number: string, next = "/home") {
+async function signIn(page: Page, number: string, next = "/dashboard") {
   await setLanguage(page, "en");
   await page.goto(`/login?next=${encodeURIComponent(next)}`);
   await page.getByLabel(/^Mobile number/).fill(number);
@@ -45,17 +45,20 @@ test.describe("signed-in home", () => {
 });
 
 test.describe("Control Plane", () => {
-  test("an admin sets up 2FA, then sees the overview from the API", async ({ page }) => {
+  test("an admin sets up 2FA on the sign-in page, then sees the overview from the API", async ({ page }) => {
     await signIn(page, phone("9999"));
-    await expect(page).toHaveURL(/\/admin$/);
+    // The second step is part of signing in: still on the sign-in page, not yet the Control Plane.
     await expect(page.getByRole("heading", { name: "Two-step verification" })).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
     await page.getByRole("button", { name: "Start setup" }).click();
+    await expect(page.getByRole("img", { name: "QR code to add Dawarly to your authenticator app" })).toBeVisible();
     await expect(page.getByTestId("totp-secret")).toContainText("JBSW Y3DP");
     await page.getByLabel(/^App code/).fill("12345");
     await page.getByRole("button", { name: "Turn on" }).click();
     await expect(page.getByText("Type 6 digits.")).toBeVisible();
     await page.getByLabel(/^App code/).fill("123456");
     await page.getByRole("button", { name: "Turn on" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
 
     const figures = page.getByTestId("control-plane-figures");
     await expect(figures).toContainText("Shops awaiting verification");
@@ -119,6 +122,17 @@ test.describe("Control Plane", () => {
     await expect(page.locator('a[href="/admin/admins"]')).toHaveCount(0);
     await page.goto("/admin/admins");
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  });
+
+  test("admins start at the Control Plane but can still open their own home", async ({ page }) => {
+    await signIn(page, phone("8888"));
+    await page.getByRole("button", { name: "Start setup" }).click();
+    await page.getByLabel(/^App code/).fill("123456");
+    await page.getByRole("button", { name: "Turn on" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    await page.goto("/home");
+    await expect(page).toHaveURL(/\/home$/);
+    await expect(page.getByTestId("hero-cart")).toBeVisible();
   });
 
   test("someone who is not an admin gets not found and no Control Plane link", async ({ page }) => {

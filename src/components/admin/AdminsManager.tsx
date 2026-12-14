@@ -3,7 +3,7 @@
 import { ShieldCheck, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Alert, Badge, Button, ConfirmDialog, DataTable, Dialog, Input, Section, Td, Th, THead, Tr, useToast } from "@/components/ui";
+import { Alert, Badge, Button, ConfirmDialog, DataTable, Dialog, Input, OtpInput, Section, Td, Th, THead, Tr, useToast } from "@/components/ui";
 import { changeAdminRole, grantAdmin, revokeAdmin, verifyTwoFactor } from "@/lib/admin/api";
 import type { AdminListItem } from "@/lib/admin/server";
 import { ApiError } from "@/lib/api/errors";
@@ -166,7 +166,7 @@ export function AdminsManager({ locale, t, admins, me }: { locale: Locale; t: Me
       <Dialog open={fresh !== null} onClose={() => setFresh(null)} title={a.freshTitle} description={a.freshBody} closeLabel={t.common.close} size="sm">
         <form onSubmit={(event) => void confirmFresh(event)} noValidate className="flex flex-col gap-4" aria-label={a.freshTitle}>
           {freshError && <Alert tone="danger" title={freshError} />}
-          <Input name="code" label={t.controlPlane.twoFactor.code} hint={t.controlPlane.twoFactor.codeHint} inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={8} required autoFocus />
+          <OtpInput name="code" label={t.controlPlane.twoFactor.code} hint={t.controlPlane.twoFactor.codeHint} required autoFocus />
           <Button type="submit" loading={busy === "fresh"} icon={<ShieldCheck aria-hidden="true" className="size-4" />} className="self-start">
             {a.freshSubmit}
           </Button>

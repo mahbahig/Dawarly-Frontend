@@ -40,7 +40,7 @@ function api(routes: Record<string, Reply[]>) {
 }
 
 function renderFlow() {
-  render(<SignInFlow locale="en" text={en.auth} errors={en.errors} />);
+  render(<SignInFlow locale="en" text={en.auth} errors={en.errors} twoFactor={{ text: en.controlPlane.twoFactor, errors: en.errors }} />);
 }
 
 async function logIn(phone = "010 1234 5678", password = "my-secret-pass") {
@@ -76,11 +76,11 @@ describe("SignInFlow", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"));
   });
 
-  it("ignores an outside next= and goes to the signed-in home", async () => {
+  it("ignores an outside next= and goes to the role dashboard", async () => {
     search = new URLSearchParams({ next: "https://evil.example" });
     api({ "/auth/refresh": [{ status: 200, body: { user } }] });
     renderFlow();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/home"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"));
   });
 
   it("signs in with phone and password, then goes to the requested page", async () => {
@@ -93,7 +93,7 @@ describe("SignInFlow", () => {
     await logIn();
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"));
     expect(refresh).toHaveBeenCalled();
-    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/login"]);
+    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/login", "/admin/me"]);
     expect(calls[1].body).toEqual({ phone: "+201012345678", password: "my-secret-pass" });
   });
 
@@ -150,8 +150,8 @@ describe("SignInFlow", () => {
     await userEvent.type(code, "١٢٣٤٥٦");
     await userEvent.type(screen.getByLabelText(/^New password/), "brand-new-pass");
     await userEvent.click(screen.getByRole("button", { name: en.auth.setup.signup.submit }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/home"));
-    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/otp/request", "/auth/password/setup"]);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"));
+    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/otp/request", "/auth/password/setup", "/admin/me"]);
     expect(calls[1].body).toEqual({ phone: "+201012345678", locale: "en" });
     expect(calls[2].body).toEqual({ phone: "+201012345678", code: "123456", password: "brand-new-pass" });
   });
@@ -219,4 +219,27 @@ describe("SignInFlow", () => {
     await userEvent.click(screen.getByRole("button", { name: en.auth.backToLogin }));
     expect(screen.getByLabelText(/^Password/)).toBeInTheDocument();
   });
+
+  it("an admin gives the two-step code on this page before going on", async () => {
+    const calls = api({
+      "/auth/refresh": [signedOut],
+      "/auth/login": [{ status: 200, body: { user, isNewUser: false } }],
+      "/admin/me": [{ status: 200, body: { role: "super_admin", twoFactorEnabled: true, sessionVerified: false } }],
+      "/admin/2fa/verify": [err(400, "TWO_FACTOR_INVALID"), { status: 200, body: { role: "super_admin", twoFactorEnabled: true, sessionVerified: true } }],
+    });
+    renderFlow();
+    await logIn();
+    const code = await screen.findByLabelText(/^App code/);
+    expect(replace).not.toHaveBeenCalled();
+    await userEvent.type(code, "000000");
+    await userEvent.click(screen.getByRole("button", { name: en.controlPlane.twoFactor.verify }));
+    expect(await screen.findByText(en.errors.TWO_FACTOR_INVALID)).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
+    await userEvent.clear(code);
+    await userEvent.type(code, "١٢٣٤٥٦");
+    await userEvent.click(screen.getByRole("button", { name: en.controlPlane.twoFactor.verify }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"));
+    expect(calls.filter((c) => c.path === "/admin/2fa/verify").map((c) => c.body)).toEqual([{ code: "000000" }, { code: "123456" }]);
+  });
+
 });

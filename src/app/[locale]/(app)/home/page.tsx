@@ -1,12 +1,12 @@
 import { Car, Package } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
 import { Badge, ButtonLink, DashboardHero, EmptyState, HeroStat, Money, Section, SectionTitle, Skeleton } from "@/components/ui";
-import { getAdminStatus, getRiderJobs } from "@/lib/admin/server";
-import { getMyOrganizations, requireUser } from "@/lib/auth/server";
+import { getRiderJobs } from "@/lib/admin/server";
+import { requireUser } from "@/lib/auth/server";
 import { fillTemplate, formatDateTime, formatNumber } from "@/lib/format";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -39,9 +39,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]/home">) 
 
 async function Home({ locale, t }: { locale: Locale; t: Messages }) {
   const user = await requireUser(locale, "/home");
-  if (await getAdminStatus()) redirect("/admin");
-  const shops = await getMyOrganizations();
-  if (shops.length > 0) redirect(`/shop/${shops[0].id}`);
   const d = t.dashboard;
   const [garage, cart, orders, riderJobs] = await Promise.all([getGarage(), getCart(), getOrders(), getRiderJobs()]);
   const active = garage.find((v) => v.isActive);

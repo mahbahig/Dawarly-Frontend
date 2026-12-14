@@ -1,4 +1,4 @@
-import { Car, ShieldCheck } from "lucide-react";
+import { Car } from "lucide-react";
 import Link from "next/link";
 import type { AdminStatus } from "@/lib/admin/server";
 import type { Locale } from "@/lib/i18n/config";
@@ -12,26 +12,14 @@ const card = "block rounded-lg bg-shell-overlay p-4 text-shell-fg";
 
 /**
  * The sidebar's footer card (nShare's storage card), from real data only:
- * shop members see their shop and its verification, admins their role and
- * two-step verification, buyers the vehicle their results are fitted to.
+ * shop members see their shop and its verification, buyers the vehicle
+ * their results are fitted to. Admins have none (their role is on the profile button).
  */
 export async function SidebarContext({ locale, t, shops, admin }: { locale: Locale; t: Messages; shops: NavShop[]; admin: AdminStatus | null }) {
   const c = t.shell.context;
   if (shops.length > 0) return <ShopContextCard t={t.shell} shops={shops} verification={t.auth.verification} />;
-  if (admin) {
-    return (
-      <div className={card}>
-        <span className="flex items-center gap-2.5 text-base font-semibold">
-          <ShieldCheck aria-hidden="true" className="size-5 shrink-0" />
-          {admin.role === "super_admin" ? t.shell.user.superAdmin : t.shell.user.admin}
-        </span>
-        <span className="mt-1.5 flex items-center gap-2 text-xs text-shell-muted">
-          <span aria-hidden="true" className={`size-2 rounded-full ${admin.twoFactorEnabled ? "bg-success" : "bg-accent-bright"}`} />
-          {admin.twoFactorEnabled ? c.twoFactorOn : c.twoFactorOff}
-        </span>
-      </div>
-    );
-  }
+  // Admins get no card: their role is in the profile button below it.
+  if (admin) return null;
   const active = (await getGarage()).find((v) => v.isActive);
   return (
     <Link href="/garage" className={`${card} hover:bg-shell-hover`}>

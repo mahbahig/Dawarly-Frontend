@@ -42,9 +42,9 @@ async function ControlPlane({ locale, t }: { locale: Locale; t: Messages }) {
   const c = t.controlPlane;
   if (!status.twoFactorEnabled || !status.sessionVerified) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-1 flex-col gap-6">
         <PageHeader eyebrow={t.shell.groups.admin} title={c.title} description={c.intro} />
-        <TwoFactorGate t={t} enabled={status.twoFactorEnabled} />
+        <TwoFactorGate text={t.controlPlane.twoFactor} errors={t.errors} enabled={status.twoFactorEnabled} />
       </div>
     );
   }

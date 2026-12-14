@@ -1,6 +1,23 @@
 import { z } from "zod";
 import { apiRequest } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/errors";
 import { withSessionRefresh } from "@/lib/auth/api";
+
+/**
+ * The signed-in person's admin status, or null when they are not an admin
+ * (403) — the sign-in page uses it to ask admins for their second step.
+ */
+export async function getMyAdminStatus(): Promise<{ role: "admin" | "super_admin"; twoFactorEnabled: boolean; sessionVerified: boolean } | null> {
+  try {
+    return await apiRequest({
+      path: "/admin/me",
+      schema: z.object({ role: z.enum(["admin", "super_admin"]), twoFactorEnabled: z.boolean(), sessionVerified: z.boolean() }),
+    });
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 403 || error.status === 401)) return null;
+    throw error;
+  }
+}
 
 // Admin 2FA (B15). A new secret until 2FA is enabled; then a code per session.
 

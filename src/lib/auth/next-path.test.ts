@@ -20,8 +20,8 @@ describe("safeNextPath", () => {
     "/login?next=/account",
     "/account\n",
     `/${"a".repeat(600)}`,
-  ])("replaces %j with the signed-in home", (path) => {
-    expect(safeNextPath(path)).toBe("/home");
+  ])("replaces %j with the signed-in start (role dashboard)", (path) => {
+    expect(safeNextPath(path)).toBe("/dashboard");
   });
 
   it("builds an encoded sign-in link", () => {

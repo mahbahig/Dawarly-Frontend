@@ -730,7 +730,7 @@ export const ar = {
     menuTitle: "القائمة",
     switchShop: "تبديل المحل",
     currentShop: "المحل الحالي",
-    theme: { label: "المظهر", hint: "فاتح، داكن، أو حسب إعداد جهازك", light: "فاتح", dark: "داكن", system: "حسب الجهاز" },
+    theme: { label: "المظهر", hint: "فاتح، داكن، أو حسب إعداد جهازك", light: "فاتح", dark: "داكن", system: "تلقائي" },
     user: { menu: "قائمة الحساب", buyer: "مشتري", admin: "أدمن", superAdmin: "أدمن أعلى", signIn: "تسجيل الدخول", signOut: "تسجيل الخروج", signingOut: "جارٍ تسجيل الخروج" },
     breadcrumbs: "مسار الصفحة",
     notifications: {
@@ -925,10 +925,13 @@ export const ar = {
     },
     twoFactor: {
       title: "التحقق بخطوتين",
-      setupIntro: "لوحة التحكم تحتاج تطبيق مصادقة (مثل Google Authenticator أو Microsoft Authenticator). أضف المفتاح أدناه في التطبيق، ثم اكتب الرمز المكوّن من 6 أرقام.",
+      setupIntro: "لوحة التحكم تحتاج تطبيق مصادقة (مثل Google Authenticator أو Microsoft Authenticator). امسح الرمز أدناه بالتطبيق أو اكتب المفتاح، ثم اكتب الرمز المكوّن من 6 أرقام.",
       start: "بدء الإعداد",
       starting: "جارٍ التجهيز",
       secret: "المفتاح السري",
+      scan: "امسح هذا الرمز بتطبيق المصادقة.",
+      qrLabel: "رمز QR لإضافة دورلي إلى تطبيق المصادقة",
+      manual: "لا تستطيع المسح؟ اكتب هذا المفتاح بدلًا منه:",
       secretHint: "اكتبه يدويًا في تطبيق المصادقة. يظهر مرة واحدة.",
       openApp: "فتح في تطبيق المصادقة",
       code: "رمز التطبيق",

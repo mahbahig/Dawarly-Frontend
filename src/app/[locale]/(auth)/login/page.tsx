@@ -123,7 +123,7 @@ export default async function LoginPage({ params }: PageProps<"/[locale]/login">
             </div>
             <Card className="flex flex-col gap-4 p-6 shadow-lg md:p-8">
               <Suspense fallback={<Spinner label={t.auth.checking} />}>
-                <SignInFlow locale={locale} text={t.auth} errors={t.errors} />
+                <SignInFlow locale={locale} text={t.auth} errors={t.errors} twoFactor={{ text: t.controlPlane.twoFactor, errors: t.errors }} />
               </Suspense>
             </Card>
           </div>

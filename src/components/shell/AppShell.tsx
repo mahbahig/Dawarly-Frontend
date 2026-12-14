@@ -67,7 +67,7 @@ async function SessionHeader({ locale, t }: { locale: Locale; t: Messages }) {
     <>
       {/* Signed in, the language is chosen in the profile settings only; signed out, it stays reachable. */}
       <MobileNav {...props} closeLabel={t.common.close} language={user ? undefined : language} />
-      <Link href={user ? "/home" : "/"} aria-label={t.common.brand} className="rounded-md md:hidden">
+      <Link href={user ? "/dashboard" : "/"} aria-label={t.common.brand} className="rounded-md md:hidden">
         <BrandMark brand={t.common.brand} />
       </Link>
       <div className="order-last w-full md:order-none md:w-auto md:max-w-[40%]">

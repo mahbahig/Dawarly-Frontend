@@ -45,7 +45,7 @@ export async function proxy(request: NextRequest) {
   // Signed-in visitors open their home, not the public landing page (crawlers
   // and visitors without a session cookie get the landing page). /home checks
   // the session itself; an expired cookie lands on sign-in, which renews it.
-  if (pathname === "/" && request.cookies.has(ACCESS_COOKIE)) return redirectTo(request, "/home", "");
+  if (pathname === "/" && request.cookies.has(ACCESS_COOKIE)) return redirectTo(request, "/dashboard", "");
 
   // Quick check only: without the access cookie a private page cannot load,
   // so go to sign-in now (it renews the session and comes back). Pages still

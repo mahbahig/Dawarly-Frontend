@@ -231,7 +231,7 @@ export function SidebarBody({ t, brand, shops, signedIn, adminRole = null, conte
       {collapsed ? (
         // Rail (nShare): the mark centred at the top, the toggle centred under it.
         <div className="flex shrink-0 flex-col items-center gap-3 pt-7 pb-4">
-          <Link href={signedIn ? "/home" : "/"} onClick={onNavigate} aria-label={brand} className="rounded-md">
+          <Link href={signedIn ? "/dashboard" : "/"} onClick={onNavigate} aria-label={brand} className="rounded-md">
             <BrandMark brand={brand} />
           </Link>
           {toggle}
@@ -241,7 +241,7 @@ export function SidebarBody({ t, brand, shops, signedIn, adminRole = null, conte
         <div className="flex shrink-0 items-start justify-between gap-3 ps-6 pe-4 pt-8 pb-5">
           <div className="flex min-w-0 flex-col gap-1.5">
             {/* The logo leads to the person's home ("/" redirects signed-in visitors there too). */}
-            <Link href={signedIn ? "/home" : "/"} onClick={onNavigate} className="flex h-10 items-center gap-2.5 rounded-md font-display text-2xl font-extrabold tracking-tight text-shell-fg">
+            <Link href={signedIn ? "/dashboard" : "/"} onClick={onNavigate} className="flex h-10 items-center gap-2.5 rounded-md font-display text-2xl font-extrabold tracking-tight text-shell-fg">
               <BrandMark brand={brand} />
               <span className="truncate">{brand}</span>
             </Link>
