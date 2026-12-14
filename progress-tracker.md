@@ -2,8 +2,8 @@
 
 The resume point. Read this first in every session; update it last.
 
-**Current unit:** none (F4 done)
-**Next step:** F5 (buyer garage) waits on Backend B6 (vehicles). Backend B6 is next.
+**Current unit:** none (F5 done)
+**Next step:** F6 (search and part pages) waits on Backend B7 (catalog and fitment) and B10 (search). Backend B7 is next.
 
 ## Units
 
@@ -16,7 +16,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F2 | Arabic/English and RTL | Done | [F02](spec/implemented/F02-i18n-rtl.md) | F1 |
 | F3 | Landing page and sign-up forms | Done (copy is a draft) | [F03](spec/implemented/F03-landing-page.md) | F2, Backend B5 |
 | F4 | Auth: phone OTP sign-in, session, route guards | Done (rider/admin guards with B13/B15) | [F04](spec/implemented/F04-auth.md) | F2, Backend B2 |
-| F5 | Buyer garage and vehicle picker | Not started | [F05](spec/planned/F05-garage.md) | F4, Backend B6 |
+| F5 | Buyer garage and vehicle picker | Done | [F05](spec/implemented/F05-garage.md) | F4, Backend B6 |
 | F6 | Search and part pages | Not started | [F06](spec/planned/F06-search-part-pages.md) | F5, Backend B10 |
 | F7 | Cart, checkout (COD), order tracking | Not started | [F07](spec/planned/F07-cart-checkout.md) | F6, Backend B11 |
 | F8 | Shop dashboard: verification, offers, stock import | Not started | [F08](spec/planned/F08-shop-dashboard.md) | F4, Backend B8, B9 |
@@ -35,6 +35,13 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-14: F5 garage
+
+- Vehicle picker with search in both languages, garage page (add, use for search, name, remove), current vehicle under the signed-in header; mock API extended with the vehicle tree and a garage.
+- Bug found: at 360 px the signed-in header and the landing sign-up sections overflowed (the F3 phone checks used a 412 px device). Fixed; the garage e2e now checks overflow at 360 px.
+- Lesson: `NEXT_PUBLIC_API_URL` is inlined at build time; a build without it breaks every browser call.
+- Evidence: lint and typecheck clean; vitest 154 passed; Playwright 72 passed (three garage runs with retries off); manual run against the real API.
 
 ### 2026-12-14: F4 auth
 

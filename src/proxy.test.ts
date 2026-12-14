@@ -50,7 +50,7 @@ describe("proxy", () => {
   });
 
   describe("private areas", () => {
-    it.each(["/ar/account", "/en/shop", "/en/shop/orders"])("sends %s to sign-in without a session cookie", (path) => {
+    it.each(["/ar/account", "/en/garage", "/en/shop", "/en/shop/orders"])("sends %s to sign-in without a session cookie", (path) => {
       const res = proxy(request(`${path}?tab=1`));
       expect(res.status).toBe(307);
       const location = new URL(res.headers.get("location")!);

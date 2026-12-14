@@ -8,16 +8,12 @@ import { refreshSession, requestOtp, verifyOtp } from "@/lib/auth/api";
 import { safeNextPath } from "@/lib/auth/next-path";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
+import { fillTemplate } from "@/lib/format";
 import { normalizeEgyptianMobile, toAsciiDigits } from "@/lib/phone";
 
 export type SignInText = Messages["auth"];
 
 type Step = "checking" | "phone" | "code";
-
-/** "{seconds}" placeholders in messages. */
-function format(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
-}
 
 /** Whole seconds until `until`, ticking once a second. Starts at `initial`. */
 function useCountdown(until: number | null, initial: number): number {
@@ -210,7 +206,7 @@ export function SignInFlow({ locale, text, errors }: { locale: Locale; text: Sig
             </Button>
             {secondsLeft > 0 ? (
               <p className="text-sm text-fg-muted">
-                {format(text.resendIn, { seconds: secondsLeft })}
+                {fillTemplate(text.resendIn, { seconds: secondsLeft })}
               </p>
             ) : (
               <Button type="button" variant="ghost" disabled={busy} onClick={() => phone && sendCode(phone, true)}>

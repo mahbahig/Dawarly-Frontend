@@ -53,7 +53,7 @@ export function Hero({ locale, t }: Props) {
   ];
   return (
     <section aria-labelledby="hero-title" className="bg-surface">
-      <div className={`${container} grid items-center gap-10 py-12 md:grid-cols-2 md:py-20`}>
+      <div className={`${container} grid grid-cols-1 items-center gap-10 py-12 md:grid-cols-2 md:py-20`}>
         <div className="flex flex-col items-start gap-5">
           <Badge tone="info">{h.badge}</Badge>
           <h1 id="hero-title" className="text-3xl font-bold leading-tight text-fg md:text-4xl">
@@ -99,7 +99,7 @@ export function HowItWorks({ t }: Props) {
       <h2 id="buyers-title" className="mb-8 text-2xl font-bold">
         {b.title}
       </h2>
-      <ol className="grid gap-6 md:grid-cols-3">
+      <ol className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {b.steps.map((step, i) => (
           <li key={step.title} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-5">
             <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-brand font-bold text-brand-fg">
@@ -137,7 +137,7 @@ function SignUpSection({
   const areas = ALEXANDRIA_AREAS.map((a) => ({ value: a.value, label: locale === "ar" ? a.ar : a.value }));
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="border-t border-border bg-surface">
-      <div className={`${container} grid gap-10 py-16 md:grid-cols-2`}>
+      <div className={`${container} grid grid-cols-1 gap-10 py-16 md:grid-cols-2`}>
         <div className="flex flex-col gap-4">
           <h2 id={`${id}-title`} className="text-2xl font-bold">
             {section.title}

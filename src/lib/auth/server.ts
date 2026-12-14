@@ -11,7 +11,8 @@ import { MyOrganizationsResponseSchema, UserResponseSchema, type MyOrganization,
 /** The API's access cookie (Backend architecture: Auth and sessions). */
 export const ACCESS_COOKIE = "dawarly_at";
 
-async function cookieHeader(): Promise<string | null> {
+/** The `Cookie` header to forward to the API: the access cookie only. */
+export async function accessCookieHeader(): Promise<string | null> {
   const store = await cookies();
   const access = store.get(ACCESS_COOKIE)?.value;
   return access ? `${ACCESS_COOKIE}=${access}` : null;
@@ -24,7 +25,7 @@ async function cookieHeader(): Promise<string | null> {
  * access cookie is forwarded; the API decides everything.
  */
 export const getCurrentUser = cache(async (): Promise<User | null> => {
-  const header = await cookieHeader();
+  const header = await accessCookieHeader();
   if (!header) return null;
   try {
     return (await apiRequest({ path: "/auth/me", schema: UserResponseSchema, cookieHeader: header })).user;
@@ -46,7 +47,7 @@ export async function requireUser(locale: Locale, currentPath: string): Promise<
 
 /** The shops the signed-in user belongs to. Call after `requireUser`. */
 export const getMyOrganizations = cache(async (): Promise<MyOrganization[]> => {
-  const header = await cookieHeader();
+  const header = await accessCookieHeader();
   if (!header) return [];
   try {
     return (await apiRequest({ path: "/me/organizations", schema: MyOrganizationsResponseSchema, cookieHeader: header }))
