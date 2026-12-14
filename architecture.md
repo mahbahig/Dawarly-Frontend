@@ -70,6 +70,14 @@ Browser ──► Next.js (Server Components / Route Handlers) ──► NestJS 
 - **Photos.** Offer photos are signed, short-lived API links (`/v1/files/…`), shown with `<img>` (not the image optimiser, which would cache them); CSP `img-src` allows the API origin.
 - **Proxy and prefetches.** Every page request, prefetches included, goes through the proxy, because each URL needs the rewrite to its language route. Pages never rely on the proxy for security. Prefetches cannot change the language: a clean URL only reads the cookie (it is set only when missing), and the language switch is a plain `<a>`, never prefetched.
 
+## Cart, checkout and orders (F7)
+
+- **Data.** `src/lib/orders/`: schemas (the contract with Backend B11), browser calls for changes (`api.ts`, each with `withSessionRefresh`), and server reads for pages (`server.ts`, per request, never cached).
+- **Amounts.** Every amount comes from the API, including each shop's delivery fee and total (`cart.groups`). The only thing computed here is the short order reference shown to people (the last 6 characters of the order id, as in the API's notifications).
+- **Checkout safety.** One idempotency key per attempt. It is kept for retries of the same request, and replaced when the request changes (after `PRICE_CHANGED` or `CART_CHANGED`).
+- **Live state.** Order pages poll (`router.refresh()` every 20 seconds while visible) until every part is final.
+- **Other people's orders.** The not-found UI with `noindex`; the status is 200 (see Catalog and search, Status codes).
+
 ## Language (no locale in the URL)
 
 - **One URL per page.** `/search` and `/parts/…` carry no language. The proxy picks the language (cookie `dawarly_locale`, then Accept-Language, then Arabic) and rewrites to the internal `app/[locale]/…` route, so pages still get `params.locale`.

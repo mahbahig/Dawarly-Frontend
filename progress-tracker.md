@@ -2,8 +2,8 @@
 
 The resume point. Read this first in every session; update it last.
 
-**Current unit:** none (F6 done)
-**Next step:** F7 (cart, checkout, order tracking) waits on Backend B11 (orders). F8 (shop dashboard) needs Backend B9 (stock import) as well as B8 (done).
+**Current unit:** none (F7 done)
+**Next step:** F8 (shop dashboard: verification, offers, stock import). Backend B8 and B9 are done.
 
 ## Units
 
@@ -18,7 +18,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F4 | Auth: phone OTP sign-in, session, route guards | Done (rider/admin guards with B13/B15) | [F04](spec/implemented/F04-auth.md) | F2, Backend B2 |
 | F5 | Buyer garage and vehicle picker | Done | [F05](spec/implemented/F05-garage.md) | F4, Backend B6 |
 | F6 | Search and part pages | Done | [F06](spec/implemented/F06-search-part-pages.md) | F5, Backend B10 |
-| F7 | Cart, checkout (COD), order tracking | Not started | [F07](spec/planned/F07-cart-checkout.md) | F6, Backend B11 |
+| F7 | Cart, checkout (COD), order tracking | Done (polling, not WebSocket) | [F07](spec/implemented/F07-cart-checkout.md) | F6, Backend B11 |
 | F8 | Shop dashboard: verification, offers, stock import | Not started | [F08](spec/planned/F08-shop-dashboard.md) | F4, Backend B8, B9 |
 | F9 | Shop orders and mechanic orders for customers | Not started | [F09](spec/planned/F09-shop-orders.md) | F8, Backend B11 |
 | F10 | Shop data export | Not started | [F10](spec/planned/F10-data-export.md) | F8, Backend B14 |
@@ -35,6 +35,18 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-14: F7 cart, checkout and orders
+
+- What was built:
+  - "Add to cart" on part pages, with sign-in on demand;
+  - the cart grouped by shop with each shop's delivery fee (the API now returns `groups`);
+  - cash-on-delivery checkout with an idempotency key, price-change and lost-stock handling, and a reference field for mechanics;
+  - the order list, and an order page with status steps, the delivery code, cancel with a reason, and polling.
+- Fix: API error details keep their extra fields; `CART_CHANGED` used to fail to parse.
+- Mock API: carts, checkout and orders per phone. `/__test/offers/:id/price` (for one buyer) and `/__test/orders/:id/status` drive price changes and delivery states.
+- A known flaky unit test: `LeadForm` "sends a complete form" can time out when the whole unit suite runs on a busy machine (passed alone and on re-run).
+- Evidence: see the commit message; screenshots checked (cart, checkout and order; desktop and phone; both languages).
 
 ### 2026-12-14: /login with phone and password (Mahmoud's request)
 

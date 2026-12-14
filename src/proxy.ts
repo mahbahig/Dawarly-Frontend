@@ -13,7 +13,7 @@ import {
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 /** Areas that need a session. Keep in step with the guarded page groups under app/[locale]/(app). */
-export const PRIVATE_AREAS = ["account", "garage", "shop"] as const;
+export const PRIVATE_AREAS = ["account", "cart", "checkout", "garage", "orders", "shop"] as const;
 const ACCESS_COOKIE = "dawarly_at";
 
 function isPrivatePath(pathname: string): boolean {

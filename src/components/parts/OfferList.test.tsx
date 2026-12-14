@@ -1,10 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ar } from "@/lib/i18n/messages/ar";
 import { en } from "@/lib/i18n/messages/en";
 import type { ListedOffer } from "@/lib/catalog/schemas";
 import { ConfidenceBadge, confidenceLevel } from "@/components/ui";
 import { OfferList } from "./OfferList";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 const offer = (over: Partial<ListedOffer> = {}): ListedOffer => ({
   id: "o1",
@@ -23,7 +25,7 @@ const photoUrl = (path: string) => `https://api.test${path}`;
 
 describe("OfferList", () => {
   it("shows shop, area, price, condition, stock and warranty", () => {
-    render(<OfferList locale="en" t={en} offers={[offer()]} photoUrl={photoUrl} />);
+    render(<OfferList partId="p1" locale="en" t={en} offers={[offer()]} photoUrl={photoUrl} />);
     const card = screen.getByTestId("offer");
     expect(card).toHaveTextContent("El Nour Parts");
     expect(card).toHaveTextContent("Sidi Gaber");
@@ -31,13 +33,15 @@ describe("OfferList", () => {
     expect(within(card).getByText(en.condition.new)).toBeInTheDocument();
     expect(within(card).getByText(en.part.inStock)).toBeInTheDocument();
     expect(within(card).getByText("90-day warranty")).toBeInTheDocument();
-    expect(within(card).getByText(en.part.orderSoon)).toBeInTheDocument();
-    expect(within(card).queryByRole("button")).toBeNull();
+    // Each offer can go in the cart (F7); quantity up to the stock shown, at most 10.
+    expect(within(card).getByRole("button", { name: en.cart.add })).toBeInTheDocument();
+    expect(within(card).getAllByRole("option")).toHaveLength(10);
   });
 
   it("calls out low stock, no warranty, notes and photos", () => {
     render(
       <OfferList
+        partId="p1"
         locale="ar"
         t={ar}
         offers={[offer({ condition: "used", availableQuantity: 1, warrantyDays: 0, notes: "نص عمر", photos: [{ url: "/v1/files/a.webp?exp=1&sig=x" }] })]}
@@ -55,7 +59,7 @@ describe("OfferList", () => {
   });
 
   it("lists offers in the order given (the API sorts them)", () => {
-    render(<OfferList locale="en" t={en} offers={[offer({ id: "a", shop: { id: "1", name: "First" } }), offer({ id: "b", shop: { id: "2", name: "Second" } })]} photoUrl={photoUrl} />);
+    render(<OfferList partId="p1" locale="en" t={en} offers={[offer({ id: "a", shop: { id: "1", name: "First" } }), offer({ id: "b", shop: { id: "2", name: "Second" } })]} photoUrl={photoUrl} />);
     expect(screen.getAllByTestId("offer").map((o) => o.textContent)).toEqual([expect.stringContaining("First"), expect.stringContaining("Second")]);
   });
 });

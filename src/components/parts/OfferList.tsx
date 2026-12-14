@@ -1,3 +1,4 @@
+import { AddToCart } from "@/components/orders/AddToCart";
 import { Badge, Card, ConditionBadge, Money } from "@/components/ui";
 import { fillTemplate, formatNumber } from "@/lib/format";
 import type { Locale } from "@/lib/i18n/config";
@@ -15,11 +16,13 @@ const LOW_STOCK = 2;
 export function OfferList({
   locale,
   t,
+  partId,
   offers,
   photoUrl,
 }: {
   locale: Locale;
   t: Messages;
+  partId: string;
   offers: ListedOffer[];
   photoUrl: (path: string) => string;
 }) {
@@ -70,7 +73,7 @@ export function OfferList({
                 ))}
               </ul>
             )}
-            <p className="text-sm text-fg-muted">{t.part.orderSoon}</p>
+            <AddToCart locale={locale} offerId={offer.id} partId={partId} available={offer.availableQuantity} text={t.cart} errors={t.errors} />
           </Card>
         </li>
       ))}

@@ -37,6 +37,12 @@ export function AppHeader({ locale, t }: { locale: Locale; t: Messages }) {
           <Link href="/garage" className="nav-link">
             {t.garage.navLabel}
           </Link>
+          <Link href="/cart" className="nav-link">
+            {t.cart.navLabel}
+          </Link>
+          <Link href="/orders" className="nav-link">
+            {t.orders.navLabel}
+          </Link>
           <Link href="/account" className="nav-link">
             {t.auth.account}
           </Link>

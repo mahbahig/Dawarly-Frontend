@@ -4,6 +4,8 @@
 //
 // Phones: one ending in 1111 owns a shop; any other is a buyer.
 // Codes: 123456 signs in; 999999 is "locked"; anything else is wrong.
+// Orders (B11): carts, checkout with idempotency keys and price checks, and
+// orders per buyer. Test-only routes under /__test change prices and order states.
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 4010);
@@ -102,6 +104,51 @@ const OFFERS = {
   [P_OIL]: [],
 };
 const partRequests = new Map(); // phone -> requests
+const carts = new Map(); // phone -> Map(offerId -> quantity)
+const orders = []; // every order, with its buyer's phone
+const checkoutKeys = new Map(); // phone + key -> order id
+const priceFor = new Map(); // phone + offerId -> price, set by a test for that buyer only
+const FEE = 3000;
+let orderSeq = 0;
+
+const offerById = (id, phone) => {
+  for (const [partId, list] of Object.entries(OFFERS)) {
+    const offer = list.find((o) => o.id === id);
+    if (offer) return { ...offer, partId, pricePiastres: priceFor.get(`${phone}:${id}`) ?? offer.pricePiastres };
+  }
+  return null;
+};
+
+function cartView(phone) {
+  const cart = carts.get(phone) ?? new Map();
+  const items = [...cart].map(([offerId, quantity]) => {
+    const offer = offerById(offerId, phone);
+    const problem = !offer ? "unavailable" : offer.availableQuantity < quantity ? "insufficient_stock" : null;
+    return {
+      offerId, quantity, title: offer ? "Brake pads" : "Gone", problem,
+      offer: offer ? { partId: offer.partId, condition: offer.condition, pricePiastres: offer.pricePiastres, availableQuantity: offer.availableQuantity, warrantyDays: offer.warrantyDays, photo: null, shop: offer.shop, branch: offer.branch } : null,
+      lineTotalPiastres: offer ? offer.pricePiastres * quantity : null,
+    };
+  });
+  const buyable = items.filter((i) => i.problem === null);
+  const groups = [];
+  for (const i of buyable) {
+    let group = groups.find((g) => g.branch.id === i.offer.branch.id);
+    if (!group) groups.push((group = { shop: i.offer.shop, branch: i.offer.branch, offerIds: [], itemsPiastres: 0, deliveryFeePiastres: FEE, totalPiastres: FEE }));
+    group.offerIds.push(i.offerId);
+    group.itemsPiastres += i.lineTotalPiastres;
+    group.totalPiastres += i.lineTotalPiastres;
+  }
+  const itemsPiastres = groups.reduce((n, g) => n + g.itemsPiastres, 0);
+  return {
+    items, groups,
+    totals: { itemsPiastres, deliveryPiastres: FEE * groups.length, totalPiastres: itemsPiastres + FEE * groups.length, pickupPoints: groups.length },
+    canCheckout: items.length > 0 && buyable.length === items.length,
+  };
+}
+
+/** An order as the API returns it: without the buyer key the mock keeps. */
+const publicOrder = (order) => Object.fromEntries(Object.entries(order).filter(([key]) => key !== "phone"));
 // A 1x1 PNG.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 
@@ -158,8 +205,8 @@ createServer(async (req, res) => {
     res.writeHead(204, {
       "Access-Control-Allow-Origin": ORIGIN,
       "Access-Control-Allow-Credentials": "true",
-      "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE",
+      "Access-Control-Allow-Headers": "Content-Type,Idempotency-Key",
     });
     return res.end();
   }
@@ -227,6 +274,91 @@ createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "image/png" });
     return res.end(PIXEL);
   }
+  // Test controls (Playwright only).
+  if ((match = route.match(/^POST \/__test\/offers\/([^/]+)\/price$/))) {
+    // For one buyer's view only, so tests running in parallel never see it.
+    priceFor.set(`${body.phone}:${match[1]}`, body.pricePiastres);
+    return send(res, 204);
+  }
+  if ((match = route.match(/^POST \/__test\/orders\/([^/]+)\/status$/))) {
+    const order = orders.find((o) => o.id === match[1]);
+    for (const sub of order.subOrders) {
+      sub.status = body.status;
+      sub.delivery = body.status === "picked_up" ? { status: "picked_up", code: "482913" } : null;
+    }
+    return send(res, 204);
+  }
+
+  // Cart, checkout and orders (B11).
+  if (url.pathname.startsWith("/v1/me/cart") || url.pathname === "/v1/me/checkout" || url.pathname.startsWith("/v1/me/orders")) {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    const cart = carts.get(phone) ?? new Map();
+    carts.set(phone, cart);
+    if (route === "GET /v1/me/cart") return send(res, 200, cartView(phone));
+    if ((match = route.match(/^(PUT|DELETE) \/v1\/me\/cart\/items\/([^/]+)$/))) {
+      if (match[1] === "DELETE") {
+        cart.delete(match[2]);
+        return send(res, 200, cartView(phone));
+      }
+      const offer = offerById(match[2], phone);
+      if (!offer) return send(res, 404, error("NOT_FOUND"));
+      if (!Number.isInteger(body.quantity) || body.quantity < 1 || body.quantity > 10) return send(res, 400, error("VALIDATION_FAILED"));
+      if (body.quantity > offer.availableQuantity) return send(res, 409, error("CONFLICT"));
+      cart.set(match[2], body.quantity);
+      return send(res, 200, cartView(phone));
+    }
+    if (route === "POST /v1/me/checkout") {
+      const key = req.headers["idempotency-key"];
+      if (!/^[A-Za-z0-9_-]{8,64}$/.test(key ?? "")) return send(res, 400, error("VALIDATION_FAILED"));
+      const known = checkoutKeys.get(`${phone}:${key}`);
+      if (known) return send(res, 201, { order: publicOrder(orders.find((o) => o.id === known)) }, { "Idempotent-Replayed": "true" });
+      const view = cartView(phone);
+      if (view.items.length === 0) return send(res, 409, error("CART_EMPTY"));
+      if (!view.canCheckout) return send(res, 409, { ...error("CART_CHANGED"), details: view.items.filter((i) => i.problem).map((i) => ({ offerId: i.offerId, problem: i.problem, available: 0 })) });
+      if (body.expectedTotalPiastres !== view.totals.totalPiastres) {
+        return send(res, 409, { ...error("PRICE_CHANGED"), details: [{ path: "expectedTotalPiastres", issue: "total changed", totalPiastres: view.totals.totalPiastres }] });
+      }
+      const id = uuid(9000 + ++orderSeq);
+      const order = {
+        id, phone, paymentMethod: "cash_on_delivery",
+        delivery: { landmark: null, notes: null, ...body.delivery },
+        reference: body.reference ?? null,
+        totals: { itemsPiastres: view.totals.itemsPiastres, deliveryPiastres: view.totals.deliveryPiastres, totalPiastres: view.totals.totalPiastres },
+        subOrders: view.groups.map((g, i) => ({
+          id: uuid(9500 + orderSeq * 10 + i), shop: g.shop, branch: g.branch, status: "pending_shop",
+          totals: { itemsPiastres: g.itemsPiastres, deliveryFeePiastres: g.deliveryFeePiastres, totalPiastres: g.totalPiastres },
+          closed: null, delivery: null, confirmedAt: null,
+          lines: view.items.filter((it) => g.offerIds.includes(it.offerId)).map((it, n) => ({
+            id: uuid(9700 + orderSeq * 10 + n), offerId: it.offerId, partId: it.offer.partId, title: it.title, condition: it.offer.condition,
+            warrantyDays: it.offer.warrantyDays, unitPricePiastres: it.offer.pricePiastres, quantity: it.quantity, totalPiastres: it.lineTotalPiastres,
+          })),
+        })),
+        createdAt: new Date().toISOString(),
+      };
+      orders.push(order);
+      checkoutKeys.set(`${phone}:${key}`, id);
+      cart.clear();
+      return send(res, 201, { order: publicOrder(order) });
+    }
+    if (route === "GET /v1/me/orders") {
+      return send(res, 200, { items: orders.filter((o) => o.phone === phone).reverse().map(publicOrder), nextCursor: null });
+    }
+    if ((match = route.match(/^GET \/v1\/me\/orders\/([^/]+)$/))) {
+      // Someone else's order is "not found", exactly like a missing one.
+      const order = orders.find((o) => o.id === match[1] && o.phone === phone);
+      return order ? send(res, 200, { order: publicOrder(order) }) : send(res, 404, error("NOT_FOUND"));
+    }
+    if ((match = route.match(/^POST \/v1\/me\/orders\/([^/]+)\/sub-orders\/([^/]+)\/cancel$/))) {
+      const order = orders.find((o) => o.id === match[1] && o.phone === phone);
+      const sub = order?.subOrders.find((s) => s.id === match[2]);
+      if (!sub) return send(res, 404, error("NOT_FOUND"));
+      if (!["pending_shop", "confirmed"].includes(sub.status)) return send(res, 409, error("ORDER_STATUS_CONFLICT"));
+      sub.status = "cancelled";
+      sub.closed = { by: "buyer", reason: body.reason, note: null, at: new Date().toISOString() };
+      return send(res, 200, { order: publicOrder(order) });
+    }
+  }
+
   if (url.pathname === "/v1/me/part-requests") {
     if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
     const list = partRequests.get(phone) ?? [];

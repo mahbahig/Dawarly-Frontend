@@ -214,7 +214,7 @@ async function Offers({ locale, t, part }: { locale: Locale; t: Messages; part: 
       {offers.length === 0 ? (
         <EmptyState title={t.part.offersEmpty} />
       ) : (
-        <OfferList locale={locale} t={t} offers={offers} photoUrl={fileUrl} />
+        <OfferList locale={locale} t={t} partId={part.id} offers={offers} photoUrl={fileUrl} />
       )}
     </>
   );

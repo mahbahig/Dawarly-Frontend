@@ -5,7 +5,9 @@ export const ApiErrorBodySchema = z.object({
   code: z.string(),
   message: z.string(),
   requestId: z.string().nullable(),
-  details: z.array(z.object({ path: z.string(), issue: z.string() })).optional(),
+  // Validation details are { path, issue }; others carry their own fields (PRICE_CHANGED the new
+  // totalPiastres, CART_CHANGED { offerId, problem, available }), so extra keys are kept.
+  details: z.array(z.looseObject({ path: z.string().optional(), issue: z.string().optional() })).optional(),
 });
 
 export type ApiErrorBody = z.infer<typeof ApiErrorBodySchema>;
@@ -29,6 +31,6 @@ export class ApiError extends Error {
 
   /** Field-level problems keyed by path, for showing errors next to inputs. */
   fieldIssues(): Record<string, string> {
-    return Object.fromEntries((this.details ?? []).map((d) => [d.path, d.issue]));
+    return Object.fromEntries((this.details ?? []).flatMap((d) => (d.path && d.issue ? [[d.path, d.issue]] : [])));
   }
 }

@@ -74,7 +74,7 @@ describe("proxy", () => {
   });
 
   describe("private areas", () => {
-    it.each(["/account", "/garage", "/shop", "/shop/orders"])("sends %s to sign-in without a session cookie", (path) => {
+    it.each(["/account", "/garage", "/shop", "/shop/orders", "/cart", "/checkout", "/orders", "/orders/01934f4e-0000-7000-8000-000000000001"])("sends %s to sign-in without a session cookie", (path) => {
       const res = proxy(request(`${path}?tab=1`));
       expect(res.status).toBe(307);
       const location = new URL(res.headers.get("location")!);
