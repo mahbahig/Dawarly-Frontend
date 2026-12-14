@@ -107,7 +107,8 @@ const partRequests = new Map(); // phone -> requests
 const carts = new Map(); // phone -> Map(offerId -> quantity)
 const orders = []; // every order, with its buyer's phone
 const checkoutKeys = new Map(); // phone + key -> order id
-const priceFor = new Map(); // phone + offerId -> price, set by a test for that buyer only
+const priceFor = new Map();
+const feeds = new Map(); // phone -> notifications (B16), newest last // phone + offerId -> price, set by a test for that buyer only
 const FEE = 3000;
 let orderSeq = 0;
 
@@ -425,6 +426,9 @@ createServer(async (req, res) => {
       };
       orders.push(order);
       checkoutKeys.set(`${phone}:${key}`, id);
+      const feed = feeds.get(phone) ?? [];
+      feeds.set(phone, feed);
+      feed.push({ id: uuid(9900 + orderSeq), template: "order_placed", link: `/orders/${id}`, createdAt: new Date().toISOString(), readAt: null });
       cart.clear();
       return send(res, 201, { order: publicOrder(order) });
     }
@@ -565,6 +569,26 @@ createServer(async (req, res) => {
         offer.photos = offer.photos.filter((p) => p.id !== photoId);
         return send(res, 204);
       }
+    }
+  }
+
+  // Notifications (B16): rendered in the requested language, like the API.
+  if (url.pathname.startsWith("/v1/me/notifications")) {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    const feed = feeds.get(phone) ?? [];
+    feeds.set(phone, feed);
+    if (route === "GET /v1/me/notifications") {
+      const en = url.searchParams.get("locale") === "en";
+      const items = [...feed].reverse().map((n) => ({
+        ...n,
+        title: en ? "Order placed" : "تم استلام طلبك",
+        body: en ? "We sent it to the shops." : "أرسلناه للمحلات.",
+      }));
+      return send(res, 200, { items, nextCursor: null, unreadCount: feed.filter((n) => !n.readAt).length });
+    }
+    if (route === "POST /v1/me/notifications/read") {
+      for (const n of feed) n.readAt ??= new Date().toISOString();
+      return send(res, 204);
     }
   }
 

@@ -1,4 +1,4 @@
-import { gotoAr, gotoEn, useLanguage } from "./lang";
+import { gotoAr, gotoEn, setLanguage } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 
@@ -34,8 +34,8 @@ test.describe("auth", () => {
     await gotoEn(page, "/shop");
     await signIn(page, OWNER);
     await expect(page).toHaveURL(/\/shop$/);
-    await expect(page.getByText("El Nour Parts")).toBeVisible();
-    await expect(page.getByText("Owner")).toBeVisible();
+    await expect(page.getByRole("main").getByText("El Nour Parts")).toBeVisible();
+    await expect(page.getByRole("main").getByText("Owner")).toBeVisible();
   });
 
   test("a buyer without a shop cannot open the shop pages", async ({ page }) => {
@@ -140,7 +140,7 @@ test.describe("auth", () => {
 
   for (const locale of ["ar", "en"] as const) {
     test(`/login (${locale}) has no serious accessibility violations`, async ({ page }) => {
-      await useLanguage(page, locale);
+      await setLanguage(page, locale);
       await page.goto("/login");
       await page.getByLabel(/^Mobile number|رقم الموبايل/).waitFor();
       expect(await seriousViolations(page)).toEqual([]);

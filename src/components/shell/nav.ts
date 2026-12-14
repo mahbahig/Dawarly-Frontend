@@ -1,0 +1,19 @@
+/** The sidebar's model, built from the session on the server and drawn on the client. */
+export type NavIcon = "search" | "garage" | "cart" | "orders" | "overview" | "offers" | "imports" | "staff" | "shops" | "profile" | "security";
+
+export interface NavShop {
+  id: string;
+  name: string;
+  role: "owner" | "manager" | "staff";
+  permissions: string[];
+}
+
+/** Whether a nav link is the current page: exact, or any page under it. */
+export function isActive(pathname: string, href: string, match: "exact" | "prefix"): boolean {
+  return match === "exact" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** The shop the person is looking at: the one in the URL, else their first. */
+export function activeShop(pathname: string, shops: NavShop[]): NavShop | null {
+  return shops.find((shop) => isActive(pathname, `/shop/${shop.id}`, "prefix")) ?? shops[0] ?? null;
+}

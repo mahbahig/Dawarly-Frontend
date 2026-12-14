@@ -1,4 +1,4 @@
-import { gotoAr, useLanguage } from "./lang";
+import { gotoAr, setLanguage } from "./lang";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -10,7 +10,7 @@ const PAGES = [
 
 for (const { path, locale } of PAGES) {
   test(`${path} (${locale}) has no serious or critical accessibility violations`, async ({ page }) => {
-    await useLanguage(page, locale);
+    await setLanguage(page, locale);
     await page.goto(path);
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");

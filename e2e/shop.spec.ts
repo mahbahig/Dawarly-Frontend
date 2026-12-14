@@ -26,7 +26,7 @@ test.describe("shop dashboard", () => {
     await expect(page.getByText(/Your shop is being reviewed/)).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
 
-    await page.getByRole("navigation", { name: "El Nour Parts" }).getByRole("link", { name: "Offers" }).click();
+    await page.goto("/shop/o1/offers");
     await expect(page.getByText("No offers here.")).toBeVisible();
     await page.getByRole("link", { name: "New offer" }).click();
     await expect(page).toHaveURL(/\/shop\/o1\/offers\/new$/);

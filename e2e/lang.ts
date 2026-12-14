@@ -19,6 +19,6 @@ export async function gotoAr(page: Page, path: string) {
 }
 
 /** Saves a language for a test's browser before it opens anything. */
-export async function useLanguage(page: Page, locale: "ar" | "en") {
+export async function setLanguage(page: Page, locale: "ar" | "en") {
   await page.context().addCookies([{ name: "dawarly_locale", value: locale, url: BASE }]);
 }
