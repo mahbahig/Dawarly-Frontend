@@ -1,0 +1,82 @@
+import { expect, test, type Page } from "@playwright/test";
+import { seriousViolations } from "./a11y";
+import { setLanguage } from "./lang";
+
+// Role homes against e2e/mock-api.mjs: phones ending in 1111 own a shop, in 9999 are admins.
+let counter = 0;
+const phone = (suffix: string) => `010${String((Date.now() + ++counter * 37) % 1e4).padStart(4, "0")}${suffix}`;
+
+async function signIn(page: Page, number: string, next = "/home") {
+  await setLanguage(page, "en");
+  await page.goto(`/login?next=${encodeURIComponent(next)}`);
+  await page.getByLabel(/^Mobile number/).fill(number);
+  await page.getByLabel(/^Password/).fill("secret-pass");
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+test.describe("signed-in home", () => {
+  test("a signed-in buyer opening / gets their home, not the landing page", async ({ page }) => {
+    await signIn(page, phone("2222"));
+    await expect(page).toHaveURL(/\/home$/);
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/home$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hello");
+    await expect(page.getByText("Your cart is empty")).toBeVisible();
+    await expect(page.getByText("You have not ordered anything yet.")).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test("a visitor without a session gets the landing page at /", async ({ request }) => {
+    const res = await request.get("/", { maxRedirects: 0 });
+    expect(res.status()).toBe(200);
+  });
+
+  test("a shop owner's home is their shop dashboard", async ({ page }) => {
+    await signIn(page, phone("1111"));
+    await expect(page).toHaveURL(/\/shop\/o1$/);
+  });
+
+  test("the logo leads home", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "the sidebar logo is on desktop");
+    await signIn(page, phone("2222"), "/cart");
+    await page.locator("aside.app-sidebar").getByRole("link", { name: /Dawarly/ }).click();
+    await expect(page).toHaveURL(/\/home$/);
+  });
+});
+
+test.describe("Control Plane", () => {
+  test("an admin sets up 2FA, then sees the overview from the API", async ({ page }) => {
+    await signIn(page, phone("9999"));
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByRole("heading", { name: "Two-step verification" })).toBeVisible();
+    await page.getByRole("button", { name: "Start setup" }).click();
+    await expect(page.getByTestId("totp-secret")).toContainText("JBSW Y3DP");
+    await page.getByLabel(/^App code/).fill("12345");
+    await page.getByRole("button", { name: "Turn on" }).click();
+    await expect(page.getByText("Type 6 digits.")).toBeVisible();
+    await page.getByLabel(/^App code/).fill("123456");
+    await page.getByRole("button", { name: "Turn on" }).click();
+
+    const figures = page.getByTestId("control-plane-figures");
+    await expect(figures).toContainText("Shops awaiting verification");
+    await expect(figures).toContainText("2");
+    await expect(page.getByText("Balanced")).toBeVisible();
+    await expect(page.getByText("admin.shop_verification_changed")).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test("a wrong code is refused with the API's message", async ({ page }) => {
+    await signIn(page, phone("9999"), "/admin");
+    await page.getByRole("button", { name: "Start setup" }).click();
+    await page.getByLabel(/^App code/).fill("000000");
+    await page.getByRole("button", { name: "Turn on" }).click();
+    await expect(page.getByText("That code is wrong. Type the current code from your authenticator app.")).toBeVisible();
+  });
+
+  test("someone who is not an admin gets not found and no Control Plane link", async ({ page }) => {
+    await signIn(page, phone("2222"));
+    await expect(page.getByRole("link", { name: "Control Plane" })).toHaveCount(0);
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  });
+});

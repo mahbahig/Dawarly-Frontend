@@ -5,6 +5,8 @@ import {
   Car,
   ChevronsUpDown,
   FileSpreadsheet,
+  Gauge,
+  House,
   LayoutDashboard,
   Package,
   PanelLeftClose,
@@ -27,6 +29,8 @@ import { setSidebarCollapsed, sidebarCollapsed } from "@/lib/theme";
 import { activeShop, isActive, type NavIcon, type NavShop } from "./nav";
 
 const ICONS: Record<NavIcon, typeof Search> = {
+  home: House,
+  controlPlane: Gauge,
   search: Search,
   garage: Car,
   cart: ShoppingCart,
@@ -111,12 +115,15 @@ export function SidebarNav({
   t,
   shops,
   signedIn,
+  isAdmin = false,
   collapsed = false,
   onNavigate,
 }: {
   t: Messages["shell"];
   shops: NavShop[];
   signedIn: boolean;
+  /** From the API (GET /v1/admin/me); only decides whether the links show. */
+  isAdmin?: boolean;
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
@@ -144,6 +151,12 @@ export function SidebarNav({
 
   return (
     <nav aria-label={t.navLabel} className="flex flex-col gap-4">
+      {signedIn && <ul className="flex flex-col gap-0.5">{link({ key: "dashboard", href: "/home", icon: "home", match: "exact" })}</ul>}
+      {isAdmin && (
+        <Group label={t.groups.admin} collapsed={collapsed}>
+          {link({ key: "controlPlane", href: "/admin", icon: "controlPlane", match: "prefix", hint: "controlPlane" })}
+        </Group>
+      )}
       <Group label={t.groups.shopping} collapsed={collapsed}>
         {shopping.map(link)}
       </Group>
@@ -191,12 +204,13 @@ export function SidebarNav({
 }
 
 /** The desktop sidebar: brand, navigation, and the collapse control. Hidden on phones (the drawer takes over). */
-export function Sidebar({ t, brand, shops, signedIn }: { t: Messages["shell"]; brand: string; shops: NavShop[]; signedIn: boolean }) {
+export function Sidebar({ t, brand, shops, signedIn, isAdmin = false }: { t: Messages["shell"]; brand: string; shops: NavShop[]; signedIn: boolean; isAdmin?: boolean }) {
   const collapsed = useSidebarCollapsed();
   return (
     <aside className="app-sidebar sticky top-0 z-(--z-sidebar) hidden h-dvh shrink-0 flex-col border-e border-border bg-sidebar md:flex">
       <div className={cx("flex h-(--topbar-height) shrink-0 items-center border-b border-border", collapsed ? "justify-center" : "px-5")}>
-        <Link href="/" className="flex items-center gap-2 text-lg font-bold text-brand">
+        {/* The logo leads to the person's home ("/" redirects signed-in visitors there too). */}
+        <Link href={signedIn ? "/home" : "/"} className="flex items-center gap-2 text-lg font-bold text-brand">
           <span aria-hidden="true" className="inline-flex size-8 items-center justify-center rounded-md bg-brand text-sm font-bold text-brand-fg">
             {brand.slice(0, 1)}
           </span>
@@ -204,7 +218,7 @@ export function Sidebar({ t, brand, shops, signedIn }: { t: Messages["shell"]; b
         </Link>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-        <SidebarNav t={t} shops={shops} signedIn={signedIn} collapsed={collapsed} />
+        <SidebarNav t={t} shops={shops} signedIn={signedIn} isAdmin={isAdmin} collapsed={collapsed} />
       </div>
       <div className="shrink-0 border-t border-border p-3">
         <Tooltip content={collapsed ? t.expand : t.collapse} side="end">

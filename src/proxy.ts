@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, localeFromPathname, stripLocal
 import { partExists } from "@/lib/seo/part-exists";
 
 /** Areas that need a session. Keep in step with the guarded page groups under app/[locale]/(app). */
-export const PRIVATE_AREAS = ["account", "cart", "checkout", "garage", "orders", "shop"] as const;
+export const PRIVATE_AREAS = ["account", "admin", "cart", "checkout", "garage", "home", "orders", "shop"] as const;
 const ACCESS_COOKIE = "dawarly_at";
 const PART_PATH = /^\/parts\/([^/]+)$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -42,6 +42,11 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (localeFromPathname(pathname)) return redirectTo(request, stripLocale(pathname), request.nextUrl.search, 308);
+
+  // Signed-in visitors open their home, not the public landing page (crawlers
+  // and visitors without a session cookie get the landing page). /home checks
+  // the session itself; an expired cookie lands on sign-in, which renews it.
+  if (pathname === "/" && request.cookies.has(ACCESS_COOKIE)) return redirectTo(request, "/home", "");
 
   // Quick check only: without the access cookie a private page cannot load,
   // so go to sign-in now (it renews the session and comes back). Pages still

@@ -4,6 +4,7 @@
 //
 // Phones: one ending in 1111 owns a shop; any other is a buyer.
 // Codes: 123456 signs in; 999999 is "locked"; anything else is wrong.
+// Admins (B15): phones ending in 9999; 2FA accepts 123456 (setup, enable, verify).
 // Orders (B11): carts, checkout with idempotency keys and price checks, and
 // orders per buyer. Test-only routes under /__test change prices and order states.
 import { createServer } from "node:http";
@@ -111,7 +112,8 @@ const carts = new Map(); // phone -> Map(offerId -> quantity)
 const orders = []; // every order, with its buyer's phone
 const checkoutKeys = new Map(); // phone + key -> order id
 const priceFor = new Map();
-const feeds = new Map(); // phone -> notifications (B16), newest last // phone + offerId -> price, set by a test for that buyer only
+const feeds = new Map(); // phone -> notifications (B16), newest last
+const adminTwoFactor = new Map(); // admin phone -> { enabled, verifiedSessions: Set(token) } // phone + offerId -> price, set by a test for that buyer only
 const FEE = 3000;
 let orderSeq = 0;
 
@@ -573,6 +575,44 @@ createServer(async (req, res) => {
         return send(res, 204);
       }
     }
+  }
+
+  // Riders (B13): nobody is a rider in the mock.
+  if (url.pathname.startsWith("/v1/rider/")) {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    return send(res, 403, error("NOT_A_RIDER"));
+  }
+
+  // Admins (B15): /admin/me and 2FA work before 2FA; everything else needs it in this session.
+  if (url.pathname.startsWith("/v1/admin/")) {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    if (!phone.endsWith("9999")) return send(res, 403, error("FORBIDDEN"));
+    const state = adminTwoFactor.get(phone) ?? { enabled: false, secretShown: false, verified: new Set() };
+    adminTwoFactor.set(phone, state);
+    const status = () => ({ twoFactorEnabled: state.enabled, sessionVerified: state.verified.has(token) });
+    if (route === "GET /v1/admin/me") return send(res, 200, status());
+    if (route === "POST /v1/admin/2fa/setup") {
+      if (state.enabled) return send(res, 409, error("TWO_FACTOR_ALREADY_ENABLED"));
+      state.secretShown = true;
+      return send(res, 200, { secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", otpauthUri: "otpauth://totp/Dawarly:admin?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Dawarly" });
+    }
+    if (route === "POST /v1/admin/2fa/enable" || route === "POST /v1/admin/2fa/verify") {
+      if (body.code !== "123456") return send(res, 400, error("TWO_FACTOR_INVALID"));
+      state.enabled = true;
+      state.verified.add(token);
+      return send(res, 200, status());
+    }
+    if (!state.enabled) return send(res, 403, error("ADMIN_2FA_SETUP_REQUIRED"));
+    if (!state.verified.has(token)) return send(res, 403, error("ADMIN_2FA_REQUIRED"));
+    if (route === "GET /v1/admin/shops") return send(res, 200, { items: [{ id: "o1" }, { id: "o2" }], nextCursor: null });
+    if (route === "GET /v1/admin/delivery-jobs") return send(res, 200, { items: [], nextCursor: null });
+    if (route === "GET /v1/admin/ledger/adjustments") return send(res, 200, { items: [{ id: "a1" }], nextCursor: null });
+    if (route === "GET /v1/admin/ledger/settlements") return send(res, 200, { items: [], nextCursor: null });
+    if (route === "GET /v1/admin/ledger/reconciliations") return send(res, 200, { items: [{ id: "r1", ok: true, accountsChecked: 12, mismatches: [], unbalancedTransactions: 0, createdAt: "2026-12-14T03:00:00.000Z" }] });
+    if (route === "GET /v1/admin/audit-events") {
+      return send(res, 200, { items: [{ id: "e1", occurredAt: "2026-12-14T09:00:00.000Z", action: "admin.shop_verification_changed", actorUserId: `u-${phone}`, targetType: "organization" }], nextCursor: null });
+    }
+    return send(res, 404, error("NOT_FOUND"));
   }
 
   // Notifications (B16): rendered in the requested language, like the API.

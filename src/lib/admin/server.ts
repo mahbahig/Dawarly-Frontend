@@ -1,0 +1,76 @@
+import "server-only";
+import { cache } from "react";
+import { z } from "zod";
+import { apiRequest } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/errors";
+import { accessCookieHeader } from "@/lib/auth/server";
+
+/**
+ * The signed-in person's admin status (Backend B15: GET /v1/admin/me works
+ * before 2FA). Null when they are not an admin (403) or signed out. Once per request.
+ */
+export const AdminStatusSchema = z.object({ twoFactorEnabled: z.boolean(), sessionVerified: z.boolean() });
+export type AdminStatus = z.infer<typeof AdminStatusSchema>;
+
+export const getAdminStatus = cache(async (): Promise<AdminStatus | null> => {
+  const cookieHeader = await accessCookieHeader();
+  if (!cookieHeader) return null;
+  try {
+    return await apiRequest({ path: "/admin/me", schema: AdminStatusSchema, cookieHeader });
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 403 || error.status === 401)) return null;
+    throw error;
+  }
+});
+
+/** Whether the person is a rider (B13): their jobs, or null when they are not one. */
+const RiderJobSchema = z.looseObject({ id: z.string(), status: z.string(), kind: z.string().optional() });
+export const getRiderJobs = cache(async (): Promise<Array<z.infer<typeof RiderJobSchema>> | null> => {
+  const cookieHeader = await accessCookieHeader();
+  if (!cookieHeader) return null;
+  try {
+    return (await apiRequest({ path: "/rider/jobs", schema: z.object({ items: z.array(RiderJobSchema) }), cookieHeader })).items;
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 403 || error.status === 401)) return null;
+    throw error;
+  }
+});
+
+const Page = z.object({ items: z.array(z.looseObject({ id: z.string() })), nextCursor: z.string().nullable().optional() });
+export interface Count {
+  value: number;
+  /** True when the list was cut at the page size ("100+"). */
+  more: boolean;
+}
+
+async function count(path: string, query: Record<string, string | number>): Promise<Count> {
+  const cookieHeader = await accessCookieHeader();
+  if (!cookieHeader) throw new ApiError(401, "UNAUTHENTICATED", null);
+  const page = await apiRequest({ path, query: { ...query, limit: 100 }, schema: Page, cookieHeader });
+  return { value: page.items.length, more: Boolean(page.nextCursor) };
+}
+
+const ReconciliationSchema = z.object({
+  items: z.array(z.object({ id: z.string(), ok: z.boolean(), accountsChecked: z.number().int(), createdAt: z.string() })),
+});
+const AuditPageSchema = z.object({
+  items: z.array(z.object({ id: z.string(), occurredAt: z.string(), action: z.string(), actorUserId: z.string().nullable(), targetType: z.string().nullable() })),
+});
+
+/**
+ * The Control Plane overview: each figure is a real API read (B15), with the
+ * question it answers. Needs 2FA passed in this session (the API enforces it).
+ */
+export async function getAdminOverview() {
+  const cookieHeader = await accessCookieHeader();
+  if (!cookieHeader) throw new ApiError(401, "UNAUTHENTICATED", null);
+  const [pendingShops, waitingJobs, pendingAdjustments, pendingSettlements, reconciliations, audit] = await Promise.all([
+    count("/admin/shops", { status: "pending" }),
+    count("/admin/delivery-jobs", { status: "needs_assignment" }),
+    count("/admin/ledger/adjustments", { status: "pending" }),
+    count("/admin/ledger/settlements", { status: "pending" }),
+    apiRequest({ path: "/admin/ledger/reconciliations", query: { limit: 1 }, schema: ReconciliationSchema, cookieHeader }),
+    apiRequest({ path: "/admin/audit-events", query: { limit: 8 }, schema: AuditPageSchema, cookieHeader }),
+  ]);
+  return { pendingShops, waitingJobs, pendingAdjustments, pendingSettlements, lastReconciliation: reconciliations.items[0] ?? null, recentAudit: audit.items };
+}

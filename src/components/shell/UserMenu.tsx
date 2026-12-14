@@ -14,16 +14,18 @@ export function UserMenu({
   roles,
   user,
   shops,
+  isAdmin = false,
 }: {
   t: Messages["shell"];
   roles: Messages["auth"]["roles"];
   user: { displayName: string | null; phone: string };
   shops: NavShop[];
+  isAdmin?: boolean;
 }) {
   const router = useRouter();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const role = shops[0] ? `${roles[shops[0].role]} · ${shops[0].name}` : t.user.buyer;
+  const role = isAdmin ? t.user.admin : shops[0] ? `${roles[shops[0].role]} · ${shops[0].name}` : t.user.buyer;
 
   async function onSignOut() {
     setBusy(true);
