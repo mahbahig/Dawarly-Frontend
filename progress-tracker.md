@@ -2,8 +2,8 @@
 
 The resume point. Read this first in every session; update it last.
 
-**Current unit:** none (F3 done)
-**Next step:** F4 (auth: phone OTP sign-in); Backend B2 is done, so it can run against the real API.
+**Current unit:** none (F4 done)
+**Next step:** F5 (buyer garage) waits on Backend B6 (vehicles). Backend B6 is next.
 
 ## Units
 
@@ -15,7 +15,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F1 | Foundation: design tokens, UI primitives, test harness, CI, security headers | Done | [F01](spec/implemented/F01-foundation-design-tokens.md) | F0 |
 | F2 | Arabic/English and RTL | Done | [F02](spec/implemented/F02-i18n-rtl.md) | F1 |
 | F3 | Landing page and sign-up forms | Done (copy is a draft) | [F03](spec/implemented/F03-landing-page.md) | F2, Backend B5 |
-| F4 | Auth: phone OTP sign-in, session, route guards | Not started | [F04](spec/planned/F04-auth.md) | F2, Backend B2 |
+| F4 | Auth: phone OTP sign-in, session, route guards | Done (rider/admin guards with B13/B15) | [F04](spec/implemented/F04-auth.md) | F2, Backend B2 |
 | F5 | Buyer garage and vehicle picker | Not started | [F05](spec/planned/F05-garage.md) | F4, Backend B6 |
 | F6 | Search and part pages | Not started | [F06](spec/planned/F06-search-part-pages.md) | F5, Backend B10 |
 | F7 | Cart, checkout (COD), order tracking | Not started | [F07](spec/planned/F07-cart-checkout.md) | F6, Backend B11 |
@@ -35,6 +35,12 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-14: F4 auth
+
+- Sign-in with phone and code, account page with sign out and sign out everywhere (new Backend endpoint), shop area entry with membership check, server-side session helpers, proxy shortcut, mock API for Playwright (`e2e/mock-api.mjs`, port 4010).
+- Bugs caught by tests: the code field reused the phone input's DOM node (fixed with `key`); the resend countdown started one second high.
+- Evidence: lint and typecheck clean; vitest 145 passed; Playwright 64 passed; manual run against the real API.
 
 ### 2026-12-14: F3 landing page
 

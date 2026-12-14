@@ -51,6 +51,15 @@ Browser ──► Next.js (Server Components / Route Handlers) ──► NestJS 
 - Signed-in areas render per request; their data is never shared between users.
 - The API sets auth cookies. The Frontend forwards cookies to the API on server calls and relies on the API's CSRF protection for mutations.
 
+## Sessions (F4)
+
+- **Cookies.** The API sets `dawarly_at` (access, path `/`, 15 min) and `dawarly_rt` (refresh, path `/v1/auth`), both httpOnly, SameSite=Lax. The browser sends them to the API with `credentials: "include"`.
+- **Server-side reads.** `src/lib/auth/server.ts` is the only place that reads the session: it forwards `dawarly_at` (and nothing else) to `GET /v1/auth/me` and `GET /v1/me/organizations`, once per request (`React.cache`). Pages read it inside `<Suspense>` so their static shell still prerenders. A 401 means signed out; any other failure is an error, never a silent sign-out.
+- **Hosting requirement.** The Next.js server only receives `dawarly_at` if the API and the site share a cookie domain: in production set the API's `AUTH_COOKIE_DOMAIN` to the parent domain (for example `.dawarly.com` with `api.dawarly.com` and `dawarly.com`). Locally both run on `localhost`, where cookies are shared across ports.
+- **Renewal.** The refresh cookie never reaches the site (its path is `/v1/auth` on the API), so the server cannot renew a session. Instead, private pages without a valid session redirect to `/{locale}/sign-in?next=…`; the sign-in page first calls `POST /v1/auth/refresh` from the browser and, if that works, goes straight back. Client calls that need a session use `withSessionRefresh` (refresh once on 401, retry once).
+- **Guards.** `src/proxy.ts` redirects private areas (`PRIVATE_AREAS`) to sign-in when the access cookie is missing; this is only a shortcut. Each private page calls `requireUser` (and, for shop pages, checks memberships) and the API enforces everything again. Rider and admin areas will add their role checks to the same helpers when those API roles exist (B13, B15).
+- **Redirect safety.** `?next=` is accepted only for paths inside the same locale (`safeNextPath`), so it cannot send people to another site.
+
 ## Invariants
 
 1. **The API is the authority.** The Frontend never decides prices, totals, stock, permissions or order state. It displays what the API returns and re-fetches after mutations. Hiding a button is UX, not security.

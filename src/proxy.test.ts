@@ -48,4 +48,24 @@ describe("proxy", () => {
     const res = proxy(request("/ar", { cookie: `${LOCALE_COOKIE}=ar` }));
     expect(res.cookies.get(LOCALE_COOKIE)).toBeUndefined();
   });
+
+  describe("private areas", () => {
+    it.each(["/ar/account", "/en/shop", "/en/shop/orders"])("sends %s to sign-in without a session cookie", (path) => {
+      const res = proxy(request(`${path}?tab=1`));
+      expect(res.status).toBe(307);
+      const location = new URL(res.headers.get("location")!);
+      expect(location.pathname).toBe(`/${path.split("/")[1]}/sign-in`);
+      expect(location.searchParams.get("next")).toBe(`${path}?tab=1`);
+    });
+
+    it("lets the request through with the cookie (the page asks the API)", () => {
+      const res = proxy(request("/ar/account", { cookie: "dawarly_at=tok" }));
+      expect(res.headers.get("location")).toBeNull();
+    });
+
+    it("does not guard look-alike public paths", () => {
+      expect(proxy(request("/ar/shops-near-me")).headers.get("location")).toBeNull();
+      expect(proxy(request("/ar")).headers.get("location")).toBeNull();
+    });
+  });
 });

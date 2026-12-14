@@ -33,7 +33,12 @@ export function SiteHeader({ locale, t }: Props) {
             </a>
           ))}
         </nav>
-        <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />
+        <div className="flex items-center gap-1">
+          <Link href={`/${locale}/sign-in`} className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-brand hover:bg-surface-muted">
+            {t.auth.signIn}
+          </Link>
+          <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />
+        </div>
       </div>
     </header>
   );
