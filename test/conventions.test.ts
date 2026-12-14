@@ -39,7 +39,7 @@ describe("conventions", () => {
   it("has no raw colours outside globals.css (use tokens)", () => {
     // app/layout.tsx carries the browser theme colour, which cannot be a CSS variable.
     const raw = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
-    expect(offenders(raw, (p) => p === "app/globals.css" || p === "app/layout.tsx")).toEqual([]);
+    expect(offenders(raw, (p) => p === "app/globals.css" || p === "app/[locale]/layout.tsx")).toEqual([]);
   });
 
   it("uses no physical direction utilities (use ms/me/ps/pe/start/end)", () => {

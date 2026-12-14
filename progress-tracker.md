@@ -2,8 +2,8 @@
 
 The resume point. Read this first in every session; update it last.
 
-**Current unit:** none (F1 done)
-**Next step:** Start F2 (Arabic/English and RTL): move `spec/planned/F02-i18n-rtl.md` to `spec/in-progress/`.
+**Current unit:** none (F2 done)
+**Next step:** F3 (landing page) and F4 (auth) wait on Backend B5/B2; their UI can be built against the API contracts in the specs.
 
 ## Units
 
@@ -13,7 +13,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | --- | --- | --- | --- | --- |
 | F0 | Scaffold Next.js app and project docs | Done | — | — |
 | F1 | Foundation: design tokens, UI primitives, test harness, CI, security headers | Done | [F01](spec/implemented/F01-foundation-design-tokens.md) | F0 |
-| F2 | Arabic/English and RTL | Not started | [F02](spec/planned/F02-i18n-rtl.md) | F1 |
+| F2 | Arabic/English and RTL | Done | [F02](spec/implemented/F02-i18n-rtl.md) | F1 |
 | F3 | Landing page and sign-up forms | Not started | [F03](spec/planned/F03-landing-page.md) | F2, Backend B5 |
 | F4 | Auth: phone OTP sign-in, session, route guards | Not started | [F04](spec/planned/F04-auth.md) | F2, Backend B2 |
 | F5 | Buyer garage and vehicle picker | Not started | [F05](spec/planned/F05-garage.md) | F4, Backend B6 |
@@ -36,6 +36,12 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 
 Newest first.
 
+### 2026-12-14: F2 Arabic/English and RTL
+
+- `[locale]` routes, `proxy.ts` (cookie → Accept-Language → Arabic), typed dictionaries (no library), localized 404s via a catch-all, language switch, per-locale metadata and hreflang, skip link.
+- The experimental `global-not-found` approach was replaced by `[locale]/[...rest]` plus a layout fallback (no experimental flag).
+- Evidence: lint and typecheck clean; `npx vitest run` 9 files / 73 tests passed; `npx playwright test` 30 passed (desktop + phone).
+- Next: Backend B1 e2e (Docker now available), then B2.
 ### 2026-12-14: F1 foundation
 
 - Tokens in `globals.css` (`@theme`, Tailwind defaults cleared), IBM Plex fonts, primitives, UI gallery `/dev/ui`, `apiRequest` client with Zod parsing, security headers and CSP, Vitest + Testing Library, Playwright + axe, conventions test, CI workflow.

@@ -1,0 +1,70 @@
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { DEFAULT_LOCALE, LOCALES, directionOf, isLocale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import "../globals.css";
+
+const plexArabic = IBM_Plex_Sans_Arabic({
+  variable: "--font-plex-arabic",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "700"],
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+/** Both locales are known at build time, so public pages stay static. */
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = await getDictionary(locale);
+  return {
+    title: { default: t.meta.title, template: `%s | ${t.common.brand}` },
+    description: t.meta.description,
+    alternates: {
+      languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])),
+    },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: "#0f3d5e",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
+  const { locale: param } = await params;
+  // An unknown first segment (e.g. /robots2.txt, which proxy.ts skips) still
+  // gets a styled page: the page below it calls notFound(), and the 404 renders
+  // in the default language.
+  const locale = isLocale(param) ? param : DEFAULT_LOCALE;
+  const t = await getDictionary(locale);
+
+  return (
+    <html
+      lang={locale}
+      dir={directionOf(locale)}
+      className={`${plexArabic.variable} ${plexMono.variable} antialiased`}
+    >
+      <body className="flex min-h-dvh flex-col bg-bg text-fg">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3"
+        >
+          {t.common.skipToContent}
+        </a>
+        {children}
+      </body>
+    </html>
+  );
+}

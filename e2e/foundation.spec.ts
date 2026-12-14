@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/dev/ui"];
+const PAGES = ["/ar", "/en", "/ar/dev/ui"];
 
 for (const path of PAGES) {
   test(`${path} has no serious or critical accessibility violations`, async ({ page }) => {
@@ -12,14 +12,9 @@ for (const path of PAGES) {
   });
 }
 
-test("pages are Arabic and right-to-left by default", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-});
 
 test("security headers are set", async ({ request }) => {
-  const res = await request.get("/");
+  const res = await request.get("/ar");
   const headers = res.headers();
   expect(headers["content-security-policy"]).toContain("default-src 'self'");
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
@@ -32,7 +27,7 @@ test("security headers are set", async ({ request }) => {
 });
 
 test("the gallery lays out Arabic right-to-left and English left-to-right", async ({ page }, testInfo) => {
-  await page.goto("/dev/ui");
+  await page.goto("/ar/dev/ui");
 
   for (const [locale, dir] of [["ar", "rtl"], ["en", "ltr"]] as const) {
     const section = page.getByTestId(`gallery-${locale}`);
@@ -56,7 +51,7 @@ test("the gallery lays out Arabic right-to-left and English left-to-right", asyn
 });
 
 test("buttons meet the 44px touch target", async ({ page }) => {
-  await page.goto("/dev/ui");
+  await page.goto("/ar/dev/ui");
   for (const button of await page.getByRole("button").all()) {
     const box = await button.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);

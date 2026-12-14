@@ -1,4 +1,6 @@
-export type Locale = "ar" | "en";
+import type { Locale } from "@/lib/i18n/config";
+
+export type { Locale };
 
 const INTL_LOCALE: Record<Locale, string> = {
   // Western digits (0-9) in both languages for now (ui-context: Numbers).
