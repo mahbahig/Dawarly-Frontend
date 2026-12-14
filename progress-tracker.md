@@ -1,0 +1,44 @@
+# Dawarly Frontend: Progress Tracker
+
+The resume point. Read this first in every session; update it last.
+
+**Current unit:** F1 Foundation (not started)
+**Next step:** Start F1: move `spec/planned/F01-foundation-design-tokens.md` to `spec/in-progress/` and follow its plan.
+
+## Units
+
+Status: Not started · In progress · Blocked · Done. Each unit has a spec in `spec/` (folder = status). Backend dependencies refer to units in the Backend repo's tracker.
+
+| ID | Unit | Status | Spec | Depends on |
+| --- | --- | --- | --- | --- |
+| F0 | Scaffold Next.js app and project docs | Done | — | — |
+| F1 | Foundation: design tokens, UI primitives, test harness, CI, security headers | Not started | [F01](spec/planned/F01-foundation-design-tokens.md) | F0 |
+| F2 | Arabic/English and RTL | Not started | [F02](spec/planned/F02-i18n-rtl.md) | F1 |
+| F3 | Landing page and sign-up forms | Not started | [F03](spec/planned/F03-landing-page.md) | F2, Backend B5 |
+| F4 | Auth: phone OTP sign-in, session, route guards | Not started | [F04](spec/planned/F04-auth.md) | F2, Backend B2 |
+| F5 | Buyer garage and vehicle picker | Not started | [F05](spec/planned/F05-garage.md) | F4, Backend B6 |
+| F6 | Search and part pages | Not started | [F06](spec/planned/F06-search-part-pages.md) | F5, Backend B10 |
+| F7 | Cart, checkout (COD), order tracking | Not started | [F07](spec/planned/F07-cart-checkout.md) | F6, Backend B11 |
+| F8 | Shop dashboard: verification, offers, stock import | Not started | [F08](spec/planned/F08-shop-dashboard.md) | F4, Backend B8, B9 |
+| F9 | Shop orders and mechanic orders for customers | Not started | [F09](spec/planned/F09-shop-orders.md) | F8, Backend B11 |
+| F10 | Shop data export | Not started | [F10](spec/planned/F10-data-export.md) | F8, Backend B14 |
+| F11 | Rider app (mobile web) | Not started | [F11](spec/planned/F11-rider-app.md) | F4, Backend B13 |
+| F12 | Admin panel | Not started | [F12](spec/planned/F12-admin.md) | F4, Backend B15 |
+| F13 | Launch readiness: performance, accessibility, security checks | Not started | [F13](spec/planned/F13-launch-readiness.md) | all |
+
+## Open questions
+
+- Brand identity (logo, colours). `ui-context.md` holds starting values.
+- Western or Arabic-Indic digits for prices in Arabic.
+- Hosting (Vercel or self-hosted).
+
+## Session notes
+
+Newest first.
+
+### 2026-12-14: F0 scaffold
+
+- Created the Next.js 16 app (`create-next-app`: TypeScript, App Router, `src/`, Tailwind 4, ESLint, npm) and the project docs: project-overview, architecture (with Invariants), code-standards, ai-workflow-rules, ui-context, this tracker, and `spec/`.
+- Evidence: `npm run lint` clean; `npm run build` succeeded (routes `/` and `/_not-found` prerendered). No test runner yet; it is added in F1.
+- Git initialised locally with one commit. No remote, nothing pushed.
+- Next: F1 Foundation.
