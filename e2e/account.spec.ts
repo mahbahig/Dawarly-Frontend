@@ -32,7 +32,9 @@ test.describe("profile and security", () => {
     await expect(page.getByTestId("toast")).toContainText("Your details are saved.");
     await page.reload();
     await expect(page.getByLabel(/^Name/)).toHaveValue("Mona Adel");
-    await expect(page.getByTestId("user-menu")).toContainText("Mona Adel");
+    await page.getByTestId("user-menu").click();
+    await expect(page.getByRole("menu", { name: "Account menu" })).toContainText("Mona Adel");
+    await page.keyboard.press("Escape");
     expect(await seriousViolations(page)).toEqual([]);
   });
 

@@ -26,7 +26,9 @@ export async function shopContext(locale: Locale, orgId: string, path: string): 
  * The shop's context above its pages: name, your role and its verification.
  * Navigation between the shop's sections lives in the app sidebar.
  */
-export function ShopFrame({ t, shop, children }: { t: Messages; shop: MyOrganization; shops?: MyOrganization[]; section?: ShopSection; children: ReactNode }) {
+export function ShopFrame({ t, shop, children, bare = false }: { t: Messages; shop: MyOrganization; shops?: MyOrganization[]; section?: ShopSection; children: ReactNode; bare?: boolean }) {
+  // The overview's dashboard banner names the shop itself (`bare`).
+  if (bare) return <div className="flex flex-col gap-8">{children}</div>;
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">

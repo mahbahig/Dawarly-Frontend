@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { DEFAULT_LOCALE, LOCALES, directionOf, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
@@ -9,9 +9,13 @@ import "../globals.css";
 const plexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-plex-arabic",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
+
+/** English text and headings, as in the nShare design reference (both SIL OFL). Arabic uses IBM Plex Sans Arabic. */
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["600", "700", "800"], display: "swap" });
 
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
@@ -58,7 +62,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       lang={locale}
       data-scroll-behavior="smooth"
       dir={directionOf(locale)}
-      className={`${plexArabic.variable} ${plexMono.variable} antialiased`}
+      className={`${plexArabic.variable} ${inter.variable} ${jakarta.variable} ${plexMono.variable} antialiased`}
       // public/theme.js sets data-theme and data-sidebar before the first paint.
       suppressHydrationWarning
     >

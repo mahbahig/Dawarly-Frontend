@@ -71,20 +71,9 @@ function NavLink({ item, t, collapsed, onNavigate, pathname }: { item: Item; t: 
   const Icon = ICONS[item.icon];
   const active = isActive(pathname, item.href, item.match);
   const link = (
-    <Link
-      href={item.href}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? t.nav[item.key] : undefined}
-      className={cx(
-        "group relative flex min-h-10 items-center gap-3 rounded-md px-2.5 text-sm font-medium transition-colors duration-(--duration-fast)",
-        active ? "bg-brand-soft text-brand" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
-        collapsed && "justify-center px-0",
-      )}
-    >
-      {active && <span aria-hidden="true" className="absolute inset-y-2 -start-3 w-1 rounded-e-full bg-brand" />}
-      <Icon aria-hidden="true" className="size-4.5 shrink-0" />
-      <span className="sidebar-label truncate">{t.nav[item.key]}</span>
+    <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined} aria-label={collapsed ? t.nav[item.key] : undefined} className="shell-nav-item">
+      <Icon aria-hidden="true" className="size-5 shrink-0" />
+      <span className="sidebar-label min-w-0 truncate">{t.nav[item.key]}</span>
     </Link>
   );
   // Collapsed: the label moves into a tooltip; expanded: the hint explains the destination.
@@ -92,7 +81,7 @@ function NavLink({ item, t, collapsed, onNavigate, pathname }: { item: Item; t: 
   return (
     <li>
       {tip ? (
-        <Tooltip content={tip} side="end" delay={collapsed ? 150 : 700}>
+        <Tooltip content={tip} side="end" delay={collapsed ? 150 : 700} block>
           {link}
         </Tooltip>
       ) : (
@@ -102,11 +91,11 @@ function NavLink({ item, t, collapsed, onNavigate, pathname }: { item: Item; t: 
   );
 }
 
-function Group({ label, children, collapsed }: { label?: ReactNode; children: ReactNode; collapsed: boolean }) {
+function Group({ label, children }: { label?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      {label && (collapsed ? <div aria-hidden="true" className="mx-auto my-1 h-px w-6 bg-border" /> : <div className="px-2.5 pt-2 pb-1 text-xs font-medium text-fg-subtle">{label}</div>)}
-      <ul className="flex flex-col gap-0.5">{children}</ul>
+    <div>
+      {label && <div className="shell-section-label">{label}</div>}
+      <ul className="grid gap-1">{children}</ul>
     </div>
   );
 }
@@ -156,30 +145,29 @@ export function SidebarNav({
   const link = (item: Item) => <NavLink key={item.href} item={item} t={t} collapsed={collapsed} onNavigate={onNavigate} pathname={pathname} />;
 
   return (
-    <nav aria-label={t.navLabel} className="flex flex-col gap-4">
-      {signedIn && <ul className="flex flex-col gap-0.5">{link({ key: "dashboard", href: "/home", icon: "home", match: "exact" })}</ul>}
+    <nav aria-label={t.navLabel} className="shell-nav">
+      {signedIn && <ul className="grid gap-1">{link({ key: "dashboard", href: "/home", icon: "home", match: "exact" })}</ul>}
       {adminRole && (
-        <Group label={t.groups.admin} collapsed={collapsed}>
+        <Group label={t.groups.admin}>
           {link({ key: "controlPlane", href: "/admin", icon: "controlPlane", match: "exact", hint: "controlPlane" })}
           {link({ key: "tickets", href: "/admin/tickets", icon: "tickets", match: "prefix" })}
           {adminRole === "super_admin" && link({ key: "admins", href: "/admin/admins", icon: "admins", match: "prefix" })}
         </Group>
       )}
-      <Group label={t.groups.shopping} collapsed={collapsed}>
+      <Group label={t.groups.shopping}>
         {shopping.map(link)}
       </Group>
       {shop && (
         <Group
-          collapsed={collapsed}
           label={
             shops.length > 1 && !collapsed ? (
               <DropdownMenu
                 label={t.switchShop}
                 align="start"
                 trigger={({ ref, ...props }) => (
-                  <button ref={ref} type="button" {...props} className="-mx-1 flex w-full items-center justify-between gap-2 rounded-md px-1 py-0.5 text-start hover:bg-surface-muted hover:text-fg">
+                  <button ref={ref} type="button" {...props} className="-ms-1 flex w-[calc(100%-20px)] items-center justify-between gap-2 rounded-sm px-1 py-0.5 text-start uppercase hover:bg-shell-hover hover:text-shell-fg">
                     <span className="truncate">
-                      {t.groups.shop}: <span className="font-semibold text-fg">{shop.name}</span>
+                      {t.groups.shop}: <span className="text-shell-fg normal-case">{shop.name}</span>
                     </span>
                     <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0" />
                   </button>
@@ -194,7 +182,7 @@ export function SidebarNav({
             ) : (
               <span className="flex items-center gap-1.5 truncate">
                 <Boxes aria-hidden="true" className="size-3.5" />
-                <span className="truncate font-semibold text-fg-muted">{shop.name}</span>
+                <span className="truncate normal-case">{shop.name}</span>
               </span>
             )
           }
@@ -203,7 +191,7 @@ export function SidebarNav({
         </Group>
       )}
       {signedIn && (
-        <Group label={t.groups.account} collapsed={collapsed}>
+        <Group label={t.groups.account}>
           {account.map(link)}
         </Group>
       )}
@@ -211,37 +199,79 @@ export function SidebarNav({
   );
 }
 
-/** The desktop sidebar: brand, navigation, and the collapse control. Hidden on phones (the drawer takes over). */
-export function Sidebar({ t, brand, shops, signedIn, adminRole = null }: { t: Messages["shell"]; brand: string; shops: NavShop[]; signedIn: boolean; adminRole?: AdminRole | null }) {
-  const collapsed = useSidebarCollapsed();
+export interface SidebarProps {
+  t: Messages["shell"];
+  brand: string;
+  shops: NavShop[];
+  signedIn: boolean;
+  adminRole?: AdminRole | null;
+  /** The footer card (nShare's storage card): the buyer's vehicle, the shop, or the admin's role. */
+  context?: ReactNode;
+  /** The profile button that opens the account menu. */
+  profile?: ReactNode;
+}
+
+/** The brand mark: a rounded tile with the first letter (Dawarly has no separate logo file yet). */
+export function BrandMark({ brand, className }: { brand: string; className?: string }) {
   return (
-    <aside className="app-sidebar sticky top-0 z-(--z-sidebar) hidden h-dvh shrink-0 flex-col border-e border-border bg-sidebar md:flex">
-      <div className={cx("flex h-(--topbar-height) shrink-0 items-center border-b border-border", collapsed ? "justify-center" : "px-5")}>
-        {/* The logo leads to the person's home ("/" redirects signed-in visitors there too). */}
-        <Link href={signedIn ? "/home" : "/"} className="flex items-center gap-2 text-lg font-bold text-brand">
-          <span aria-hidden="true" className="inline-flex size-8 items-center justify-center rounded-md bg-brand text-sm font-bold text-brand-fg">
-            {brand.slice(0, 1)}
-          </span>
-          <span className="sidebar-label">{brand}</span>
-        </Link>
+    <span aria-hidden="true" className={cx("inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-accent-bright font-display text-lg font-extrabold text-shell", className)}>
+      {brand.slice(0, 1)}
+    </span>
+  );
+}
+
+/**
+ * The sidebar's contents (nShare): logo and tagline, navigation, then the
+ * context card and the profile button. Used by the desktop sidebar and the
+ * phone drawer.
+ */
+export function SidebarBody({ t, brand, shops, signedIn, adminRole = null, context, profile, collapsed = false, onNavigate, toggle }: SidebarProps & { collapsed?: boolean; onNavigate?: () => void; toggle?: ReactNode }) {
+  return (
+    <div className="shell-frame flex h-full flex-col">
+      <div className={cx("flex shrink-0 items-start gap-2", collapsed ? "flex-col items-center gap-3 pt-7 pb-4" : "ps-6 pe-4 pt-9 pb-5")}>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          {/* The logo leads to the person's home ("/" redirects signed-in visitors there too). */}
+          <Link href={signedIn ? "/home" : "/"} onClick={onNavigate} className="flex items-center gap-2.5 rounded-md font-display text-2xl font-extrabold tracking-tight text-shell-fg">
+            <BrandMark brand={brand} />
+            <span className="sidebar-label">{brand}</span>
+          </Link>
+          <span className="sidebar-label ps-0.5 text-[10px] leading-3 font-semibold tracking-[0.24em] text-shell-muted uppercase">{t.tagline}</span>
+        </div>
+        {toggle}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-        <SidebarNav t={t} shops={shops} signedIn={signedIn} adminRole={adminRole} collapsed={collapsed} />
+      <div className="min-h-0 flex-1 overflow-y-auto py-4">
+        <SidebarNav t={t} shops={shops} signedIn={signedIn} adminRole={adminRole} collapsed={collapsed} onNavigate={onNavigate} />
       </div>
-      <div className="shrink-0 border-t border-border p-3">
-        <Tooltip content={collapsed ? t.expand : t.collapse} side="end">
-          <button
-            type="button"
-            onClick={() => setSidebarCollapsed(!collapsed)}
-            aria-label={collapsed ? t.expand : t.collapse}
-            aria-expanded={!collapsed}
-            className={cx("flex min-h-10 w-full items-center gap-3 rounded-md px-2.5 text-sm text-fg-muted hover:bg-surface-muted hover:text-fg", collapsed && "justify-center px-0")}
-          >
-            {collapsed ? <PanelLeftOpen aria-hidden="true" className="flip-rtl size-4.5" /> : <PanelLeftClose aria-hidden="true" className="flip-rtl size-4.5" />}
-            <span className="sidebar-label">{t.collapse}</span>
-          </button>
-        </Tooltip>
-      </div>
+      {(context || profile) && (
+        <div className={cx("shrink-0", collapsed ? "px-2 pb-5" : "px-5 pb-6")}>
+          {context && <div className={cx("mb-3", collapsed && "sidebar-label")}>{context}</div>}
+          {profile && <div className="border-t border-shell-divider pt-4">{profile}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The desktop sidebar: nShare's dark frame, 280px or an 80px rail. Hidden on phones (the drawer takes over). */
+export function Sidebar(props: SidebarProps) {
+  const { t } = props;
+  const collapsed = useSidebarCollapsed();
+  const toggle = (
+    <Tooltip content={collapsed ? t.expand : t.collapse} side="end">
+      <button
+        type="button"
+        onClick={() => setSidebarCollapsed(!collapsed)}
+        aria-label={collapsed ? t.expand : t.collapse}
+        aria-expanded={!collapsed}
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-shell-fg hover:bg-shell-hover focus-visible:outline-accent-bright"
+      >
+        {collapsed ? <PanelLeftOpen aria-hidden="true" className="flip-rtl size-5" /> : <PanelLeftClose aria-hidden="true" className="flip-rtl size-5" />}
+      </button>
+    </Tooltip>
+  );
+  return (
+    <aside className="app-sidebar sticky top-0 z-(--z-sidebar) hidden h-dvh shrink-0 md:block">
+      <SidebarBody {...props} collapsed={collapsed} toggle={toggle} />
     </aside>
   );
 }

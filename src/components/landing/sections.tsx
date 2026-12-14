@@ -16,7 +16,7 @@ const container = "mx-auto w-full max-w-(--container-max) px-4 md:px-8";
 function Heading({ id, eyebrow, title, intro, center = false }: { id: string; eyebrow?: string; title: string; intro?: string; center?: boolean }) {
   return (
     <div className={center ? "mx-auto flex max-w-2xl flex-col items-center gap-3 text-center" : "flex max-w-2xl flex-col gap-3"}>
-      {eyebrow && <p className="text-sm font-semibold text-accent">{eyebrow}</p>}
+      {eyebrow && <p className="eyebrow text-brand-ink">{eyebrow}</p>}
       <h2 id={id} className="text-2xl font-semibold text-fg md:text-3xl">
         {title}
       </h2>

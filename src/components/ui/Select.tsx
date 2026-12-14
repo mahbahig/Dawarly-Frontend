@@ -39,7 +39,7 @@ export function Select({ label, options, placeholder, hint, error, id, className
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        className={controlClasses(Boolean(error), "min-h-11 cursor-pointer")}
+        className={controlClasses(Boolean(error), "ui-select h-12 cursor-pointer")}
         {...rest}
       >
         {placeholder !== undefined && <option value="">{placeholder}</option>}

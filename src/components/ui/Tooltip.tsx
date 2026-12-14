@@ -27,12 +27,15 @@ export function Tooltip({
   side = "top",
   delay = 350,
   disabled = false,
+  block = false,
 }: {
   content: ReactNode;
   children: ReactElement<{ "aria-describedby"?: string }>;
   side?: TooltipSide;
   delay?: number;
   disabled?: boolean;
+  /** Full width (navigation items), instead of hugging the child. */
+  block?: boolean;
 }) {
   const id = useId();
   const anchor = useRef<HTMLSpanElement>(null);
@@ -85,7 +88,7 @@ export function Tooltip({
   return (
     <span
       ref={anchor}
-      className="inline-flex"
+      className={block ? "grid" : "inline-flex"}
       onPointerEnter={(event) => event.pointerType === "mouse" && show(delay)}
       onPointerLeave={hide}
       onFocus={() => show(0)}

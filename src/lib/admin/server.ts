@@ -45,10 +45,10 @@ export interface Count {
   more: boolean;
 }
 
-async function count(path: string, query: Record<string, string | number>): Promise<Count> {
+async function count(path: string, query: Record<string, string | number>, limit = 100): Promise<Count> {
   const cookieHeader = await accessCookieHeader();
   if (!cookieHeader) throw new ApiError(401, "UNAUTHENTICATED", null);
-  const page = await apiRequest({ path, query: { ...query, limit: 100 }, schema: Page, cookieHeader });
+  const page = await apiRequest({ path, query: { ...query, limit }, schema: Page, cookieHeader });
   return { value: page.items.length, more: Boolean(page.nextCursor) };
 }
 
@@ -75,6 +75,23 @@ export async function getAdminOverview() {
     apiRequest({ path: "/admin/audit-events", query: { limit: 8 }, schema: AuditPageSchema, cookieHeader }),
   ]);
   return { pendingShops, waitingJobs, pendingAdjustments, pendingSettlements, lastReconciliation: reconciliations.items[0] ?? null, recentAudit: audit.items };
+}
+
+const TicketStatusPage = z.object({ items: z.array(z.looseObject({ status: z.string() })), nextCursor: z.string().nullable().optional() });
+
+/**
+ * Support figures for the Control Plane: open tickets and critical tickets not
+ * closed, among the tickets this admin may see (the API's visibility rule).
+ * Counted from one page of 50; `more` when the list goes on.
+ */
+export async function getSupportFigures(): Promise<{ open: Count; critical: Count }> {
+  const cookieHeader = await accessCookieHeader();
+  if (!cookieHeader) throw new ApiError(401, "UNAUTHENTICATED", null);
+  const [open, critical] = await Promise.all([
+    count("/admin/tickets", { status: "open" }, 50),
+    apiRequest({ path: "/admin/tickets", query: { severity: "critical", limit: 50 }, schema: TicketStatusPage, cookieHeader }),
+  ]);
+  return { open, critical: { value: critical.items.filter((i) => i.status !== "closed").length, more: Boolean(critical.nextCursor) } };
 }
 
 export const AdminListItemSchema = z.object({

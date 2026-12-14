@@ -21,7 +21,7 @@ test.describe("signed-in home", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hello");
-    await expect(page.getByText("Your cart is empty")).toBeVisible();
+    await expect(page.getByTestId("hero-cart")).toHaveText("0");
     await expect(page.getByText("You have not ordered anything yet.")).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
   });
@@ -61,7 +61,7 @@ test.describe("Control Plane", () => {
     await expect(figures).toContainText("Shops awaiting verification");
     await expect(figures).toContainText("2");
     await expect(page.getByText("Balanced")).toBeVisible();
-    await expect(page.getByText("admin.shop_verification_changed")).toBeVisible();
+    await expect(page.getByText("admin.shop_verification_changed").filter({ visible: true })).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
   });
 

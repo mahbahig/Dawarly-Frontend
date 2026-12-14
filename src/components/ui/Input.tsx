@@ -38,7 +38,7 @@ export function Input({ label, hint, error, id, className, required, end, ...res
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-          className={controlClasses(Boolean(error), cx("min-h-11", end ? "pe-11" : undefined))}
+          className={controlClasses(Boolean(error), cx("h-12", end ? "pe-13" : undefined))}
           {...rest}
         />
         {end && <div className="absolute inset-y-0 end-0 flex items-center">{end}</div>}

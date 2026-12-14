@@ -15,10 +15,10 @@ const TONES: Record<AlertTone, { box: string; icon: string; Icon: typeof Info }>
 export function Alert({ tone = "info", title, children, className }: { tone?: AlertTone; title: string; children?: ReactNode; className?: string }) {
   const { box, icon, Icon } = TONES[tone];
   return (
-    <div role={tone === "danger" ? "alert" : "status"} className={cx("flex gap-3 rounded-lg border p-3.5", box, className)}>
+    <div role={tone === "danger" ? "alert" : "status"} className={cx("flex gap-3 rounded-lg border px-4 py-4", box, className)}>
       <Icon aria-hidden="true" className={cx("mt-0.5 size-5 shrink-0", icon)} />
       <div className="min-w-0">
-        <p className="font-medium text-fg">{title}</p>
+        <p className="font-semibold text-fg">{title}</p>
         {children && <div className="mt-1 text-sm text-fg-muted">{children}</div>}
       </div>
     </div>

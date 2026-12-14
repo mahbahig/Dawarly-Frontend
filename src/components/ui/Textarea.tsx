@@ -32,7 +32,7 @@ export function Textarea({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        className={controlClasses(Boolean(error), "py-2.5")}
+        className={controlClasses(Boolean(error), "min-h-12 py-3")}
         {...rest}
       />
       {hint && (

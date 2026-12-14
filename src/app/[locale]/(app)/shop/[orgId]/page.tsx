@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { Suspense } from "react";
 import { ShopFrame, shopContext } from "@/components/shop/ShopFrame";
-import { Alert, ButtonLink, PageHeader, Section, Skeleton, StatCard } from "@/components/ui";
+import { Alert, ButtonLink, DashboardHero, HeroStat, Section, SectionTitle, Skeleton, StatCard } from "@/components/ui";
 import { fillTemplate, formatDateTime, formatNumber } from "@/lib/format";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -41,16 +41,24 @@ async function Overview({ locale, t, params }: { locale: Locale; t: Messages; pa
   const canWrite = shop.permissions.includes("offers.write");
 
   return (
-    <ShopFrame t={t} shop={shop} shops={shops} section="overview">
-      <PageHeader
-        title={t.shop.overview}
+    <ShopFrame t={t} shop={shop} shops={shops} section="overview" bare>
+      <DashboardHero
+        eyebrow={`${t.shop.overview} · ${t.auth.roles[shop.role]}`}
+        title={<span data-testid="shop-name">{shop.name}</span>}
         description={d.intro}
         actions={
           canWrite ? (
-            <ButtonLink href={`/shop/${shop.id}/offers/new`} icon={<Plus aria-hidden="true" className="size-4" />}>
+            <ButtonLink href={`/shop/${shop.id}/offers/new`} variant="on-brand" icon={<Plus aria-hidden="true" className="size-4" />}>
               {d.newOffer}
             </ButtonLink>
           ) : undefined
+        }
+        aside={
+          <>
+            <HeroStat label={t.shell.context.verification} value={t.auth.verification[shop.verificationStatus]} />
+            {o.offers && <HeroStat label={d.activeOffers} value={shown(o.offers.total, locale)} href={`/shop/${shop.id}/offers`} />}
+            {o.pendingOrders && <HeroStat label={d.pendingOrders.label} value={shown(o.pendingOrders, locale)} />}
+          </>
         }
       />
 
@@ -60,7 +68,8 @@ async function Overview({ locale, t, params }: { locale: Locale; t: Messages; pa
         </Alert>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-testid="shop-figures">
+      <SectionTitle title={t.controlPlane.attention} />
+      <div className="-mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-testid="shop-figures">
         {o.offers && (
           <StatCard label={d.activeOffers} value={shown(o.offers.total, locale)} hint={fillTemplate(d.publicOffers, { count: n(o.offers.public) })} icon={<Tags className="size-4" />} />
         )}

@@ -16,96 +16,129 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
+  /*
+   * Colour roles follow nShare (docs/design-reference/NSHARE_DESIGN_SPEC.md),
+   * filled with Dawarly's palette: a deep navy frame (nShare's near-black
+   * brand), harbour blue for actions (nShare's primary), amber where nShare
+   * puts its bright colour on the dark frame.
+   */
   --color-*: initial;
-  /* Brand: a deep harbour blue (trust), with an amber accent used sparingly. */
-  --color-brand: #0f3d5e;
-  --color-brand-hover: #0a2d46;
+  /* Primary (buttons, checked controls, meters): harbour blue. */
+  --color-brand: #14598a;
+  --color-brand-hover: #104a73;
+  --color-brand-active: #0d3f62;
   --color-brand-fg: #ffffff;
-  --color-brand-soft: #e7eff6;
+  /* Ink: links, active navigation text, eyebrows, active tabs. */
+  --color-brand-ink: #0f4c75;
+  --color-brand-soft: #e3eef6;
+  --color-brand-subtle: #f1f6fa;
   /* Amber 5:1 on white (text and filled buttons with white text). */
   --color-accent: #b45309;
   --color-accent-fg: #ffffff;
-  /* Amber for text on the always-dark brand backdrop (sign-in, landing hero), both themes. */
+  /* Amber on the always-dark frame (sidebar, dashboard hero, sign-in): nShare's bright-on-dark role. */
   --color-accent-bright: #f0a55c;
   --color-accent-soft: #fbeee2;
 
-  /* Surfaces, from the page up. */
-  --color-bg: #f5f7f9;
+  /* The dark frame: sidebar, dashboard hero, sign-in panel. Dark in both themes. */
+  --color-shell: #0b2536;
+  --color-shell-fg: #ffffff;
+  --color-shell-muted: #9fb2c2;
+  --color-shell-hover: rgb(255 255 255 / 0.06);
+  --color-shell-overlay: rgb(255 255 255 / 0.08);
+  --color-shell-divider: rgb(255 255 255 / 0.09);
+  --color-shell-track: #1d3a4e;
+
+  /* Surfaces, from the page up: app background, the content panel, cards. */
+  --color-bg: #e8edf1;
+  --color-content: #f3f6f8;
   --color-surface: #ffffff;
-  --color-surface-muted: #f0f3f6;
+  --color-surface-subtle: #f8fafb;
+  --color-surface-muted: #eaf0f4;
   --color-surface-raised: #ffffff;
-  --color-sidebar: #fbfcfd;
-  --color-overlay: rgb(9 17 26 / 0.48);
+  --color-sidebar: #0b2536;
+  --color-overlay: rgb(9 17 26 / 0.45);
 
-  --color-border: #e2e7ec;
-  --color-border-strong: #c9d2db;
+  --color-border: #dde4ea;
+  --color-border-strong: #b9c4ce;
+  /* Form controls: nShare's darker control border. */
+  --color-border-control: #8592a0;
 
-  /* Text: primary, secondary (labels, metadata), tertiary (hints, icons). */
   --color-fg: #0f1b26;
   --color-fg-muted: #4f5d6b;
   --color-fg-subtle: #66737f;
+  --color-fg-disabled: #a3adb7;
 
-  /* Status: a strong colour for text and icons, a soft one for fills. */
   --color-success: #137a43;
   --color-success-soft: #e6f4ec;
   --color-warning: #955800;
   --color-warning-soft: #fcf2df;
-  --color-danger: #b8322a;
-  --color-danger-soft: #fceceb;
-  --color-info: #1b5fc6;
-  --color-info-soft: #e9f0fc;
+  --color-danger: #c42b2f;
+  --color-danger-soft: #fdecec;
+  --color-info: #0f4c75;
+  --color-info-soft: #e3eef6;
 
-  --color-focus: #2f7fd1;
-  /* Text on surfaces that stay dark in both themes (the sign-in backdrop, danger buttons). */
+  --color-focus: #14598a;
   --color-white: #ffffff;
   --color-transparent: transparent;
   --color-current: currentColor;
 
+  /*
+   * Fonts: English as nShare (Inter for text, Plus Jakarta Sans for headings);
+   * Arabic uses IBM Plex Sans Arabic for both (neither nShare font has Arabic).
+   */
   --font-*: initial;
-  --font-sans: var(--font-plex-arabic), "IBM Plex Sans", system-ui, sans-serif;
+  --font-sans: var(--font-plex-arabic), system-ui, sans-serif;
+  --font-display: var(--font-plex-arabic), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
-  /* --text-<size> and its line height (Arabic needs the generous heights). */
+  /* nShare's type scale: caption 12, small 13, body 14, title 16, h3 20, h2 22, h1 32, hero 40, display 44. */
   --text-*: initial;
   --text-xs: 12px;
-  --text-xs--line-height: 18px;
-  --text-sm: 14px;
-  --text-sm--line-height: 22px;
-  --text-base: 16px;
-  --text-base--line-height: 26px;
-  --text-lg: 18px;
-  --text-lg--line-height: 28px;
-  --text-xl: 21px;
-  --text-xl--line-height: 30px;
-  --text-2xl: 26px;
-  --text-2xl--line-height: 36px;
-  --text-3xl: 34px;
-  --text-3xl--line-height: 46px;
-  --text-4xl: 44px;
-  --text-4xl--line-height: 58px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 14px;
+  --text-base--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 22px;
+  --text-2xl--line-height: 30px;
+  --text-3xl: 32px;
+  --text-3xl--line-height: 40px;
+  --text-4xl: 40px;
+  --text-4xl--line-height: 48px;
+  --text-5xl: 44px;
+  --text-5xl--line-height: 64px;
+  --text-overline: 11px;
+  --text-overline--line-height: 16px;
 
   --font-weight-*: initial;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
 
-  /*
-   * Spacing: Tailwind's 4px step. The ui-context scale --space-1…12
-   * (4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96 px) is p-1, p-2, p-3, p-4,
-   * p-5, p-6, p-8, p-10, p-12, p-16, p-20, p-24.
-   */
+  --tracking-*: initial;
+  --tracking-heading: -0.02em;
+  --tracking-overline: 0.12em;
+  --tracking-micro: 0.24em;
+
   --spacing: 4px;
 
+  /* nShare radii: xs 4, sm 8, md 10, lg 16, xl 24, 2xl 28. */
   --radius-*: initial;
   --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
   --radius-full: 9999px;
 
-  /* Elevation; values come from the theme below so dark surfaces get deeper shadows. */
+  /* Cards and tables carry no shadow (nShare); menus, dialogs and toasts use the overlay shadow. */
   --shadow-*: initial;
   --shadow-xs: var(--elevation-xs);
   --shadow-sm: var(--elevation-sm);
@@ -118,6 +151,7 @@
 
   --container-max: 1200px;
   --container-wide: 1440px;
+  --container-settings: 880px;
 
   --animate-*: initial;
   --animate-spin: spin 0.8s linear infinite;
@@ -128,57 +162,94 @@
 :root {
   --duration-fast: 120ms;
   --duration-base: 180ms;
-  /* Decorative motion: nav underlines, page entrances. */
-  --duration-slow: 320ms;
+  --duration-slow: 240ms;
   --touch-target: 44px;
   --touch-target-rider: 48px;
 
-  /* Shell sizes. */
-  --sidebar-width: 256px;
-  --sidebar-width-collapsed: 68px;
-  --topbar-height: 60px;
+  /* Shell sizes (nShare): sidebar 280, rail 80, nav item 48, header row 48, content panel inset 16. */
+  --sidebar-width: 280px;
+  --sidebar-width-collapsed: 80px;
+  --topbar-height: 48px;
+  --nav-item-height: 48px;
+  --content-inset: 16px;
+  --search-max-width: 552px;
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 44px;
+  --input-md: 40px;
+  --input-lg: 48px;
+  --table-header-height: 40px;
+  --row-height: 56px;
+  --badge-height: 20px;
 
-  /* Layers, lowest first. */
-  --z-sticky: 20;
-  --z-sidebar: 30;
-  --z-topbar: 40;
-  --z-dropdown: 50;
-  --z-overlay: 60;
-  --z-dialog: 70;
-  --z-toast: 80;
-  --z-tooltip: 90;
+  /* Layers, lowest first (nShare's order). */
+  --z-sticky: 100;
+  --z-sidebar: 200;
+  --z-topbar: 250;
+  --z-overlay: 300;
+  --z-dropdown: 400;
+  --z-dialog: 500;
+  --z-toast: 600;
+  --z-tooltip: 700;
 
-  --elevation-xs: 0 1px 1px rgb(15 27 38 / 0.04);
-  --elevation-sm: 0 1px 2px rgb(15 27 38 / 0.06), 0 1px 3px rgb(15 27 38 / 0.04);
-  --elevation-md: 0 4px 12px rgb(15 27 38 / 0.08), 0 1px 3px rgb(15 27 38 / 0.05);
-  --elevation-lg: 0 16px 40px rgb(15 27 38 / 0.16), 0 2px 6px rgb(15 27 38 / 0.06);
+  --elevation-xs: none;
+  --elevation-sm: none;
+  --elevation-md: 0 12px 32px rgb(10 24 36 / 0.14), 0 2px 6px rgb(10 24 36 / 0.06);
+  --elevation-lg: 0 12px 32px rgb(10 24 36 / 0.14), 0 2px 6px rgb(10 24 36 / 0.06);
 
   color-scheme: light;
 }
 
-/* Dark: deep blue-grey (never pure black), softer brand for text and fills. */
+/* English: nShare's fonts. Arabic keeps IBM Plex Sans Arabic and roomier lines. */
+:root[lang="en"] {
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+}
+
+:root[lang="ar"] {
+  --text-xs--line-height: 18px;
+  --text-sm--line-height: 21px;
+  --text-base--line-height: 23px;
+  --text-lg--line-height: 27px;
+  --text-xl--line-height: 32px;
+  --text-2xl--line-height: 34px;
+  --text-3xl--line-height: 46px;
+  --text-4xl--line-height: 56px;
+}
+
+/* Dark (nShare's dark relationships): the app background is darker than the content panel, cards one step lighter. */
 :root[data-theme="dark"] {
   --color-brand: #6fb2e0;
-  --color-brand-hover: #92c6ea;
-  --color-brand-fg: #08131d;
+  --color-brand-hover: #8cc4ea;
+  --color-brand-active: #a5d1ef;
+  --color-brand-fg: #06121c;
+  --color-brand-ink: #8cc4ea;
   --color-brand-soft: #15314a;
+  --color-brand-subtle: #10202d;
   --color-accent: #f0a55c;
   --color-accent-fg: #1a1206;
   --color-accent-soft: #3a2a19;
 
-  --color-bg: #0b1218;
-  --color-surface: #111a23;
-  --color-surface-muted: #17222d;
-  --color-surface-raised: #1a2631;
-  --color-sidebar: #0e161e;
-  --color-overlay: rgb(2 6 10 / 0.66);
+  --color-shell: #0b1a26;
+  --color-shell-track: #1c2c3a;
+
+  --color-bg: #070d12;
+  --color-content: #0c141b;
+  --color-surface: #111b24;
+  --color-surface-subtle: #0f1820;
+  --color-surface-muted: #1a2632;
+  --color-surface-raised: #16222d;
+  --color-sidebar: #0b1a26;
+  --color-overlay: rgb(0 0 0 / 0.7);
 
   --color-border: #223140;
   --color-border-strong: #31455a;
+  --color-border-control: #6f7f8f;
 
   --color-fg: #e5ecf2;
   --color-fg-muted: #a5b3c0;
   --color-fg-subtle: #8796a5;
+  --color-fg-disabled: #5d6b78;
 
   --color-success: #4fc483;
   --color-success-soft: #12301f;
@@ -186,15 +257,13 @@
   --color-warning-soft: #33270f;
   --color-danger: #f2786e;
   --color-danger-soft: #3b1a19;
-  --color-info: #79acfa;
-  --color-info-soft: #142a4b;
+  --color-info: #8cc4ea;
+  --color-info-soft: #15314a;
 
-  --color-focus: #79acfa;
+  --color-focus: #8cc4ea;
 
-  --elevation-xs: 0 1px 1px rgb(0 0 0 / 0.3);
-  --elevation-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --elevation-md: 0 6px 16px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.03);
-  --elevation-lg: 0 20px 48px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --elevation-md: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+  --elevation-lg: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
 
   color-scheme: dark;
 }
@@ -217,17 +286,19 @@
     line-height: var(--text-base--line-height);
   }
 
-  /* Headings: tighter tracking in Latin; Arabic keeps its natural spacing. */
+  /* Headings: the display font (nShare: Plus Jakarta Sans); tight tracking in Latin only. */
   h1,
   h2,
   h3 {
-    font-weight: var(--font-weight-semibold);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-bold);
     text-wrap: balance;
   }
 
   [lang="en"] h1,
-  [lang="en"] h2 {
-    letter-spacing: -0.01em;
+  [lang="en"] h2,
+  [lang="en"] h3 {
+    letter-spacing: var(--tracking-heading);
   }
 
   ::selection {
@@ -362,12 +433,51 @@
     animation: pop-in var(--duration-base) var(--ease-out) both;
   }
 
+  /* Panels (nShare drawer) come in from the reading end; the phone sidebar from the reading start. */
   .ui-drawer[open] {
-    animation: slide-in-start var(--duration-slow) var(--ease-out) both;
+    animation: slide-in-start-rtl var(--duration-slow) var(--ease-out) both;
   }
 
   [dir="rtl"] .ui-drawer[open] {
+    animation-name: slide-in-start;
+  }
+
+  .shell-drawer[open] {
+    animation: slide-in-start var(--duration-slow) var(--ease-out) both;
+  }
+
+  [dir="rtl"] .shell-drawer[open] {
     animation-name: slide-in-start-rtl;
+  }
+
+  .shell-drawer::backdrop {
+    background: var(--color-overlay);
+  }
+
+  /* Selects: nShare's 16px chevron at the reading end, mirrored in right-to-left layouts. */
+  .ui-select {
+    appearance: none;
+    padding-inline-end: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f5d6b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px auto;
+    text-overflow: ellipsis;
+  }
+
+  [dir="rtl"] .ui-select {
+    background-position: left 12px center;
+  }
+
+  :root[data-theme="dark"] .ui-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5b3c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  @media (forced-colors: active) {
+    .ui-select {
+      appearance: auto;
+      background-image: none;
+    }
   }
 
   /* Skeleton shimmer. */
@@ -378,15 +488,179 @@
   }
 }
 
-/* The app shell: sidebar width follows <html data-sidebar>, set before paint. */
+/*
+ * The app shell, after nShare (docs/design-reference/NSHARE_DESIGN_SPEC.md §1):
+ * a dark sidebar (280px, 80px rail) rounded on the content side, whose active
+ * item becomes a tab of the page background with concave corners, joined to
+ * the gutter around the content panel. Written with logical properties, so it
+ * mirrors in right-to-left layouts. Width follows <html data-sidebar>, set
+ * before paint.
+ */
 @layer components {
   .app-sidebar {
     width: var(--sidebar-width);
-    transition: width var(--duration-slow) var(--ease-out);
+    transition: width var(--duration-slow) var(--ease-standard);
   }
 
   :root[data-sidebar="collapsed"] .app-sidebar {
     width: var(--sidebar-width-collapsed);
+  }
+
+  .shell-frame {
+    background: var(--color-shell);
+    color: var(--color-shell-fg);
+    border-start-end-radius: var(--radius-2xl);
+    border-end-end-radius: var(--radius-2xl);
+  }
+
+  .shell-nav {
+    display: grid;
+    gap: 4px;
+    padding-inline-start: 20px;
+  }
+
+  :root[data-sidebar="collapsed"] .app-sidebar .shell-nav {
+    padding-inline-start: 12px;
+  }
+
+  .shell-section-label {
+    margin-block: 16px 8px;
+    padding-inline-start: 16px;
+    color: var(--color-shell-muted);
+    font-size: var(--text-overline);
+    line-height: var(--text-overline--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-overline);
+    text-transform: uppercase;
+  }
+
+  :lang(ar) .shell-section-label {
+    letter-spacing: normal;
+    font-size: var(--text-xs);
+  }
+
+  .shell-nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--nav-item-height);
+    padding-inline: 16px;
+    margin-inline-end: 20px;
+    border-radius: var(--radius-full);
+    color: var(--color-shell-fg);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .shell-nav-item:hover {
+    background: var(--color-shell-hover);
+  }
+
+  .shell-nav-item:focus-visible {
+    outline: 2px solid var(--color-accent-bright);
+    outline-offset: -2px;
+  }
+
+  .shell-nav-item[aria-current="page"] {
+    margin-inline-end: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--color-bg);
+    color: var(--color-brand-ink);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .shell-nav-item[aria-current="page"]:focus-visible {
+    outline-color: var(--color-focus);
+  }
+
+  /* The concave corners above and below the active tab. */
+  .shell-nav-item[aria-current="page"]::before,
+  .shell-nav-item[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 0;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+  }
+
+  .shell-nav-item[aria-current="page"]::before {
+    top: -16px;
+    border-end-end-radius: 16px;
+    box-shadow: 6px 6px 0 6px var(--color-bg);
+  }
+
+  .shell-nav-item[aria-current="page"]::after {
+    bottom: -16px;
+    border-start-end-radius: 16px;
+    box-shadow: 6px -6px 0 6px var(--color-bg);
+  }
+
+  [dir="rtl"] .shell-nav-item[aria-current="page"]::before {
+    box-shadow: -6px 6px 0 6px var(--color-bg);
+  }
+
+  [dir="rtl"] .shell-nav-item[aria-current="page"]::after {
+    box-shadow: -6px -6px 0 6px var(--color-bg);
+  }
+
+  /* Rail: icons only, centred; the active item keeps its tab. */
+  :root[data-sidebar="collapsed"] .app-sidebar .shell-nav-item {
+    justify-content: center;
+    padding-inline: 0;
+    margin-inline-end: 12px;
+  }
+
+  :root[data-sidebar="collapsed"] .app-sidebar .shell-nav-item[aria-current="page"] {
+    margin-inline-end: 0;
+    padding-inline-end: 12px;
+  }
+
+  :root[data-sidebar="collapsed"] .app-sidebar .shell-section-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* The dashboard hero and other always-dark brand panels: a faint grid and a glow. */
+  .shell-hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 120% at 100% 100%, rgb(240 165 92 / 0.14), transparent 60%),
+      linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+      var(--color-shell);
+    color: var(--color-shell-fg);
+  }
+
+  [dir="rtl"] .shell-hero {
+    background:
+      radial-gradient(60% 120% at 0% 100%, rgb(240 165 92 / 0.14), transparent 60%),
+      linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+      var(--color-shell);
+  }
+
+  /* The page eyebrow above titles (nShare overline); Arabic has no capitals or tracking. */
+  .eyebrow {
+    font-size: var(--text-overline);
+    line-height: var(--text-overline--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-overline);
+    text-transform: uppercase;
+  }
+
+  :lang(ar) .eyebrow {
+    font-size: var(--text-sm);
+    letter-spacing: normal;
   }
 
   /* Labels hide when collapsed; tooltips take over (see components/ui/Tooltip). */

@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { cx } from "@/lib/cx";
+import { RegisterCrumbs } from "@/components/shell/crumbs";
 
 export interface Crumb {
   label: string;
@@ -36,35 +37,38 @@ export function Breadcrumbs({ items, label }: { items: Crumb[]; label: string })
 }
 
 /**
- * The top of every app page: breadcrumbs, one h1, a short description, and the
- * page's main actions at the reading end (stacked under the title on phones).
+ * The top of every app page, as nShare's page header: an eyebrow (overline),
+ * one h1 (32px extra-bold display), a one-line description, and the page's
+ * main actions at the reading end. Breadcrumbs show in the shell's header row;
+ * a page that passes `breadcrumbs` (detail pages) sets that trail.
  */
 export function PageHeader({
   title,
+  eyebrow,
   description,
   actions,
   breadcrumbs,
-  breadcrumbsLabel,
   meta,
 }: {
   title: ReactNode;
+  eyebrow?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   breadcrumbs?: Crumb[];
+  /** Kept for callers; the shell names the breadcrumb landmark. */
   breadcrumbsLabel?: string;
   meta?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-3">
-      {breadcrumbs && breadcrumbs.length > 1 && breadcrumbsLabel && <Breadcrumbs items={breadcrumbs} label={breadcrumbsLabel} />}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-2xl font-semibold text-fg">{title}</h1>
-          {description && <p className="max-w-3xl text-fg-muted">{description}</p>}
-          {meta && <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-fg-muted">{meta}</div>}
-        </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      {breadcrumbs && breadcrumbs.length > 0 && <RegisterCrumbs items={breadcrumbs} />}
+      <div className="flex min-w-0 flex-col gap-1">
+        {eyebrow && <p className="eyebrow text-brand-ink">{eyebrow}</p>}
+        <h1 className="text-3xl font-extrabold text-fg">{title}</h1>
+        {description && <p className="max-w-3xl text-base text-fg-muted">{description}</p>}
+        {meta && <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-fg-muted">{meta}</div>}
       </div>
+      {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </header>
   );
 }

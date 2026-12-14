@@ -16,6 +16,19 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
+/** Follows the device's light or dark setting live while "system" is chosen. Renders nothing. */
+export function FollowSystemTheme() {
+  const choice = useSyncExternalStore(subscribe, savedTheme, () => "system" as ThemeChoice);
+  useEffect(() => {
+    if (choice !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const follow = () => document.documentElement.setAttribute("data-theme", systemPrefersDark() ? "dark" : "light");
+    media.addEventListener("change", follow);
+    return () => media.removeEventListener("change", follow);
+  }, [choice]);
+  return null;
+}
+
 export function ThemeMenu({ t }: { t: Messages["shell"]["theme"] }) {
   const choice = useSyncExternalStore(subscribe, savedTheme, () => "system" as ThemeChoice);
 
@@ -62,9 +75,40 @@ export function ThemeMenu({ t }: { t: Messages["shell"]["theme"] }) {
   );
 }
 
-/** The same choice as three buttons (profile page); shares the menu's saved value. */
-export function ThemePicker({ t, legend }: { t: Messages["shell"]["theme"]; legend: string }) {
+/** The same choice as three buttons (profile page); shares the menu's saved value. `compact`: nShare's segmented switch (account menu). */
+export function ThemePicker({ t, legend, compact = false }: { t: Messages["shell"]["theme"]; legend: string; compact?: boolean }) {
   const choice = useSyncExternalStore(subscribe, savedTheme, () => "system" as ThemeChoice);
+  if (compact) {
+    return (
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-semibold text-fg">{legend}</legend>
+        <div className="grid grid-cols-3 gap-1 rounded-full bg-surface-muted p-1">
+          {(["light", "dark", "system"] as const).map((value) => {
+            const Icon = ICONS[value];
+            const selected = choice === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => {
+                  applyTheme(value);
+                  listeners.forEach((listener) => listener());
+                }}
+                className={
+                  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-colors " +
+                  (selected ? "bg-brand text-brand-fg" : "text-fg-muted hover:text-fg")
+                }
+              >
+                <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+                {t[value]}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+    );
+  }
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-medium text-fg">{legend}</legend>

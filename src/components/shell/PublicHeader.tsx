@@ -19,7 +19,7 @@ async function Account({ t }: { t: Messages }) {
       </ButtonLink>
     );
   }
-  const shops = (await getMyOrganizations()).map((o) => ({ id: o.id, name: o.name, role: o.role, permissions: o.permissions }));
+  const shops = (await getMyOrganizations()).map((o) => ({ id: o.id, name: o.name, role: o.role, permissions: o.permissions, verificationStatus: o.verificationStatus }));
   return <UserMenu t={t.shell} roles={t.auth.roles} user={{ displayName: user.displayName, phone: user.phone }} shops={shops} />;
 }
 

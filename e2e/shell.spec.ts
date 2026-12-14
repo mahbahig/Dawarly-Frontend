@@ -64,18 +64,18 @@ test.describe("app shell", () => {
     await buyer.close();
   });
 
-  test("appearance: dark and light are saved; device setting follows the system", async ({ page }) => {
+  test("appearance: dark and light are saved; system follows the device (in the account menu, as nShare)", async ({ page }) => {
     await signIn(page, buyerPhone());
-    await page.getByRole("button", { name: /^Appearance/ }).click();
-    await page.getByRole("menuitemradio", { name: "Dark" }).click();
+    await page.getByTestId("user-menu").click();
+    await page.getByRole("menu").getByRole("button", { name: "Dark" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(await seriousViolations(page)).toEqual([]);
 
     await page.emulateMedia({ colorScheme: "light" });
-    await page.getByRole("button", { name: /^Appearance/ }).click();
-    await page.getByRole("menuitemradio", { name: "Device setting" }).click();
+    await page.getByTestId("user-menu").click();
+    await page.getByRole("menu").getByRole("button", { name: "System" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.emulateMedia({ colorScheme: "dark" });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

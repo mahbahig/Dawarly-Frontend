@@ -170,3 +170,14 @@ flip. All spacing is written with logical properties.
 | dialog / drawer / toast / menu | `components/ui` Dialog, ConfirmDialog, Toast, DropdownMenu |
 | empty state / not available | `EmptyState`, not-found page |
 | sign-in split | `/login` |
+
+## 9. Deliberate deviations (and why)
+
+- **Medium buttons are 44px, not 40px.** Dawarly's accessibility rule (44px
+  touch targets, enforced by `e2e/foundation.spec.ts`) wins over nShare's 40px.
+  Small buttons keep nShare's 32px with a mouse and grow to 44px on touch.
+- **Arabic typography.** Plus Jakarta Sans and Inter have no Arabic; Arabic
+  uses IBM Plex Sans Arabic with roomier line heights, and the overline style
+  drops capitals and letter spacing (Arabic has neither).
+- **Admin pages.** nShare's admin consoles could not be inspected (see §0); the
+  Control Plane uses nShare's Home dashboard pattern.

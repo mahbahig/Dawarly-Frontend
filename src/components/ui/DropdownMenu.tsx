@@ -18,6 +18,7 @@ export function DropdownMenu({
   label,
   trigger,
   align = "end",
+  side = "bottom",
   children,
   className,
 }: {
@@ -25,6 +26,8 @@ export function DropdownMenu({
   label: string;
   trigger: (props: { ref: (el: HTMLButtonElement | null) => void; "aria-haspopup": "menu"; "aria-expanded": boolean; "aria-controls": string; onClick: () => void; onKeyDown: (e: React.KeyboardEvent) => void }) => ReactNode;
   align?: "start" | "end";
+  /** Below the button (default) or above it (the sidebar's profile button at the bottom of the screen). */
+  side?: "bottom" | "top";
   children: ReactNode;
   className?: string;
 }) {
@@ -40,12 +43,9 @@ export function DropdownMenu({
     if (!rect) return;
     const rtl = document.documentElement.dir === "rtl";
     const atRight = (align === "end") !== rtl;
-    setStyle(
-      atRight
-        ? { top: rect.bottom + 6, right: document.documentElement.clientWidth - rect.right }
-        : { top: rect.bottom + 6, left: rect.left },
-    );
-  }, [align, buttonEl]);
+    const vertical = side === "top" ? { bottom: document.documentElement.clientHeight - rect.top + 6 } : { top: rect.bottom + 6 };
+    setStyle(atRight ? { ...vertical, right: document.documentElement.clientWidth - rect.right } : { ...vertical, left: rect.left });
+  }, [align, side, buttonEl]);
 
   const close = useCallback(
     (focusButton = true) => {
@@ -120,7 +120,7 @@ export function DropdownMenu({
               style={style}
               onKeyDown={onMenuKey}
               className={cx(
-                "fixed z-(--z-dropdown) min-w-56 animate-pop-in rounded-lg border border-border bg-surface-raised p-1 text-sm text-fg shadow-lg",
+                "fixed z-(--z-dropdown) min-w-56 animate-pop-in rounded-md bg-surface-raised p-2 text-base text-fg shadow-lg",
                 className,
               )}
             >
@@ -135,8 +135,8 @@ export function DropdownMenu({
 
 const itemClasses = (tone: "default" | "danger") =>
   cx(
-    "flex min-h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-start outline-none transition-colors",
-    "focus-visible:bg-surface-muted hover:bg-surface-muted focus:bg-surface-muted",
+    "flex min-h-10 w-full items-center gap-3 rounded-sm px-2.5 text-start outline-none transition-colors",
+    "hover:bg-brand-subtle focus:bg-brand-subtle focus-visible:bg-brand-subtle",
     tone === "danger" ? "text-danger" : "text-fg",
   );
 
@@ -189,10 +189,10 @@ export function DropdownItem({
 }
 
 export function DropdownSeparator() {
-  return <div role="separator" className="my-1 h-px bg-border" />;
+  return <div role="separator" className="-mx-2 my-2 h-px bg-border" />;
 }
 
 /** A non-interactive heading or summary inside a menu (e.g. who is signed in). */
 export function DropdownLabel({ children }: { children: ReactNode }) {
-  return <div className="px-2.5 py-2 text-xs text-fg-muted">{children}</div>;
+  return <div className="px-2.5 py-2 text-sm text-fg-muted">{children}</div>;
 }

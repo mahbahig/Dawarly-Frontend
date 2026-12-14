@@ -6,6 +6,7 @@ export interface NavShop {
   name: string;
   role: "owner" | "manager" | "staff";
   permissions: string[];
+  verificationStatus: "pending" | "verified" | "rejected" | "suspended";
 }
 
 /** Whether a nav link is the current page: exact, or any page under it. */

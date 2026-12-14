@@ -3,6 +3,7 @@ export * from "./Avatar";
 export * from "./Badge";
 export * from "./Button";
 export * from "./Card";
+export * from "./Dashboard";
 export * from "./Checkbox";
 export * from "./ConditionBadge";
 export * from "./Dialog";
