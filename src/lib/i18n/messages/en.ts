@@ -469,6 +469,7 @@ export const en: Messages = {
       suspended: "Your shop is suspended, so buyers do not see your offers. Contact Dawarly.",
     },
     offers: {
+      columns: { offer: "Offer", condition: "Condition", price: "Price", quantity: "Quantity", visibility: "Buyers", open: "Open" },
       title: "Offers",
       new: "New offer",
       empty: "No offers here.",

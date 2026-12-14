@@ -58,13 +58,13 @@ test.describe("shop dashboard", () => {
     await expect(blockers).toContainText("The offer is archived");
 
     await page.goto("/shop/o1/offers?status=archived");
-    await expect(page.getByTestId("shop-offer")).toHaveCount(1);
+    await expect(page.getByTestId("shop-offer").filter({ visible: true })).toHaveCount(1);
     await page.getByRole("link", { name: "Ceramic front pads" }).click();
     await page.getByRole("button", { name: "Restore offer" }).click();
     await expect(blockers).not.toContainText("archived");
 
     await page.goto("/shop/o1/offers?q=ceramic");
-    await expect(page.getByTestId("shop-offer")).toHaveCount(1);
+    await expect(page.getByTestId("shop-offer").filter({ visible: true })).toHaveCount(1);
     await page.goto("/shop/o1/offers?q=nothing-like-it");
     await expect(page.getByText("No offers here.")).toBeVisible();
   });

@@ -25,7 +25,9 @@ export function THead({ children }: { children: ReactNode }) {
 }
 
 export function Th({ className, ...rest }: ThHTMLAttributes<HTMLTableCellElement>) {
-  return <th scope="col" className={cx("h-10 px-4 text-start font-medium whitespace-nowrap", className)} {...rest} />;
+  // Start-aligned unless the column says otherwise (numbers: text-end).
+  const aligned = /\btext-(start|end|center)\b/.test(className ?? "");
+  return <th scope="col" className={cx("h-10 px-4 font-medium whitespace-nowrap", aligned ? undefined : "text-start", className)} {...rest} />;
 }
 
 export function Tr({ className, ...rest }: HTMLAttributes<HTMLTableRowElement>) {

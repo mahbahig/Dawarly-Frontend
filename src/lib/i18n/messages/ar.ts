@@ -471,6 +471,7 @@ export const ar = {
       suspended: "محلك موقوف مؤقتًا، وعروضك لا تظهر للمشترين. تواصل مع دورلي.",
     },
     offers: {
+      columns: { offer: "العرض", condition: "الحالة", price: "السعر", quantity: "الكمية", visibility: "للمشترين", open: "فتح" },
       title: "العروض",
       new: "عرض جديد",
       empty: "لا توجد عروض هنا.",
