@@ -8,28 +8,28 @@ import { ButtonLink } from "@/components/ui";
 import { ActiveVehicle } from "./ActiveVehicle";
 import { MobileNav } from "./MobileNav";
 import { NotificationsMenu } from "./NotificationsMenu";
-import type { NavShop } from "./nav";
+import type { AdminRole, NavShop } from "./nav";
 import { Sidebar } from "./Sidebar";
 import { ThemeMenu } from "./ThemeMenu";
 import { UserMenu } from "./UserMenu";
 
-async function session(): Promise<{ user: Awaited<ReturnType<typeof getCurrentUser>>; shops: NavShop[]; isAdmin: boolean }> {
+async function session(): Promise<{ user: Awaited<ReturnType<typeof getCurrentUser>>; shops: NavShop[]; adminRole: AdminRole | null }> {
   const user = await getCurrentUser();
-  if (!user) return { user, shops: [], isAdmin: false };
+  if (!user) return { user, shops: [], adminRole: null };
   const [orgs, admin] = await Promise.all([getMyOrganizations(), getAdminStatus()]);
-  return { user, shops: orgs.map((o) => ({ id: o.id, name: o.name, role: o.role, permissions: o.permissions })), isAdmin: admin !== null };
+  return { user, shops: orgs.map((o) => ({ id: o.id, name: o.name, role: o.role, permissions: o.permissions })), adminRole: admin?.role ?? null };
 }
 
 async function SessionSidebar({ t }: { t: Messages }) {
-  const { user, shops, isAdmin } = await session();
-  return <Sidebar t={t.shell} brand={t.common.brand} shops={shops} signedIn={Boolean(user)} isAdmin={isAdmin} />;
+  const { user, shops, adminRole } = await session();
+  return <Sidebar t={t.shell} brand={t.common.brand} shops={shops} signedIn={Boolean(user)} adminRole={adminRole} />;
 }
 
 async function SessionTopbar({ locale, t }: { locale: Locale; t: Messages }) {
-  const { user, shops, isAdmin } = await session();
+  const { user, shops, adminRole } = await session();
   return (
     <>
-      <MobileNav t={t.shell} closeLabel={t.common.close} shops={shops} signedIn={Boolean(user)} isAdmin={isAdmin} language={<LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} withIcon />} />
+      <MobileNav t={t.shell} closeLabel={t.common.close} shops={shops} signedIn={Boolean(user)} adminRole={adminRole} language={<LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} withIcon />} />
       <ActiveVehicle locale={locale} t={t} />
       <div className="ms-auto flex items-center gap-1">
         {user && <NotificationsMenu locale={locale} t={t.shell.notifications} />}
@@ -39,7 +39,7 @@ async function SessionTopbar({ locale, t }: { locale: Locale; t: Messages }) {
           <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} withIcon />
         </span>
         {user ? (
-          <UserMenu t={t.shell} roles={t.auth.roles} user={{ displayName: user.displayName, phone: user.phone }} shops={shops} isAdmin={isAdmin} />
+          <UserMenu t={t.shell} roles={t.auth.roles} user={{ displayName: user.displayName, phone: user.phone }} shops={shops} adminRole={adminRole} />
         ) : (
           <ButtonLink href="/login" size="sm">
             {t.shell.user.signIn}

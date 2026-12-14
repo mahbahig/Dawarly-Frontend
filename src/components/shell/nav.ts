@@ -1,5 +1,5 @@
 /** The sidebar's model, built from the session on the server and drawn on the client. */
-export type NavIcon = "home" | "controlPlane" | "search" | "garage" | "cart" | "orders" | "overview" | "offers" | "imports" | "staff" | "shops" | "profile" | "security";
+export type NavIcon = "home" | "controlPlane" | "admins" | "search" | "garage" | "cart" | "orders" | "overview" | "offers" | "imports" | "staff" | "shops" | "profile" | "security";
 
 export interface NavShop {
   id: string;
@@ -17,3 +17,6 @@ export function isActive(pathname: string, href: string, match: "exact" | "prefi
 export function activeShop(pathname: string, shops: NavShop[]): NavShop | null {
   return shops.find((shop) => isActive(pathname, `/shop/${shop.id}`, "prefix")) ?? shops[0] ?? null;
 }
+
+/** A platform admin's system role (GET /v1/admin/me), for showing links only. */
+export type AdminRole = "admin" | "super_admin";

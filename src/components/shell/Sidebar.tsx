@@ -26,11 +26,12 @@ import { DropdownItem, DropdownMenu, Tooltip } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { setSidebarCollapsed, sidebarCollapsed } from "@/lib/theme";
-import { activeShop, isActive, type NavIcon, type NavShop } from "./nav";
+import { activeShop, isActive, type AdminRole, type NavIcon, type NavShop } from "./nav";
 
 const ICONS: Record<NavIcon, typeof Search> = {
   home: House,
   controlPlane: Gauge,
+  admins: ShieldCheck,
   search: Search,
   garage: Car,
   cart: ShoppingCart,
@@ -115,15 +116,15 @@ export function SidebarNav({
   t,
   shops,
   signedIn,
-  isAdmin = false,
+  adminRole = null,
   collapsed = false,
   onNavigate,
 }: {
   t: Messages["shell"];
   shops: NavShop[];
   signedIn: boolean;
-  /** From the API (GET /v1/admin/me); only decides whether the links show. */
-  isAdmin?: boolean;
+  /** From the API (GET /v1/admin/me); only decides which links show. */
+  adminRole?: AdminRole | null;
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
@@ -152,9 +153,10 @@ export function SidebarNav({
   return (
     <nav aria-label={t.navLabel} className="flex flex-col gap-4">
       {signedIn && <ul className="flex flex-col gap-0.5">{link({ key: "dashboard", href: "/home", icon: "home", match: "exact" })}</ul>}
-      {isAdmin && (
+      {adminRole && (
         <Group label={t.groups.admin} collapsed={collapsed}>
-          {link({ key: "controlPlane", href: "/admin", icon: "controlPlane", match: "prefix", hint: "controlPlane" })}
+          {link({ key: "controlPlane", href: "/admin", icon: "controlPlane", match: "exact", hint: "controlPlane" })}
+          {adminRole === "super_admin" && link({ key: "admins", href: "/admin/admins", icon: "admins", match: "prefix" })}
         </Group>
       )}
       <Group label={t.groups.shopping} collapsed={collapsed}>
@@ -204,7 +206,7 @@ export function SidebarNav({
 }
 
 /** The desktop sidebar: brand, navigation, and the collapse control. Hidden on phones (the drawer takes over). */
-export function Sidebar({ t, brand, shops, signedIn, isAdmin = false }: { t: Messages["shell"]; brand: string; shops: NavShop[]; signedIn: boolean; isAdmin?: boolean }) {
+export function Sidebar({ t, brand, shops, signedIn, adminRole = null }: { t: Messages["shell"]; brand: string; shops: NavShop[]; signedIn: boolean; adminRole?: AdminRole | null }) {
   const collapsed = useSidebarCollapsed();
   return (
     <aside className="app-sidebar sticky top-0 z-(--z-sidebar) hidden h-dvh shrink-0 flex-col border-e border-border bg-sidebar md:flex">
@@ -218,7 +220,7 @@ export function Sidebar({ t, brand, shops, signedIn, isAdmin = false }: { t: Mes
         </Link>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-        <SidebarNav t={t} shops={shops} signedIn={signedIn} isAdmin={isAdmin} collapsed={collapsed} />
+        <SidebarNav t={t} shops={shops} signedIn={signedIn} adminRole={adminRole} collapsed={collapsed} />
       </div>
       <div className="shrink-0 border-t border-border p-3">
         <Tooltip content={collapsed ? t.expand : t.collapse} side="end">

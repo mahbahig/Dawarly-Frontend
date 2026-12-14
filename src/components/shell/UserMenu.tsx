@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Avatar, DropdownItem, DropdownLabel, DropdownMenu, DropdownSeparator, useToast } from "@/components/ui";
 import { signOut } from "@/lib/auth/api";
 import type { Messages } from "@/lib/i18n/messages/ar";
-import type { NavShop } from "./nav";
+import type { AdminRole, NavShop } from "./nav";
 
 /** Who is signed in, their role, and account actions. */
 export function UserMenu({
@@ -14,18 +14,18 @@ export function UserMenu({
   roles,
   user,
   shops,
-  isAdmin = false,
+  adminRole = null,
 }: {
   t: Messages["shell"];
   roles: Messages["auth"]["roles"];
   user: { displayName: string | null; phone: string };
   shops: NavShop[];
-  isAdmin?: boolean;
+  adminRole?: AdminRole | null;
 }) {
   const router = useRouter();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const role = isAdmin ? t.user.admin : shops[0] ? `${roles[shops[0].role]} · ${shops[0].name}` : t.user.buyer;
+  const role = adminRole === "super_admin" ? t.user.superAdmin : adminRole ? t.user.admin : shops[0] ? `${roles[shops[0].role]} · ${shops[0].name}` : t.user.buyer;
 
   async function onSignOut() {
     setBusy(true);

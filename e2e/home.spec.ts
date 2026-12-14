@@ -73,6 +73,54 @@ test.describe("Control Plane", () => {
     await expect(page.getByText("That code is wrong. Type the current code from your authenticator app.")).toBeVisible();
   });
 
+  test("a super admin manages administrators; a stale 2FA check asks for a code and retries", async ({ page }) => {
+    await signIn(page, phone("8888"), "/admin/admins");
+    await page.getByRole("button", { name: "Start setup" }).click();
+    await page.getByLabel(/^App code/).fill("123456");
+    await page.getByRole("button", { name: "Turn on" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Administrators" })).toBeVisible();
+    // On phones the link is in the (closed) menu drawer: present either way.
+    await expect(page.locator('a[href="/admin/admins"]').first()).toBeAttached();
+    const rows = page.getByTestId("admin-row").filter({ visible: true });
+    await expect(rows.filter({ hasText: "You" })).toContainText("Super admin");
+    expect(await seriousViolations(page)).toEqual([]);
+
+    // Add an admin: a fresh check passed moments ago, so it goes straight through.
+    const added = phone("4444");
+    const grant = page.getByRole("form", { name: "Add an admin" });
+    await grant.getByLabel(/^Mobile number/).fill(added);
+    await grant.getByRole("button", { name: "Add admin" }).click();
+    const row = rows.filter({ hasText: `+2${added}` });
+    await expect(row).toContainText("Not set up");
+    await expect(row).toContainText("Admin");
+
+    // Without 2FA they cannot become a super admin: the API's reason is shown.
+    await row.getByRole("button", { name: "Make super admin" }).click();
+    await expect(page.getByText("This admin must set up two-step verification first.")).toBeVisible();
+
+    // Later: the 2FA check is stale, so removing them asks for a code first.
+    await page.request.post("http://localhost:4010/__test/admin/stale", { headers: { cookie: (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ") } });
+    await row.getByRole("button", { name: "Remove" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
+    const fresh = page.getByRole("dialog", { name: "Confirm it is you" });
+    await expect(fresh).toBeVisible();
+    await fresh.getByLabel(/^App code/).fill("123456");
+    await fresh.getByRole("button", { name: "Confirm" }).click();
+    await expect(page.getByText("Admin removed.")).toBeVisible();
+    await expect(rows.filter({ hasText: `+2${added}` })).toHaveCount(0);
+  });
+
+  test("a plain admin does not see Administrators and gets not found there", async ({ page }) => {
+    await signIn(page, phone("9999"), "/admin");
+    await page.getByRole("button", { name: "Start setup" }).click();
+    await page.getByLabel(/^App code/).fill("123456");
+    await page.getByRole("button", { name: "Turn on" }).click();
+    await expect(page.getByTestId("control-plane-figures")).toBeVisible();
+    await expect(page.locator('a[href="/admin/admins"]')).toHaveCount(0);
+    await page.goto("/admin/admins");
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  });
+
   test("someone who is not an admin gets not found and no Control Plane link", async ({ page }) => {
     await signIn(page, phone("2222"));
     await expect(page.getByRole("link", { name: "Control Plane" })).toHaveCount(0);

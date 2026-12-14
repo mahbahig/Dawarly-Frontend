@@ -9,7 +9,9 @@ import { accessCookieHeader } from "@/lib/auth/server";
  * The signed-in person's admin status (Backend B15: GET /v1/admin/me works
  * before 2FA). Null when they are not an admin (403) or signed out. Once per request.
  */
-export const AdminStatusSchema = z.object({ twoFactorEnabled: z.boolean(), sessionVerified: z.boolean() });
+export const AdminRoleSchema = z.enum(["admin", "super_admin"]);
+export type AdminRole = z.infer<typeof AdminRoleSchema>;
+export const AdminStatusSchema = z.object({ role: AdminRoleSchema, twoFactorEnabled: z.boolean(), sessionVerified: z.boolean() });
 export type AdminStatus = z.infer<typeof AdminStatusSchema>;
 
 export const getAdminStatus = cache(async (): Promise<AdminStatus | null> => {
@@ -73,4 +75,22 @@ export async function getAdminOverview() {
     apiRequest({ path: "/admin/audit-events", query: { limit: 8 }, schema: AuditPageSchema, cookieHeader }),
   ]);
   return { pendingShops, waitingJobs, pendingAdjustments, pendingSettlements, lastReconciliation: reconciliations.items[0] ?? null, recentAudit: audit.items };
+}
+
+export const AdminListItemSchema = z.object({
+  userId: z.string(),
+  phone: z.string(),
+  displayName: z.string().nullable(),
+  role: AdminRoleSchema,
+  twoFactorEnabled: z.boolean(),
+  grantedAt: z.string(),
+  grantedBy: z.string().nullable(),
+});
+export type AdminListItem = z.infer<typeof AdminListItemSchema>;
+
+/** Who administers the platform (super admins only; the API refuses anyone else). */
+export async function getAdmins(): Promise<AdminListItem[]> {
+  const cookieHeader = await accessCookieHeader();
+  if (!cookieHeader) throw new ApiError(401, "UNAUTHENTICATED", null);
+  return (await apiRequest({ path: "/admin/admins", schema: z.object({ items: z.array(AdminListItemSchema) }), cookieHeader })).items;
 }

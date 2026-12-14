@@ -111,9 +111,9 @@ const partRequests = new Map(); // phone -> requests
 const carts = new Map(); // phone -> Map(offerId -> quantity)
 const orders = []; // every order, with its buyer's phone
 const checkoutKeys = new Map(); // phone + key -> order id
-const priceFor = new Map();
+const priceFor = new Map(); // phone + offerId -> price, set by a test for that buyer only
 const feeds = new Map(); // phone -> notifications (B16), newest last
-const adminTwoFactor = new Map(); // admin phone -> { enabled, verifiedSessions: Set(token) } // phone + offerId -> price, set by a test for that buyer only
+const adminTwoFactor = new Map(); // admin phone -> { role, enabled, verified: Map(token -> verified at), grantedAt }
 const FEE = 3000;
 let orderSeq = 0;
 
@@ -593,26 +593,63 @@ createServer(async (req, res) => {
   }
 
   // Admins (B15): /admin/me and 2FA work before 2FA; everything else needs it in this session.
+  // System roles (platform Phase 2): phones ending 9999 are admins, 8888 super admins; more can be granted.
+  if (route === "POST /__test/admin/stale") {
+    // Makes the caller's last 2FA check older than five minutes (role changes need a fresh one).
+    const state = phone && adminTwoFactor.get(phone);
+    if (state && state.verified.has(token)) state.verified.set(token, Date.now() - 10 * 60_000);
+    return send(res, 204);
+  }
   if (url.pathname.startsWith("/v1/admin/")) {
     if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
-    if (!phone.endsWith("9999")) return send(res, 403, error("FORBIDDEN"));
-    const state = adminTwoFactor.get(phone) ?? { enabled: false, secretShown: false, verified: new Set() };
-    adminTwoFactor.set(phone, state);
-    const status = () => ({ twoFactorEnabled: state.enabled, sessionVerified: state.verified.has(token) });
+    if (!adminTwoFactor.has(phone) && (phone.endsWith("9999") || phone.endsWith("8888"))) {
+      adminTwoFactor.set(phone, { role: phone.endsWith("8888") ? "super_admin" : "admin", enabled: false, verified: new Map(), grantedAt: "2026-12-14T00:00:00.000Z" });
+    }
+    const state = adminTwoFactor.get(phone);
+    if (!state) return send(res, 403, error("FORBIDDEN"));
+    const status = () => ({ role: state.role, twoFactorEnabled: state.enabled, sessionVerified: state.verified.has(token) });
     if (route === "GET /v1/admin/me") return send(res, 200, status());
     if (route === "POST /v1/admin/2fa/setup") {
       if (state.enabled) return send(res, 409, error("TWO_FACTOR_ALREADY_ENABLED"));
-      state.secretShown = true;
       return send(res, 200, { secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", otpauthUri: "otpauth://totp/Dawarly:admin?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Dawarly" });
     }
     if (route === "POST /v1/admin/2fa/enable" || route === "POST /v1/admin/2fa/verify") {
       if (body.code !== "123456") return send(res, 400, error("TWO_FACTOR_INVALID"));
       state.enabled = true;
-      state.verified.add(token);
+      state.verified.set(token, Date.now());
       return send(res, 200, status());
     }
     if (!state.enabled) return send(res, 403, error("ADMIN_2FA_SETUP_REQUIRED"));
     if (!state.verified.has(token)) return send(res, 403, error("ADMIN_2FA_REQUIRED"));
+
+    if (url.pathname === "/v1/admin/admins" || url.pathname.startsWith("/v1/admin/admins/")) {
+      if (state.role !== "super_admin") return send(res, 403, error("FORBIDDEN"));
+      const view = ([p, s]) => ({ userId: user(p).id, phone: p, displayName: null, role: s.role, twoFactorEnabled: s.enabled, grantedAt: s.grantedAt, grantedBy: null });
+      const list = () => [...adminTwoFactor.entries()].sort(([, a], [, b]) => (a.role === b.role ? 0 : a.role === "super_admin" ? -1 : 1)).map(view);
+      if (route === "GET /v1/admin/admins") return send(res, 200, { items: list() });
+      const fresh = Date.now() - state.verified.get(token) <= 5 * 60_000;
+      if (!fresh) return send(res, 403, error("ADMIN_2FA_FRESH_REQUIRED"));
+      if (route === "POST /v1/admin/admins") {
+        const e164 = /^01[0125]\d{8}$/.test(body.phone ?? "") ? `+2${body.phone}` : body.phone;
+        if (!/^\+201[0125]\d{8}$/.test(e164 ?? "")) return send(res, 400, error("VALIDATION_FAILED"));
+        if (adminTwoFactor.has(e164)) return send(res, 409, error("ALREADY_ADMIN"));
+        adminTwoFactor.set(e164, { role: "admin", enabled: false, verified: new Map(), grantedAt: new Date().toISOString() });
+        return send(res, 201, { admin: view([e164, adminTwoFactor.get(e164)]) });
+      }
+      const targetId = decodeURIComponent(url.pathname.split("/")[4] ?? "");
+      const target = [...adminTwoFactor.entries()].find(([p]) => user(p).id === targetId);
+      if (!target) return send(res, 404, error("NOT_FOUND"));
+      if (target[0] === phone) return send(res, 403, error("OWN_ROLE"));
+      if (req.method === "PATCH") {
+        if (body.role === "super_admin" && !target[1].enabled) return send(res, 409, error("TARGET_2FA_REQUIRED"));
+        target[1].role = body.role;
+        return send(res, 200, { admin: view(target) });
+      }
+      if (req.method === "DELETE") {
+        adminTwoFactor.delete(target[0]);
+        return send(res, 204);
+      }
+    }
     if (route === "GET /v1/admin/shops") return send(res, 200, { items: [{ id: "o1" }, { id: "o2" }], nextCursor: null });
     if (route === "GET /v1/admin/delivery-jobs") return send(res, 200, { items: [], nextCursor: null });
     if (route === "GET /v1/admin/ledger/adjustments") return send(res, 200, { items: [{ id: "a1" }], nextCursor: null });
