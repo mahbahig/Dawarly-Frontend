@@ -1,5 +1,5 @@
 /** The sidebar's model, built from the session on the server and drawn on the client. */
-export type NavIcon = "home" | "controlPlane" | "admins" | "search" | "garage" | "cart" | "orders" | "overview" | "offers" | "imports" | "staff" | "shops" | "profile" | "security";
+export type NavIcon = "home" | "controlPlane" | "admins" | "tickets" | "support" | "search" | "garage" | "cart" | "orders" | "overview" | "offers" | "imports" | "staff" | "shops" | "profile" | "security";
 
 export interface NavShop {
   id: string;

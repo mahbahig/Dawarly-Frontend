@@ -7,6 +7,8 @@ import {
   FileSpreadsheet,
   Gauge,
   House,
+  Inbox,
+  LifeBuoy,
   LayoutDashboard,
   Package,
   PanelLeftClose,
@@ -32,6 +34,8 @@ const ICONS: Record<NavIcon, typeof Search> = {
   home: House,
   controlPlane: Gauge,
   admins: ShieldCheck,
+  tickets: Inbox,
+  support: LifeBuoy,
   search: Search,
   garage: Car,
   cart: ShoppingCart,
@@ -147,6 +151,7 @@ export function SidebarNav({
   const account: Item[] = [
     { key: "profile", href: "/account", icon: "profile", match: "exact", hint: "profile" },
     { key: "security", href: "/account/security", icon: "security", match: "prefix", hint: "security" },
+    { key: "support", href: "/support", icon: "support", match: "prefix" },
   ];
   const link = (item: Item) => <NavLink key={item.href} item={item} t={t} collapsed={collapsed} onNavigate={onNavigate} pathname={pathname} />;
 
@@ -156,6 +161,7 @@ export function SidebarNav({
       {adminRole && (
         <Group label={t.groups.admin} collapsed={collapsed}>
           {link({ key: "controlPlane", href: "/admin", icon: "controlPlane", match: "exact", hint: "controlPlane" })}
+          {link({ key: "tickets", href: "/admin/tickets", icon: "tickets", match: "prefix" })}
           {adminRole === "super_admin" && link({ key: "admins", href: "/admin/admins", icon: "admins", match: "prefix" })}
         </Group>
       )}

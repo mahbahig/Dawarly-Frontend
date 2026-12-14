@@ -114,6 +114,8 @@ const checkoutKeys = new Map(); // phone + key -> order id
 const priceFor = new Map(); // phone + offerId -> price, set by a test for that buyer only
 const feeds = new Map(); // phone -> notifications (B16), newest last
 const adminTwoFactor = new Map(); // admin phone -> { role, enabled, verified: Map(token -> verified at), grantedAt }
+const tickets = []; // support tickets (platform Phase 3), every creator's
+let ticketSeq = 0;
 const FEE = 3000;
 let orderSeq = 0;
 
@@ -592,6 +594,47 @@ createServer(async (req, res) => {
     return send(res, 403, error("NOT_A_RIDER"));
   }
 
+  // Support tickets (platform Phase 3): the creator's side. Shop phones (ending 1111) are refused, as the API does.
+  const systemRole = (p) => adminTwoFactor.get(p)?.role ?? (p.endsWith("8888") ? "super_admin" : p.endsWith("9999") ? "admin" : "member");
+  const ticketView = (tk) => ({ id: tk.id, reference: tk.reference, subject: tk.subject, description: tk.description, category: tk.category, severity: tk.severity, status: tk.status, createdAt: tk.createdAt, updatedAt: tk.updatedAt, closedAt: tk.closedAt });
+  const addEvent = (tk, actor, kind, extra = {}) => {
+    tk.events.push({ id: uuid(20000 + tk.events.length + ticketSeq * 100), kind, body: null, internal: false, from: null, to: null, actor, createdAt: new Date().toISOString(), ...extra });
+    tk.updatedAt = new Date().toISOString();
+  };
+  if (url.pathname === "/v1/me/tickets" || url.pathname.startsWith("/v1/me/tickets/")) {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    const [, , , , id, action] = url.pathname.split("/");
+    if (route === "POST /v1/me/tickets") {
+      if (systemRole(phone) === "member" && phone.endsWith("1111")) return send(res, 403, error("TICKET_NOT_ELIGIBLE"));
+      const valid = typeof body.subject === "string" && body.subject.trim().length >= 3 && typeof body.description === "string" && body.description.trim().length >= 10 &&
+        ["account", "order", "delivery", "payment", "shop", "app", "other"].includes(body.category) && ["low", "medium", "high", undefined].includes(body.severity);
+      if (!valid) return send(res, 400, error("VALIDATION_FAILED"));
+      ticketSeq += 1;
+      const now = new Date().toISOString();
+      const tk = { id: uuid(30000 + ticketSeq), reference: `T-${String(ticketSeq).padStart(6, "0")}`, subject: body.subject.trim(), description: body.description.trim(), category: body.category,
+        severity: body.severity ?? "medium", status: "open", createdAt: now, updatedAt: now, closedAt: null, deleted: false, creator: phone, creatorRole: systemRole(phone), assignee: null, events: [] };
+      addEvent(tk, phone, "created");
+      tickets.push(tk);
+      return send(res, 201, { ticket: ticketView(tk) });
+    }
+    if (route === "GET /v1/me/tickets") return send(res, 200, { items: tickets.filter((tk) => tk.creator === phone && !tk.deleted).reverse().map(ticketView), nextCursor: null });
+    const tk = tickets.find((x) => x.id === id && x.creator === phone && !x.deleted);
+    if (!tk) return send(res, 404, error("NOT_FOUND"));
+    const mine = () => ({ ticket: ticketView(tk), events: tk.events.filter((e) => !e.internal).map((e) => ({ id: e.id, kind: e.kind, body: e.body, from: e.from, to: e.to, byYou: e.actor === phone, createdAt: e.createdAt })) });
+    if (req.method === "GET" && !action) return send(res, 200, mine());
+    if (action === "messages") {
+      if (tk.status === "closed") return send(res, 409, error("TICKET_STATUS"));
+      addEvent(tk, phone, "message", { body: body.body });
+      return send(res, 201, mine());
+    }
+    if (action === "reopen") {
+      if (tk.status !== "resolved") return send(res, 409, error("TICKET_STATUS"));
+      tk.status = "reopened";
+      addEvent(tk, phone, "reopened", { from: "resolved", to: "reopened" });
+      return send(res, 200, mine());
+    }
+  }
+
   // Admins (B15): /admin/me and 2FA work before 2FA; everything else needs it in this session.
   // System roles (platform Phase 2): phones ending 9999 are admins, 8888 super admins; more can be granted.
   if (route === "POST /__test/admin/stale") {
@@ -648,6 +691,58 @@ createServer(async (req, res) => {
       if (req.method === "DELETE") {
         adminTwoFactor.delete(target[0]);
         return send(res, 204);
+      }
+    }
+    // Support inbox: admins see members' tickets, super admins all; anything else is 404.
+    if (url.pathname === "/v1/admin/tickets" || url.pathname.startsWith("/v1/admin/tickets/")) {
+      const sees = (tk) => !tk.deleted && (state.role === "super_admin" || tk.creatorRole === "member");
+      const person = (p) => (p ? { userId: user(p).id, phone: p, displayName: null } : null);
+      if (route === "GET /v1/admin/tickets") {
+        const f = Object.fromEntries(url.searchParams);
+        const items = tickets.filter(sees).filter((tk) => (!f.status || tk.status === f.status) && (!f.severity || tk.severity === f.severity) && (!f.category || tk.category === f.category) &&
+          (!f.assignee || (f.assignee === "me" ? tk.assignee === phone : f.assignee === "none" ? !tk.assignee : user(tk.assignee ?? "").id === f.assignee)));
+        return send(res, 200, { items: items.reverse().map((tk) => ({ ...ticketView(tk), creator: { ...person(tk.creator), systemRole: tk.creatorRole }, assigneeId: tk.assignee ? user(tk.assignee).id : null })), nextCursor: null });
+      }
+      const [, , , , id, action] = url.pathname.split("/");
+      const tk = tickets.find((x) => x.id === id);
+      if (!tk || !sees(tk)) return send(res, 404, error("NOT_FOUND"));
+      const detail = () => ({
+        ticket: { ...ticketView(tk), creator: { ...person(tk.creator), systemRole: tk.creatorRole }, assignee: person(tk.assignee) },
+        events: tk.events.map((e) => ({ id: e.id, kind: e.kind, body: e.body, internal: e.internal, from: e.from, to: e.to, actor: person(e.actor), createdAt: e.createdAt })),
+      });
+      if (req.method === "GET") return send(res, 200, detail());
+      if (req.method === "DELETE") {
+        if (state.role !== "super_admin") return send(res, 403, error("FORBIDDEN"));
+        tk.deleted = true;
+        return send(res, 204);
+      }
+      if (tk.status === "closed") return send(res, 409, error("TICKET_STATUS"));
+      if (action === "messages") {
+        addEvent(tk, phone, "message", { body: body.body, internal: Boolean(body.internal) });
+        return send(res, 201, detail());
+      }
+      if (action === "close") {
+        addEvent(tk, phone, "closed", { from: tk.status, to: "closed" });
+        tk.status = "closed";
+        tk.closedAt = new Date().toISOString();
+        return send(res, 200, detail());
+      }
+      if (req.method === "PATCH") {
+        const moves = { open: ["in_progress", "resolved"], in_progress: ["open", "resolved"], reopened: ["in_progress", "resolved"], resolved: ["in_progress"] };
+        if (body.status && body.status !== tk.status) {
+          if (!moves[tk.status]?.includes(body.status)) return send(res, 409, error("TICKET_STATUS"));
+          addEvent(tk, phone, "status_changed", { from: tk.status, to: body.status });
+          tk.status = body.status;
+        }
+        if (body.severity && body.severity !== tk.severity) {
+          addEvent(tk, phone, "severity_changed", { from: tk.severity, to: body.severity, internal: true });
+          tk.severity = body.severity;
+        }
+        if (body.assigneeId !== undefined) {
+          tk.assignee = body.assigneeId ? [...adminTwoFactor.keys()].find((p) => user(p).id === body.assigneeId) ?? null : null;
+          addEvent(tk, phone, "assigned", { internal: true });
+        }
+        return send(res, 200, detail());
       }
     }
     if (route === "GET /v1/admin/shops") return send(res, 200, { items: [{ id: "o1" }, { id: "o2" }], nextCursor: null });
