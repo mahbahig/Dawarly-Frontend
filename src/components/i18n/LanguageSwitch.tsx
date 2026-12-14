@@ -1,15 +1,9 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { languageSwitchPath, otherLocale, type Locale } from "@/lib/i18n/config";
+import { Languages } from "lucide-react";
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, otherLocale, type Locale } from "@/lib/i18n/config";
 import { cx } from "@/lib/cx";
 
-/**
- * Shows the same page in the other language. Links to "/en/<page>": proxy.ts
- * saves the choice in the language cookie and redirects to the clean URL.
- * A plain <a>, not next/link: a full page load is needed so <html lang dir>
- * and every server-rendered text change, and it works without JavaScript.
- */
 interface SwitchProps {
   locale: Locale;
   /** The other language's name, written in that language. */
@@ -17,34 +11,46 @@ interface SwitchProps {
   /** Accessible description, written in the other language. */
   switchLabel: string;
   className?: string;
-  /** "inverse" on dark brand surfaces. */
+  /** "inverse" on dark brand surfaces; "icon" adds a languages icon (app header). */
   tone?: "default" | "inverse";
+  withIcon?: boolean;
 }
 
-export function LanguageSwitch(props: SwitchProps) {
-  const pathname = usePathname() ?? "/";
-  return <LanguageLink {...props} href={languageSwitchPath(pathname, otherLocale(props.locale))} />;
+/** Saves the language choice (the server reads it on every request; see proxy.ts). */
+export function saveLocale(locale: Locale): void {
+  const secure = location.protocol === "https:" ? "; secure" : "";
+  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax${secure}`;
 }
 
 /**
- * The link itself, without reading the path. On dynamic routes the path is
- * request data, so the switch streams in and this link to the other
- * language's home page shows until then (Cache Components).
+ * Shows the same page in the other language. The URL never changes: the
+ * choice is saved in the language cookie and the page is loaded again, so
+ * the server renders every text, `lang` and `dir` in the new language (no
+ * flash of the old one). The address, query and scroll position stay.
  */
-export function LanguageLink({ locale, label, switchLabel, className, tone = "default", href }: SwitchProps & { href?: string }) {
+export function LanguageSwitch({ locale, label, switchLabel, className, tone = "default", withIcon = false }: SwitchProps) {
   const target = otherLocale(locale);
   return (
-    <a
-      href={href ?? `/${target}`}
-      hrefLang={target}
+    <button
+      type="button"
       lang={target}
       aria-label={switchLabel}
+      data-testid="language-switch"
+      onClick={() => {
+        saveLocale(target);
+        window.location.reload();
+      }}
       className={cx(
-        "nav-link font-medium", tone === "inverse" ? "nav-link-inverse" : "text-brand",
+        "inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors",
+        tone === "inverse" ? "text-white hover:bg-white/10" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
         className,
       )}
     >
+      {withIcon && <Languages aria-hidden="true" className="size-4" />}
       {label}
-    </a>
+    </button>
   );
 }
+
+/** Same as LanguageSwitch (kept for server-rendered headers that used a link before). */
+export const LanguageLink = LanguageSwitch;

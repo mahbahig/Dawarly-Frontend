@@ -1,6 +1,6 @@
 import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { LocaleProvider } from "@/components/i18n/Link";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
@@ -9,7 +9,7 @@ import { en } from "@/lib/i18n/messages/en";
 import { piastresToPounds, poundsToPiastres, type ShopOffer } from "@/lib/shop/schemas";
 import { OfferForm } from "./OfferForm";
 
-/** These tests show the English UI, so internal links and redirects carry /en. */
+/** These tests show the English UI (URLs never carry the language). */
 const render = (ui: ReactElement) => rtlRender(<LocaleProvider locale="en">{ui}</LocaleProvider>);
 
 const router = { push: vi.fn(), refresh: vi.fn() };
@@ -65,7 +65,7 @@ describe("OfferForm", () => {
     await userEvent.selectOptions(screen.getByLabelText(/^Condition/), "used");
     await userEvent.type(screen.getByLabelText(/^Price in EGP/), "420.50");
     submit(en.shop.form.newTitle);
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/en/shop/o1/offers/new-offer"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/shop/o1/offers/new-offer"));
     expect(api.createOffer).toHaveBeenCalledWith("o1", {
       branchId: "b1",
       partId: "p1",

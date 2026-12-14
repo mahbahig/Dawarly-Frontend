@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "@/components/i18n/Link";
+import Link from "next/link";
 import { useState } from "react";
 import { Alert, Button, Card, ConditionBadge, EmptyState, Money } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";

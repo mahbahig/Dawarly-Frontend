@@ -1,6 +1,6 @@
-import Link from "@/components/i18n/Link";
+import Link from "next/link";
 import { Suspense } from "react";
-import { LanguageLink, LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { vehicleTitle } from "@/lib/vehicles/names";
@@ -50,9 +50,7 @@ export function AppHeader({ locale, t }: { locale: Locale; t: Messages }) {
             {t.auth.shopTitle}
           </Link>
         </nav>
-        <Suspense fallback={<LanguageLink locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />}>
-          <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />
-        </Suspense>
+        <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />
       </div>
       <Suspense fallback={null}>
         <ActiveVehicleBar locale={locale} t={t} />

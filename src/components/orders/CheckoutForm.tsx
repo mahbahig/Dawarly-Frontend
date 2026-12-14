@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "@/components/i18n/Link";
-import { useLocaleRouter as useRouter } from "@/components/i18n/Link";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Card, Input, Money, Select } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";
 import { signInPath } from "@/lib/auth/next-path";
 import { fillTemplate, formatMoney, formatNumber } from "@/lib/format";
-import { localePath, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { ALEXANDRIA_AREAS } from "@/lib/leads/areas";
 import { placeOrder } from "@/lib/orders/api";
@@ -84,7 +84,7 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
         return;
       }
       if (cause instanceof ApiError && cause.status === 401) {
-        router.push(signInPath(localePath(locale, "/checkout")));
+        router.push(signInPath("/checkout"));
         return;
       }
       // A network error may have placed the order: the same key replays it, so keep it.

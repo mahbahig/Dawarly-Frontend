@@ -1,3 +1,4 @@
+import { gotoEn, gotoAr } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 
@@ -8,8 +9,9 @@ function newPhone() {
   return `0102${String(Date.now() % 1e6).padStart(6, "0")}${counter % 10}`.slice(0, 11);
 }
 
+/** Signs in from an English page (the labels below are English). */
 async function signInTo(page: Page, path: string, phone: string) {
-  await page.goto(path);
+  await gotoEn(page, path);
   await page.getByLabel(/^Mobile number/).fill(phone);
   await page.getByLabel(/^Password/).fill("secret-pass");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -28,7 +30,7 @@ async function pickCorolla(page: Page, year = "2016") {
 
 test.describe("garage", () => {
   test("add vehicles, choose the active one, rename and remove", async ({ page }) => {
-    await signInTo(page, "/en/garage", newPhone());
+    await signInTo(page, "/garage", newPhone());
     await expect(page).toHaveURL(/\/garage$/);
     await expect(page.getByText("You have not added a car or motorcycle yet.")).toBeVisible();
     await expect(page.getByTestId("active-vehicle")).toHaveText("Choose a vehicle");
@@ -67,19 +69,19 @@ test.describe("garage", () => {
 
   test("the active vehicle is still there after signing out and in again", async ({ page }) => {
     const phone = newPhone();
-    await signInTo(page, "/en/garage", phone);
+    await signInTo(page, "/garage", phone);
     await pickCorolla(page, "2018");
-    await page.goto("/en/account");
+    await gotoEn(page, "/account");
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
-    await expect(page).toHaveURL(/:\d+\/en$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
 
-    await signInTo(page, "/en/garage", phone);
+    await signInTo(page, "/garage", phone);
     await expect(page.getByTestId("active-vehicle")).toHaveText("Toyota Corolla 2018");
   });
 
   test("the picker works by keyboard on a 360 px screen, in Arabic", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await page.goto("/ar/garage");
+    await gotoAr(page, "/garage");
     await page.getByLabel(/رقم الموبايل/).fill(newPhone());
     await page.getByLabel(/^كلمة السر/).fill("secret-pass");
     await page.getByRole("button", { name: "دخول" }).click();
@@ -105,7 +107,7 @@ test.describe("garage", () => {
   });
 
   test("the garage page has no serious accessibility violations", async ({ page }) => {
-    await signInTo(page, "/en/garage", newPhone());
+    await signInTo(page, "/garage", newPhone());
     await pickCorolla(page);
     await page.getByRole("button", { name: "Car" }).click();
     await page.getByRole("button", { name: "Toyota" }).waitFor();

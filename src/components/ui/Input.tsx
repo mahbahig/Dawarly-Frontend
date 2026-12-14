@@ -1,5 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { cx } from "@/lib/cx";
+import { controlClasses, errorClasses, hintClasses, labelClasses } from "./field";
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id"> {
   /** Every input has a visible label (code-standards: Accessibility). */
@@ -22,8 +23,8 @@ export function Input({ label, hint, error, id, className, required, end, ...res
   const errorId = error ? `${inputId}-error` : undefined;
 
   return (
-    <div className={cx("flex flex-col gap-1", className)}>
-      <label htmlFor={inputId} className="text-sm font-medium text-fg">
+    <div className={cx("flex flex-col gap-1.5", className)}>
+      <label htmlFor={inputId} className={labelClasses}>
         {label}
         {required && (
           <span aria-hidden="true" className="ms-1 text-danger">
@@ -37,23 +38,18 @@ export function Input({ label, hint, error, id, className, required, end, ...res
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-          className={cx(
-            "min-h-11 rounded-sm border bg-surface px-3 text-base text-fg",
-            "placeholder:text-fg-muted",
-            error ? "border-danger" : "border-border",
-            end ? "pe-11" : undefined,
-          )}
+          className={controlClasses(Boolean(error), cx("min-h-11", end ? "pe-11" : undefined))}
           {...rest}
         />
         {end && <div className="absolute inset-y-0 end-0 flex items-center">{end}</div>}
       </div>
       {hint && (
-        <p id={hintId} className="text-sm text-fg-muted">
+        <p id={hintId} className={hintClasses}>
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm text-danger">
+        <p id={errorId} className={errorClasses}>
           {error}
         </p>
       )}

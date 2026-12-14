@@ -1,12 +1,12 @@
 import { act, render as rtlRender, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { LocaleProvider } from "@/components/i18n/Link";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/lib/i18n/messages/en";
 import { SignInFlow } from "./SignInFlow";
 
-/** These tests show the English UI, so internal links and redirects carry /en. */
+/** These tests show the English UI (URLs never carry the language). */
 const render = (ui: ReactElement) => rtlRender(<LocaleProvider locale="en">{ui}</LocaleProvider>);
 
 const replace = vi.fn();
@@ -73,14 +73,14 @@ describe("SignInFlow", () => {
     search = new URLSearchParams({ next: "/shop" });
     api({ "/auth/refresh": [{ status: 200, body: { user } }] });
     renderFlow();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/en/shop"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"));
   });
 
   it("ignores an outside next= and goes to the account page", async () => {
     search = new URLSearchParams({ next: "https://evil.example" });
     api({ "/auth/refresh": [{ status: 200, body: { user } }] });
     renderFlow();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/en/account"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/account"));
   });
 
   it("signs in with phone and password, then goes to the requested page", async () => {
@@ -91,7 +91,7 @@ describe("SignInFlow", () => {
     expect(screen.getByLabelText(/^Password/)).toHaveAttribute("type", "password");
     expect(screen.getByLabelText(/^Password/)).toHaveAttribute("autocomplete", "current-password");
     await logIn();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/en/shop"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"));
     expect(refresh).toHaveBeenCalled();
     expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/login"]);
     expect(calls[1].body).toEqual({ phone: "+201012345678", password: "my-secret-pass" });
@@ -150,7 +150,7 @@ describe("SignInFlow", () => {
     await userEvent.type(code, "١٢٣٤٥٦");
     await userEvent.type(screen.getByLabelText(/^New password/), "brand-new-pass");
     await userEvent.click(screen.getByRole("button", { name: en.auth.setup.signup.submit }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/en/account"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/account"));
     expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/otp/request", "/auth/password/setup"]);
     expect(calls[1].body).toEqual({ phone: "+201012345678", locale: "en" });
     expect(calls[2].body).toEqual({ phone: "+201012345678", code: "123456", password: "brand-new-pass" });

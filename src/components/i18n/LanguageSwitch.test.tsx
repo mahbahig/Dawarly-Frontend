@@ -1,26 +1,33 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageSwitch } from "./LanguageSwitch";
 
-const pathname = vi.hoisted(() => ({ value: "/parts/oil-filter" }));
+const reload = vi.fn();
 
-vi.mock("next/navigation", () => ({ useParams: () => ({ locale: "en" }),
-  usePathname: () => pathname.value,
-}));
+afterEach(() => {
+  document.cookie = "dawarly_locale=; path=/; max-age=0";
+  reload.mockReset();
+  vi.unstubAllGlobals();
+});
 
 describe("LanguageSwitch", () => {
-  it("links to the same page in the other language", () => {
+  it("saves the other language in the cookie and reloads the same URL", async () => {
+    vi.stubGlobal("location", { ...window.location, protocol: "http:", reload });
     render(<LanguageSwitch locale="ar" label="English" switchLabel="Switch to English" />);
-    const link = screen.getByRole("link", { name: "Switch to English" });
-    expect(link).toHaveAttribute("href", "/en/parts/oil-filter");
-    expect(link).toHaveAttribute("hreflang", "en");
-    expect(link).toHaveAttribute("lang", "en");
-    expect(link).toHaveTextContent("English");
+    const button = screen.getByRole("button", { name: "Switch to English" });
+    expect(button).toHaveAttribute("lang", "en");
+    expect(button).toHaveTextContent("English");
+    expect(button).not.toHaveAttribute("href");
+    await userEvent.click(button);
+    expect(document.cookie).toContain("dawarly_locale=en");
+    expect(reload).toHaveBeenCalledOnce();
   });
 
-  it("switches English back to Arabic", () => {
-    pathname.value = "/";
+  it("switches English back to Arabic", async () => {
+    vi.stubGlobal("location", { ...window.location, protocol: "http:", reload });
     render(<LanguageSwitch locale="en" label="العربية" switchLabel="التبديل إلى العربية" />);
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/ar");
+    await userEvent.click(screen.getByRole("button", { name: "التبديل إلى العربية" }));
+    expect(document.cookie).toContain("dawarly_locale=ar");
   });
 });

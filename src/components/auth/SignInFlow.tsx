@@ -1,7 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useLocaleRouter as useRouter } from "@/components/i18n/Link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
 import { Alert, Button, Input, Spinner } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";

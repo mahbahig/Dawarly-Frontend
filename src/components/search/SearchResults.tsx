@@ -1,4 +1,4 @@
-import Link from "@/components/i18n/Link";
+import Link from "next/link";
 import { Card, ConditionBadge, FitBadge, Money } from "@/components/ui";
 import { fillTemplate, formatNumber } from "@/lib/format";
 import type { Locale } from "@/lib/i18n/config";

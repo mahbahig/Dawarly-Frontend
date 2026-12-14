@@ -1,10 +1,16 @@
+import { gotoAr, useLanguage } from "./lang";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/ar", "/en", "/ar/dev/ui"];
+const PAGES = [
+  { path: "/", locale: "ar" },
+  { path: "/", locale: "en" },
+  { path: "/dev/ui", locale: "ar" },
+] as const;
 
-for (const path of PAGES) {
-  test(`${path} has no serious or critical accessibility violations`, async ({ page }) => {
+for (const { path, locale } of PAGES) {
+  test(`${path} (${locale}) has no serious or critical accessibility violations`, async ({ page }) => {
+    await useLanguage(page, locale);
     await page.goto(path);
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
@@ -14,7 +20,7 @@ for (const path of PAGES) {
 
 
 test("security headers are set", async ({ request }) => {
-  const res = await request.get("/ar");
+  const res = await request.get("/");
   const headers = res.headers();
   expect(headers["content-security-policy"]).toContain("default-src 'self'");
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
@@ -27,7 +33,7 @@ test("security headers are set", async ({ request }) => {
 });
 
 test("the gallery lays out Arabic right-to-left and English left-to-right", async ({ page }, testInfo) => {
-  await page.goto("/ar/dev/ui");
+  await gotoAr(page, "/dev/ui");
 
   for (const [locale, dir] of [["ar", "rtl"], ["en", "ltr"]] as const) {
     const section = page.getByTestId(`gallery-${locale}`);
@@ -51,7 +57,7 @@ test("the gallery lays out Arabic right-to-left and English left-to-right", asyn
 });
 
 test("buttons meet the 44px touch target", async ({ page }) => {
-  await page.goto("/ar/dev/ui");
+  await gotoAr(page, "/dev/ui");
   for (const button of await page.getByRole("button").all()) {
     const box = await button.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);

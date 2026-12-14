@@ -1,3 +1,4 @@
+import { gotoEn, gotoAr } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 
@@ -10,7 +11,7 @@ const ownerPhone = () => `010${String((Date.now() + ++counter * 7) % 1e4).padSta
 const buyerPhone = () => `0107${String((Date.now() + ++counter) % 1e7).padStart(7, "0")}`;
 
 async function signIn(page: Page, phone: string, next: string) {
-  await page.goto(`/en/login?next=${encodeURIComponent(next)}`);
+  await gotoEn(page, `/login?next=${encodeURIComponent(next)}`);
   await page.getByLabel(/^Mobile number/).fill(phone);
   await page.getByLabel(/^Password/).fill("secret-pass");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -114,12 +115,12 @@ test.describe("shop dashboard", () => {
 
   test("Arabic: the dashboard reads right to left", async ({ page }) => {
     await signIn(page, ownerPhone(), "/shop");
-    await page.goto("/ar/shop/o1/offers/new");
+    await gotoAr(page, "/shop/o1/offers/new");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.getByRole("heading", { name: "عرض جديد" })).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
     // Nothing is wider than a phone screen (the offers search form once was).
-    for (const path of ["/ar/shop/o1/offers/new", "/ar/shop/o1/offers"]) {
+    for (const path of ["/shop/o1/offers/new", "/shop/o1/offers"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);

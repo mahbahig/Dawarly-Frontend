@@ -1,4 +1,4 @@
-import Link from "@/components/i18n/Link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui";

@@ -1,5 +1,6 @@
 import { useId, type SelectHTMLAttributes } from "react";
 import { cx } from "@/lib/cx";
+import { controlClasses, errorClasses, hintClasses, labelClasses } from "./field";
 
 export interface SelectOption {
   value: string;
@@ -24,8 +25,8 @@ export function Select({ label, options, placeholder, hint, error, id, className
   const errorId = error ? `${selectId}-error` : undefined;
 
   return (
-    <div className={cx("flex flex-col gap-1", className)}>
-      <label htmlFor={selectId} className="text-sm font-medium text-fg">
+    <div className={cx("flex flex-col gap-1.5", className)}>
+      <label htmlFor={selectId} className={labelClasses}>
         {label}
         {required && (
           <span aria-hidden="true" className="ms-1 text-danger">
@@ -38,10 +39,7 @@ export function Select({ label, options, placeholder, hint, error, id, className
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        className={cx(
-          "min-h-11 rounded-sm border bg-surface px-3 text-base text-fg",
-          error ? "border-danger" : "border-border",
-        )}
+        className={controlClasses(Boolean(error), "min-h-11 cursor-pointer")}
         {...rest}
       >
         {placeholder !== undefined && <option value="">{placeholder}</option>}
@@ -52,12 +50,12 @@ export function Select({ label, options, placeholder, hint, error, id, className
         ))}
       </select>
       {hint && (
-        <p id={hintId} className="text-sm text-fg-muted">
+        <p id={hintId} className={hintClasses}>
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm text-danger">
+        <p id={errorId} className={errorClasses}>
           {error}
         </p>
       )}

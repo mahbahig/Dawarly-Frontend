@@ -4,8 +4,6 @@ import {
   directionOf,
   localeFromPathname,
   absoluteUrl,
-  localePath,
-  languageSwitchPath,
   stripLocale,
 } from "./config";
 import { errorMessage } from "./dictionaries";
@@ -68,25 +66,10 @@ describe("errorMessage", () => {
   });
 });
 
-describe("language URLs (Arabic clean, English under /en)", () => {
-  it.each([
-    ["ar", "/", "/"],
-    ["ar", "/cart", "/cart"],
-    ["en", "/", "/en"],
-    ["en", "/cart", "/en/cart"],
-    ["en", "/search?q=x", "/en/search?q=x"],
-    ["en", "/?tab=1", "/en?tab=1"],
-    ["en", "/en/cart", "/en/cart"],
-    ["en", "/ar/cart", "/ar/cart"],
-    ["en", "https://example.com/x", "https://example.com/x"],
-  ] as const)("%s %s → %s", (locale, path, expected) => {
-    expect(localePath(locale, path)).toBe(expected);
-  });
-
-  it("builds absolute URLs for canonicals and hreflang", () => {
-    expect(absoluteUrl("ar", "/parts/1", "https://dawarly.com")).toBe("https://dawarly.com/parts/1");
-    expect(absoluteUrl("en", "/parts/1", "https://dawarly.com")).toBe("https://dawarly.com/en/parts/1");
-    expect(absoluteUrl("en", "/", "https://dawarly.com")).toBe("https://dawarly.com/en");
+describe("absolute URLs (one per page, no language)", () => {
+  it("builds canonical URLs without a language", () => {
+    expect(absoluteUrl("/parts/1", "https://dawarly.com")).toBe("https://dawarly.com/parts/1");
+    expect(absoluteUrl("/", "https://dawarly.com")).toBe("https://dawarly.com/");
   });
 });
 
@@ -99,15 +82,6 @@ describe("pathname helpers", () => {
     ["/english", null],
   ])("localeFromPathname(%j) → %j", (path, expected) => {
     expect(localeFromPathname(path)).toBe(expected);
-  });
-
-  it.each([
-    ["/", "en", "/en"],
-    ["/parts/oil-filter", "en", "/en/parts/oil-filter"],
-    ["/en/", "ar", "/ar"],
-    ["/ar/search", "en", "/en/search"],
-  ] as const)("languageSwitchPath(%j, %s) → %j", (path, target, expected) => {
-    expect(languageSwitchPath(path, target)).toBe(expected);
   });
 
   it.each([

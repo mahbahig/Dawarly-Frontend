@@ -5,11 +5,11 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "ar";
 
 /**
- * The visitor's saved language choice (set by the language switch). URLs are
- * the source of truth for search engines: Arabic pages live at clean URLs
- * (/search) and English pages under /en (/en/search). The cookie only sends a
- * visitor who chose English from a clean URL to its /en twin (proxy.ts).
- * A cookie, not localStorage, because the server decides before any script runs.
+ * The visitor's language. URLs never carry a language (one URL per page):
+ * proxy.ts reads this cookie and serves the page in that language, Arabic when
+ * there is no saved choice. Browser language is never used. A cookie, not
+ * localStorage, because the server renders text, lang and dir before any
+ * script runs. Not sensitive; long-lived; set by the language switch.
  */
 export const LOCALE_COOKIE = "dawarly_locale";
 
@@ -38,36 +38,13 @@ export function stripLocale(pathname: string): string {
   return pathname.slice(current.length + 1) || "/";
 }
 
-/**
- * The URL of a page in a language: Arabic at the clean path, English under
- * /en. "/cart" → "/cart" (ar) or "/en/cart" (en); "/" → "/" or "/en".
- * Paths that already carry a language prefix are returned unchanged.
- */
-export function localePath(locale: Locale, path: string): string {
-  if (!path.startsWith("/") || localeFromPathname(path.split(/[?#]/)[0])) return path;
-  if (locale === DEFAULT_LOCALE) return path;
-  return path === "/" ? `/${locale}` : path.startsWith("/?") || path.startsWith("/#") ? `/${locale}${path.slice(1)}` : `/${locale}${path}`;
-}
+export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-/**
- * The link that switches language on the current page. English is its /en
- * URL. Arabic goes through /ar/…, where the proxy saves the choice and
- * redirects to the clean URL (so a saved English choice no longer sends the
- * visitor back to /en). Works without JavaScript.
- */
-export function languageSwitchPath(pathname: string, target: Locale): string {
-  const rest = stripLocale(pathname);
-  return `/${target}${rest === "/" ? "" : rest}`;
-}
-
-/** The absolute URL of a page in a language (canonical links, hreflang, sitemap). */
-export function absoluteUrl(locale: Locale, path: string, base: string = siteUrl()): string {
-  return new URL(localePath(locale, path), base).toString();
+/** The absolute, language-independent URL of a page (canonical links, sitemap). */
+export function absoluteUrl(path: string, base: string = siteUrl()): string {
+  return new URL(path, base).toString();
 }
 
 export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 }
-
-/** hreflang tags: Arabic for Egypt, English, and Arabic as the default for everyone else. */
-export const HREFLANG: Record<Locale, string> = { ar: "ar-EG", en: "en" };

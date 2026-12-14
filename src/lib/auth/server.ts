@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
-import { localePath, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
 import { signInPath } from "./next-path";
 import { MyOrganizationsResponseSchema, UserResponseSchema, type MyOrganization, type User } from "./schemas";
 
@@ -41,8 +41,7 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
  */
 export async function requireUser(locale: Locale, currentPath: string): Promise<User> {
   const user = await getCurrentUser();
-  // Sign-in and the way back stay in the page's language (/en/… for English).
-  if (!user) redirect(localePath(locale, signInPath(localePath(locale, currentPath))));
+  if (!user) redirect(signInPath(currentPath));
   return user;
 }
 

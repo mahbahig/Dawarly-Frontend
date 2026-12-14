@@ -1,3 +1,4 @@
+import { gotoEn, gotoAr } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 
@@ -16,7 +17,7 @@ function newPhone() {
 /** Signs a new buyer in and returns their phone (E.164, as the API stores it). */
 async function signIn(page: Page, path: string): Promise<string> {
   const phone = newPhone();
-  await page.goto(`/en/login?next=${encodeURIComponent(path)}`);
+  await gotoEn(page, `/login?next=${encodeURIComponent(path)}`);
   await page.getByLabel(/^Mobile number/).fill(phone);
   await page.getByLabel(/^Password/).fill("secret-pass");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -41,7 +42,7 @@ async function fillDelivery(page: Page) {
 test.describe("cart, checkout and orders", () => {
   test("from a part page to a placed order, split by shop", async ({ page }) => {
     // Signed out: adding goes through sign-in and back to the part.
-    await page.goto(`/en${PADS}`);
+    await gotoEn(page, PADS);
     await page.getByTestId("offer").first().getByRole("button", { name: "Add to cart" }).click();
     await expect(page).toHaveURL(/\/login\?next=/);
     await page.getByLabel(/^Mobile number/).fill(newPhone());
@@ -157,7 +158,7 @@ test.describe("cart, checkout and orders", () => {
   test("Arabic: cart and checkout read right to left with Arabic labels", async ({ page }) => {
     await signIn(page, PADS);
     await addNewPads(page);
-    await page.goto("/ar/cart");
+    await gotoAr(page, "/cart");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.getByRole("heading", { name: "سلة المشتريات" })).toBeVisible();
     await page.getByRole("link", { name: "إتمام الطلب" }).click();

@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { DEFAULT_LOCALE, LOCALES, directionOf, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { LocaleProvider } from "@/components/i18n/Link";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { ToastProvider } from "@/components/ui/Toast";
 import "../globals.css";
 
 const plexArabic = IBM_Plex_Sans_Arabic({
@@ -36,7 +37,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0f3d5e",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f7f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1218" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -55,7 +59,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       data-scroll-behavior="smooth"
       dir={directionOf(locale)}
       className={`${plexArabic.variable} ${plexMono.variable} antialiased`}
+      // public/theme.js sets data-theme and data-sidebar before the first paint.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Synchronous on purpose: the saved theme must apply before anything is painted. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts -- tiny, same-origin, cached; prevents a theme flash */}
+        <script src="/theme.js" />
+      </head>
       <body className="flex min-h-dvh flex-col bg-bg text-fg">
         <a
           href="#main"
@@ -63,7 +74,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         >
           {t.common.skipToContent}
         </a>
-        <LocaleProvider locale={locale}>{children}</LocaleProvider>
+        <LocaleProvider locale={locale}>
+          <ToastProvider dismissLabel={t.common.dismiss}>{children}</ToastProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

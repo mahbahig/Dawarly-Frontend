@@ -1,3 +1,4 @@
+import { gotoEn, gotoAr } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 
 const API = "http://localhost:4010/v1/leads";
@@ -21,7 +22,7 @@ async function mockLeads(page: Page, status = 202, body: unknown = { status: "re
 test.describe("landing page", () => {
   test("a shop owner signs up in Arabic", async ({ page }) => {
     const requests = await mockLeads(page);
-    await page.goto("/ar");
+    await gotoAr(page, "/");
     await page.getByRole("link", { name: "سجّل محلك" }).click();
 
     const form = page.getByRole("form", { name: "سجّل محلك" });
@@ -50,7 +51,7 @@ test.describe("landing page", () => {
 
   test("a rider sees field errors and a rate-limit message in English", async ({ page }) => {
     const requests = await mockLeads(page, 429, { code: "RATE_LIMITED", message: "x", requestId: "r" });
-    await page.goto("/en");
+    await gotoEn(page, "/");
     const form = page.getByRole("form", { name: "Join as a rider" });
 
     await form.getByRole("button", { name: "Sign up" }).click();
@@ -70,7 +71,7 @@ test.describe("landing page", () => {
   });
 
   test("tells search engines what the page is", async ({ page }) => {
-    await page.goto("/en");
+    await gotoEn(page, "/");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /:\d+\/?$/);
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "en_EG");
     const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");

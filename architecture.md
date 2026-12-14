@@ -86,13 +86,16 @@ Browser ──► Next.js (Server Components / Route Handlers) ──► NestJS 
 - **Prices typed by shops.** `poundsToPiastres` turns what a shop typed into whole piastres; the API checks the range. This is input parsing, not a total.
 - **Stock import.** `src/lib/shop/imports.ts`: schemas, browser calls, and `csvHeaders` and `guessMapping` for the mapping step (CSV only; no XLSX library in the browser). Run pages poll with `AutoRefresh` (`src/components/AutoRefresh.tsx`, shared with order pages) while a run is waiting or running.
 
-## Language (no locale in the URL)
+## Language (one URL per page, never a language in the URL)
 
-- **One URL per page.** `/search` and `/parts/…` carry no language. The proxy picks the language (cookie `dawarly_locale`, then Accept-Language, then Arabic) and rewrites to the internal `app/[locale]/…` route, so pages still get `params.locale`.
-- **Why a cookie, not localStorage.** The server renders the text, `lang` and `dir` before any script runs; it cannot read localStorage.
-- **Switching.** The switch links to `/en/<page>` or `/ar/<page>`. The proxy saves the choice in the cookie (one year) and redirects to the clean URL. A plain `<a>`, so the full page reloads with the new `lang`/`dir`, and it works without JavaScript. Old prefixed links keep working the same way.
-- **Search engines.** No per-language URLs, so no `hreflang` alternates; canonicals are unprefixed. Crawlers usually send no cookie or Accept-Language, so they index the Arabic version.
-- **Caching.** Next's caches are keyed by the internal `/ar` or `/en` path. A CDN in front must vary on the `dawarly_locale` cookie (deployment item).
+Mahmoud's requirement (2026-12-14): one URL per page, two languages, Arabic by default, the choice kept in a cookie. A short-lived `/en/...` design was reverted the same day.
+
+- **Resolution.** `proxy.ts` reads the `dawarly_locale` cookie; with no saved choice the page is Arabic. Browser language (Accept-Language), location and OS language are never used. The request is rewritten to the internal `app/[locale]` route, so server components render the right text, `lang` and `dir` in the first HTML (no flash, no hydration mismatch).
+- **Switching.** `LanguageSwitch` is a button: it saves the cookie (one year, `Path=/`, `SameSite=Lax`, `Secure` on HTTPS) and reloads the same URL; path, query and scroll stay. No localStorage (project rule; the cookie is the single source of truth, so nothing can disagree with it).
+- **Old links.** `/en/...` and `/ar/...` redirect permanently (308) to the clean URL and do not change the saved choice; nothing in the app links to them.
+- **Client components** read the language from `LocaleProvider` (set in the root layout), not from `useParams()`, which would stop pages prerendering.
+- **Caching.** Next's caches are keyed by the internal `/ar` or `/en` path, so one visitor's language is never served to another (Playwright checks two visitors at one URL). A CDN in front must not share HTML across `dawarly_locale` values: vary on the cookie or do not cache HTML (deployment item).
+- **SEO consequences (accepted).** Search engines send no cookie, so they see and index the Arabic version only. English pages cannot be indexed separately, there is no `hreflang` (there are no alternate URLs to point to), and canonicals are the clean, language-independent URLs. Metadata and structured data are Arabic by default. This is the product decision; Arabic is the primary market.
 
 ## Invariants
 

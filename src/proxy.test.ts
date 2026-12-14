@@ -21,67 +21,57 @@ beforeEach(() => {
 });
 
 describe("proxy", () => {
-  describe("Arabic at clean URLs (the default, and what search engines index)", () => {
-    it("serves Arabic without a redirect", async () => {
+  describe("one URL per page; the language comes from the cookie, else Arabic", () => {
+    it("serves Arabic to a first-time visitor, without a redirect and without setting a cookie", async () => {
       const res = await proxy(request("/"));
       expect(res.headers.get("location")).toBeNull();
       expect(rewrittenTo(res)).toBe("https://dawarly.test/ar");
+      expect(res.cookies.get(LOCALE_COOKIE)).toBeUndefined();
     });
 
-    it("keeps the rest of the path and the query", async () => {
-      expect(rewrittenTo(await proxy(request(`/parts/${PART}?vehicle=1`)))).toBe(`https://dawarly.test/ar/parts/${PART}?vehicle=1`);
-    });
-
-    it("never redirects by browser language: the URL decides (crawlers get stable pages)", async () => {
+    it("serves Arabic whatever the browser language is", async () => {
       const res = await proxy(request("/search", { "accept-language": "en-US,en;q=0.9" }));
       expect(res.headers.get("location")).toBeNull();
       expect(rewrittenTo(res)).toBe("https://dawarly.test/ar/search");
     });
 
-    it("sends a visitor who chose English to the page's /en twin", async () => {
-      const res = await proxy(request("/parts/x?vehicle=1", { cookie: `${LOCALE_COOKIE}=en` }));
-      expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toBe("https://dawarly.test/en/parts/x?vehicle=1");
-      expect((await proxy(request("/", { cookie: `${LOCALE_COOKIE}=en` }))).headers.get("location")).toBe("https://dawarly.test/en");
+    it("serves English at the same URL to a visitor who chose English", async () => {
+      const res = await proxy(request(`/parts/${PART}?vehicle=1`, { cookie: `${LOCALE_COOKIE}=en`, "accept-language": "ar" }));
+      expect(res.headers.get("location")).toBeNull();
+      expect(rewrittenTo(res)).toBe(`https://dawarly.test/en/parts/${PART}?vehicle=1`);
+    });
+
+    it("serves Arabic to a visitor who chose Arabic, even with an English browser", async () => {
+      const res = await proxy(request("/search", { cookie: `${LOCALE_COOKIE}=ar`, "accept-language": "en" }));
+      expect(rewrittenTo(res)).toBe("https://dawarly.test/ar/search");
     });
 
     it("ignores a tampered cookie", async () => {
-      const res = await proxy(request("/", { cookie: `${LOCALE_COOKIE}=<script>` }));
-      expect(res.headers.get("location")).toBeNull();
-      expect(rewrittenTo(res)).toBe("https://dawarly.test/ar");
+      expect(rewrittenTo(await proxy(request("/", { cookie: `${LOCALE_COOKIE}=<script>` })))).toBe("https://dawarly.test/ar");
     });
   });
 
-  describe("English under /en", () => {
-    it("is served as it is (its own URL) and remembered", async () => {
-      const res = await proxy(request("/en/search?q=x"));
-      expect(res.headers.get("location")).toBeNull();
-      expect(rewrittenTo(res)).toBeNull();
-      const cookie = res.cookies.get(LOCALE_COOKIE);
-      expect(cookie?.value).toBe("en");
-      expect(cookie?.secure).toBe(true);
-      expect(cookie?.sameSite).toBe("lax");
-    });
-  });
-
-  describe("choosing Arabic (/ar/…)", () => {
-    it("saves the choice and redirects to the clean URL, temporarily (it sets a cookie)", async () => {
-      const res = await proxy(request("/ar/parts/x?vehicle=1", { cookie: `${LOCALE_COOKIE}=en` }));
-      expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toBe("https://dawarly.test/parts/x?vehicle=1");
-      expect(res.cookies.get(LOCALE_COOKIE)?.value).toBe("ar");
-      expect((await proxy(request("/ar"))).headers.get("location")).toBe("https://dawarly.test/");
+  describe("old links with a language in the path", () => {
+    it.each([
+      ["/en/search?q=pads", "https://dawarly.test/search?q=pads"],
+      ["/ar/parts/x", "https://dawarly.test/parts/x"],
+      ["/en", "https://dawarly.test/"],
+    ])("%s redirects permanently to the clean URL", async (path, location) => {
+      const res = await proxy(request(path, { cookie: `${LOCALE_COOKIE}=ar` }));
+      expect(res.status).toBe(308);
+      expect(res.headers.get("location")).toBe(location);
+      // The URL never sets the language: the saved choice is left alone.
+      expect(res.cookies.get(LOCALE_COOKIE)).toBeUndefined();
     });
   });
 
   describe("search URLs", () => {
     const G = "01934f4e-0000-7000-8000-000000000001";
 
-    it("redirects a submitted filter form to the clean, shareable URL, in either language", async () => {
+    it("redirects a submitted filter form to the clean, shareable URL", async () => {
       const res = await proxy(request(`/search?q=x&vehicle=${G}~~&condition=&minPrice=&maxPrice=`));
       expect(res.status).toBe(307);
       expect(res.headers.get("location")).toBe(`https://dawarly.test/search?q=x&generationId=${G}`);
-      expect((await proxy(request("/en/search?q=x&condition="))).headers.get("location")).toBe("https://dawarly.test/en/search?q=x");
     });
 
     it("lets clean search URLs and other pages through", async () => {
@@ -98,9 +88,9 @@ describe("proxy", () => {
       expect(exists.partExists).not.toHaveBeenCalled();
     });
 
-    it("an unknown part is not found, in the page's language", async () => {
+    it("an unknown part is not found, in the visitor's language", async () => {
       exists.partExists.mockResolvedValue(false);
-      expect(rewrittenTo(await proxy(request(`/en/parts/${PART}`)))).toBe("https://dawarly.test/en/not-found-page");
+      expect(rewrittenTo(await proxy(request(`/parts/${PART}`, { cookie: `${LOCALE_COOKIE}=en` })))).toBe("https://dawarly.test/en/not-found-page");
     });
 
     it("when the API cannot say, the page renders as usual (no false 404)", async () => {
@@ -120,12 +110,6 @@ describe("proxy", () => {
         expect(location.searchParams.get("next")).toBe(`${path}?tab=1`);
       },
     );
-
-    it("in English, sign-in is the English page and comes back to the English page", async () => {
-      const location = new URL((await proxy(request("/en/cart"))).headers.get("location")!);
-      expect(location.pathname).toBe("/en/login");
-      expect(location.searchParams.get("next")).toBe("/en/cart");
-    });
 
     it("lets the request through with the cookie (the page asks the API)", async () => {
       const res = await proxy(request("/account", { cookie: "dawarly_at=tok" }));

@@ -1,4 +1,4 @@
-import Link from "@/components/i18n/Link";
+import Link from "next/link";
 import { locale as rootLocale } from "next/root-params";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";

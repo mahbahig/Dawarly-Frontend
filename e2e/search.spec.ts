@@ -1,3 +1,4 @@
+import { gotoEn, gotoAr } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 
@@ -15,7 +16,7 @@ async function axe(page: Page) {
 
 test.describe("search to part page", () => {
   test("English: search, filter by URL, open the part", async ({ page }) => {
-    await page.goto("/en");
+    await gotoEn(page, "/");
     await page.getByRole("banner").getByRole("link", { name: "Search", exact: true }).click();
     await expect(page).toHaveURL(/\/search$/);
     await expect(page.getByText("Type a part name or number")).toBeVisible();
@@ -62,7 +63,7 @@ test.describe("search to part page", () => {
   });
 
   test("Arabic: search and part page, right to left", async ({ page }) => {
-    await page.goto(`/ar/search?q=${encodeURIComponent("تيل")}`);
+    await gotoAr(page, `/search?q=${encodeURIComponent("تيل")}`);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await page.getByTestId("search-result").getByRole("link", { name: "تيل فرامل أمامي" }).click();
     await expect(page).toHaveURL(new RegExp(`/parts/${PADS}$`));
@@ -71,19 +72,20 @@ test.describe("search to part page", () => {
     await expect(page.getByTestId("offer")).toHaveCount(2);
     await axe(page);
 
-    // The language switch keeps the part.
-    await page.getByRole("link", { name: /English/ }).click();
+    // The language switch keeps the part, at the same URL.
+    await page.getByRole("button", { name: /English/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page).toHaveURL(new RegExp(`/parts/${PADS}$`));
   });
 
   test("a vehicle filter from the garage shows how parts fit", async ({ page }) => {
-    await page.goto(`/en/search?q=brake&generationId=${COROLLA}`);
+    await gotoEn(page, `/search?q=brake&generationId=${COROLLA}`);
     await expect(page.getByLabel("Vehicle")).toHaveValue(`${COROLLA}~~`);
     await expect(page.getByTestId("search-result")).toContainText("Fits your model");
   });
 
   test("a signed-in buyer's search uses their active vehicle, in the URL", async ({ page }) => {
-    await page.goto("/en/garage");
+    await gotoEn(page, "/garage");
     await page.getByLabel(/^Mobile number/).fill(newPhone());
     await page.getByLabel(/^Password/).fill("secret-pass");
     await page.getByRole("button", { name: "Sign in" }).click();
@@ -96,7 +98,7 @@ test.describe("search to part page", () => {
     await page.getByRole("button", { name: "Add to garage" }).click();
     await expect(page.getByText("Vehicle added.")).toBeVisible();
 
-    await page.goto("/en/search");
+    await gotoEn(page, "/search");
     await expect(page.getByText("For your vehicle: Toyota Corolla 2016")).toBeVisible();
     await page.getByRole("combobox", { name: "Part name or number" }).fill("brake");
     await page.getByRole("button", { name: "Search", exact: true }).click();
@@ -115,7 +117,7 @@ test.describe("search to part page", () => {
   test("an unknown part shows the not-found page and is kept out of search engines", async ({ page }) => {
     // With Cache Components the shell is sent before the part is looked up, so
     // the status stays 200 and Next.js adds noindex (docs: loading.md, Status codes).
-    await page.goto("/en/parts/01934f4e-0000-7000-8000-00000000ffff");
+    await gotoEn(page, "/parts/01934f4e-0000-7000-8000-00000000ffff");
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).not.toHaveCount(0);
   });
@@ -150,14 +152,14 @@ test.describe("part pages for search engines", () => {
   }
 
   test("search result pages are not indexed but their links are followed", async ({ request }) => {
-    const html = await (await request.get("/en/search?q=brake", { headers: { "user-agent": "facebookexternalhit/1.1" } })).text();
+    const html = await (await request.get("/search?q=brake", { headers: { "user-agent": "facebookexternalhit/1.1", cookie: "dawarly_locale=en" } })).text();
     expect(html).toContain('<meta name="robots" content="noindex, follow"');
   });
 });
 
 test.describe("nothing found", () => {
   test("a buyer signs in and requests the part", async ({ page }) => {
-    await page.goto("/en/search?q=turbo");
+    await gotoEn(page, "/search?q=turbo");
     await expect(page.getByText("No matching parts")).toBeVisible();
     await page.getByRole("link", { name: "Sign in to send a request" }).click();
     await page.getByLabel(/^Mobile number/).fill(newPhone());
@@ -184,7 +186,7 @@ test.describe("before the app's JavaScript loads", () => {
       blocked += 1;
       return route.abort();
     });
-    await page.goto("/ar/search");
+    await gotoAr(page, "/search");
     expect(blocked).toBeGreaterThan(0);
     await page.getByRole("combobox", { name: "اسم القطعة أو رقمها" }).fill("فرامل");
     await page.getByRole("combobox", { name: "اسم القطعة أو رقمها" }).press("Enter");

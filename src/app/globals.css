@@ -52,6 +52,8 @@
   --color-info-soft: #e9f0fc;
 
   --color-focus: #2f7fd1;
+  /* Text on surfaces that stay dark in both themes (the sign-in backdrop, danger buttons). */
+  --color-white: #ffffff;
   --color-transparent: transparent;
   --color-current: currentColor;
 

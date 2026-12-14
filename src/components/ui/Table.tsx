@@ -1,0 +1,37 @@
+import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from "react";
+import { cx } from "@/lib/cx";
+
+/**
+ * A plain, accessible data table in a bordered, scrollable frame. On phones,
+ * pages show the same rows as cards instead (pass `mobile`): wide tables are
+ * not forced onto small screens.
+ */
+export function DataTable({ caption, children, mobile, className }: { caption: string; children: ReactNode; mobile?: ReactNode; className?: string }) {
+  return (
+    <>
+      <div className={cx("overflow-x-auto rounded-lg border border-border bg-surface shadow-xs", mobile ? "hidden md:block" : undefined, className)}>
+        <table className="w-full border-collapse text-sm">
+          <caption className="sr-only">{caption}</caption>
+          {children}
+        </table>
+      </div>
+      {mobile && <div className="md:hidden">{mobile}</div>}
+    </>
+  );
+}
+
+export function THead({ children }: { children: ReactNode }) {
+  return <thead className="border-b border-border bg-surface-muted text-xs font-medium text-fg-muted">{children}</thead>;
+}
+
+export function Th({ className, ...rest }: ThHTMLAttributes<HTMLTableCellElement>) {
+  return <th scope="col" className={cx("h-10 px-4 text-start font-medium whitespace-nowrap", className)} {...rest} />;
+}
+
+export function Tr({ className, ...rest }: HTMLAttributes<HTMLTableRowElement>) {
+  return <tr className={cx("border-b border-border last:border-b-0 transition-colors hover:bg-surface-muted/60", className)} {...rest} />;
+}
+
+export function Td({ className, ...rest }: TdHTMLAttributes<HTMLTableCellElement>) {
+  return <td className={cx("px-4 py-3 align-middle", className)} {...rest} />;
+}

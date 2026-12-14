@@ -1,3 +1,4 @@
+import { gotoEn } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 
@@ -6,7 +7,7 @@ let counter = 0;
 const ownerPhone = () => `010${String((Date.now() + ++counter * 13) % 1e4).padStart(4, "0")}1111`;
 
 async function signIn(page: Page, next: string) {
-  await page.goto(`/en/login?next=${encodeURIComponent(next)}`);
+  await gotoEn(page, `/login?next=${encodeURIComponent(next)}`);
   await page.getByLabel(/^Mobile number/).fill(ownerPhone());
   await page.getByLabel(/^Password/).fill("secret-pass");
   await page.getByRole("button", { name: "Sign in" }).click();
