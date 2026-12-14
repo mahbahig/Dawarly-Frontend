@@ -1,11 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { signInPath } from "@/lib/auth/next-path";
+import { PRIVATE_AREAS } from "@/lib/auth/private-areas";
 import { canonicalSearchQuery } from "@/lib/catalog/search-params";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, localeFromPathname, stripLocale, type Locale } from "@/lib/i18n/config";
 import { partExists } from "@/lib/seo/part-exists";
 
-/** Areas that need a session. Keep in step with the guarded page groups under app/[locale]/(app). */
-export const PRIVATE_AREAS = ["account", "admin", "cart", "checkout", "garage", "home", "orders", "shop"] as const;
 const ACCESS_COOKIE = "dawarly_at";
 const PART_PATH = /^\/parts\/([^/]+)$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

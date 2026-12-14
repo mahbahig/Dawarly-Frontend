@@ -357,6 +357,14 @@ createServer(async (req, res) => {
   if ((match = route.match(/^GET \/v1\/catalog\/parts\/([^/]+)$/))) {
     return PARTS[match[1]] ? send(res, 200, { part: PARTS[match[1]] }) : send(res, 404, error("NOT_FOUND"));
   }
+  // The sitemap source: parts with at least one listed offer (only the brake pads here).
+  if (route === "GET /v1/catalog/sitemap") {
+    const items = Object.keys(PARTS)
+      .filter((id) => (OFFERS[id] ?? []).length > 0)
+      .sort()
+      .map((partId) => ({ partId, lastModified: "2026-12-14T00:00:00.000Z" }));
+    return send(res, 200, { items, nextCursor: null });
+  }
   if ((match = route.match(/^GET \/v1\/catalog\/parts\/([^/]+)\/offers$/))) {
     return OFFERS[match[1]] ? send(res, 200, { items: OFFERS[match[1]] }) : send(res, 404, error("NOT_FOUND"));
   }
