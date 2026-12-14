@@ -193,7 +193,7 @@
     transform-origin: right;
   }
 
-  /* On dark brand surfaces (the sign-in showcase): light text, accent on hover. */
+  /* On dark brand surfaces (the sign-in page): light text, accent on hover. */
   .nav-link-inverse,
   .nav-link-inverse:hover,
   .nav-link-inverse:focus-visible {
@@ -205,7 +205,7 @@
     color: var(--color-accent);
   }
 
-  /* Sign-in showcase: the brand colour, lit from one corner. Shown as is when WebGL is off. */
+  /* Sign-in backdrop: the brand colour, lit from two corners. */
   .auth-backdrop {
     background:
       radial-gradient(120% 90% at 85% 10%, color-mix(in oklab, var(--color-accent) 28%, transparent), transparent 60%),
@@ -213,7 +213,16 @@
       linear-gradient(160deg, var(--color-brand), var(--color-brand-hover));
   }
 
-  /* A soft rise into place, for the sign-in card and showcase text. */
+  /* A fine technical grid over the sign-in backdrop, fading out towards the edges. */
+  .auth-grid {
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--color-brand-fg) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--color-brand-fg) 7%, transparent) 1px, transparent 1px);
+    background-size: calc(var(--spacing) * 10) calc(var(--spacing) * 10);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black, transparent);
+  }
+
+  /* A soft rise into place, for the sign-in card. */
   .rise-in {
     animation: rise-in var(--duration-slow) var(--ease-standard) both;
     animation-delay: var(--rise-delay, 0ms);

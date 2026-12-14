@@ -109,7 +109,7 @@ Respect `prefers-reduced-motion`: no non-essential animation.
 
 - In-page links scroll smoothly (`scroll-behavior: smooth` on `<html>`, with `data-scroll-behavior="smooth"` so Next.js skips it on route changes).
 - Navbar links use `.nav-link`: brand colour plus an accent underline that grows from the reading start on hover and focus.
-- The sign-in page has a Three.js showcase (`AuthShowcase`). It renders one still frame for reduced motion, pauses when the tab is hidden, and falls back to the CSS gradient without WebGL.
+- Sign-in: the card is centred on the page (horizontally and vertically) over the brand backdrop (`.auth-backdrop`, `.auth-grid`), with a short rise-in (`.rise-in`). No 3D or canvas.
 
 ## Implementation in `globals.css`
 

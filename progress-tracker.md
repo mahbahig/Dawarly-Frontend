@@ -36,6 +36,12 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 
 Newest first.
 
+### 2026-12-14: sign-in page without 3D, centred (Mahmoud's request)
+
+- Removed the Three.js scene and the `three` dependency.
+- The sign-in card is now centred on the page, horizontally and vertically, on the brand gradient with a faint grid. The brand and language switch float in a top bar; the trust points sit under the card.
+- Evidence: lint and typecheck clean; unit tests and Playwright passed; screenshots checked (desktop and phone, Arabic and English).
+
 ### 2026-12-14: navbar motion and sign-in redesign (Mahmoud's request)
 
 - In-page navbar links scroll smoothly (`scroll-behavior: smooth`, `data-scroll-behavior="smooth"` so route changes jump as before; off for reduced motion).

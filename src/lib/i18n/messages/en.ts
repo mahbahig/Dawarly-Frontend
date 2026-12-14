@@ -115,12 +115,7 @@ export const en: Messages = {
     signInTitle: "Sign in",
     signInIntro: "We will text a 6-digit code to your mobile.",
     welcome: "Welcome to Dawarly",
-    showcase: {
-      eyebrow: "Spare parts in Alexandria",
-      title: "Every part, from every trusted shop, in one place.",
-      body: "Compare prices from verified shops, check the part fits your vehicle, and pay cash when it arrives.",
-      points: ["Verified shops only", "Fit checked against your vehicle", "Cash on delivery, confirmed with a code"],
-    },
+    trustPoints: ["Verified shops only", "Fit checked against your vehicle", "Cash on delivery, confirmed with a code"],
     phone: "Mobile number",
     phoneHint: "Example: 01012345678",
     phoneError: "Enter a valid Egyptian mobile number.",
