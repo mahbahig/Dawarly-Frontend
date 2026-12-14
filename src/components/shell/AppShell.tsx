@@ -65,7 +65,8 @@ async function SessionHeader({ locale, t }: { locale: Locale; t: Messages }) {
   const language = <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} withIcon />;
   return (
     <>
-      <MobileNav {...props} closeLabel={t.common.close} language={language} />
+      {/* Signed in, the language is chosen in the profile settings only; signed out, it stays reachable. */}
+      <MobileNav {...props} closeLabel={t.common.close} language={user ? undefined : language} />
       <Link href={user ? "/home" : "/"} aria-label={t.common.brand} className="rounded-md md:hidden">
         <BrandMark brand={t.common.brand} />
       </Link>
@@ -86,8 +87,7 @@ async function SessionHeader({ locale, t }: { locale: Locale; t: Messages }) {
         </>
       )}
       <div className="ms-auto flex shrink-0 items-center gap-1 md:gap-2">
-        {/* Signed in, phones have no room: the switch is in the menu drawer. Signed out, it stays in view. */}
-        <span className={user ? "hidden sm:inline-flex" : "inline-flex"}>{language}</span>
+        {!user && <span className="inline-flex">{language}</span>}
         {user ? (
           <>
             <FollowSystemTheme />

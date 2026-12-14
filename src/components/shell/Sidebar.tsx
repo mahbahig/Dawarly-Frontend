@@ -93,7 +93,7 @@ function NavLink({ item, t, collapsed, onNavigate, pathname }: { item: Item; t: 
 
 function Group({ label, children }: { label?: ReactNode; children: ReactNode }) {
   return (
-    <div>
+    <div className="shell-group">
       {label && <div className="shell-section-label">{label}</div>}
       <ul className="grid gap-1">{children}</ul>
     </div>
@@ -146,7 +146,7 @@ export function SidebarNav({
 
   return (
     <nav aria-label={t.navLabel} className="shell-nav">
-      {signedIn && <ul className="grid gap-1">{link({ key: "dashboard", href: "/home", icon: "home", match: "exact" })}</ul>}
+      {signedIn && <ul className="shell-group grid gap-1">{link({ key: "dashboard", href: "/home", icon: "home", match: "exact" })}</ul>}
       {adminRole && (
         <Group label={t.groups.admin}>
           {link({ key: "controlPlane", href: "/admin", icon: "controlPlane", match: "exact", hint: "controlPlane" })}
@@ -228,19 +228,33 @@ export function BrandMark({ brand, className }: { brand: string; className?: str
 export function SidebarBody({ t, brand, shops, signedIn, adminRole = null, context, profile, collapsed = false, onNavigate, toggle }: SidebarProps & { collapsed?: boolean; onNavigate?: () => void; toggle?: ReactNode }) {
   return (
     <div className="shell-frame flex h-full flex-col">
-      <div className={cx("flex shrink-0 items-start gap-2", collapsed ? "flex-col items-center gap-3 pt-7 pb-4" : "ps-6 pe-4 pt-9 pb-5")}>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          {/* The logo leads to the person's home ("/" redirects signed-in visitors there too). */}
-          <Link href={signedIn ? "/home" : "/"} onClick={onNavigate} className="flex items-center gap-2.5 rounded-md font-display text-2xl font-extrabold tracking-tight text-shell-fg">
+      {collapsed ? (
+        // Rail (nShare): the mark centred at the top, the toggle centred under it.
+        <div className="flex shrink-0 flex-col items-center gap-3 pt-7 pb-4">
+          <Link href={signedIn ? "/home" : "/"} onClick={onNavigate} aria-label={brand} className="rounded-md">
             <BrandMark brand={brand} />
-            <span className="sidebar-label">{brand}</span>
           </Link>
-          <span className="sidebar-label ps-0.5 text-[10px] leading-3 font-semibold tracking-[0.24em] text-shell-muted uppercase">{t.tagline}</span>
+          {toggle}
         </div>
-        {toggle}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto py-4">
-        <SidebarNav t={t} shops={shops} signedIn={signedIn} adminRole={adminRole} collapsed={collapsed} onNavigate={onNavigate} />
+      ) : (
+        // Expanded (nShare): the logo row level with the round toggle at the reading end, the tagline under the logo.
+        <div className="flex shrink-0 items-start justify-between gap-3 ps-6 pe-4 pt-8 pb-5">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            {/* The logo leads to the person's home ("/" redirects signed-in visitors there too). */}
+            <Link href={signedIn ? "/home" : "/"} onClick={onNavigate} className="flex h-10 items-center gap-2.5 rounded-md font-display text-2xl font-extrabold tracking-tight text-shell-fg">
+              <BrandMark brand={brand} />
+              <span className="truncate">{brand}</span>
+            </Link>
+            <span className="text-[10px] leading-3 font-semibold tracking-[0.24em] text-shell-muted uppercase">{t.tagline}</span>
+          </div>
+          {toggle}
+        </div>
+      )}
+      {/* The scrollbar sits on the sidebar's outer edge in both languages (nShare), away from the active tab's side. */}
+      <div className="shell-scroll min-h-0 flex-1 overflow-y-auto py-4">
+        <div>
+          <SidebarNav t={t} shops={shops} signedIn={signedIn} adminRole={adminRole} collapsed={collapsed} onNavigate={onNavigate} />
+        </div>
       </div>
       {(context || profile) && (
         <div className={cx("shrink-0", collapsed ? "px-2 pb-5" : "px-5 pb-6")}>

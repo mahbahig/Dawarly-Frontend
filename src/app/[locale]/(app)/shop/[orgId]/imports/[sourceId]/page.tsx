@@ -44,7 +44,7 @@ async function Source({ locale, t, params }: { locale: Locale; t: Messages; para
     <ShopFrame t={t} shop={shop} shops={shops} section="imports">
       {live && <AutoRefresh seconds={3} />}
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">{source.name}</h1>
+        <h1 className="text-3xl font-extrabold">{source.name}</h1>
         <p className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
           <span>{i.kinds[source.kind]}</span>
           {!source.isActive && <Badge tone="warning">{i.inactive}</Badge>}

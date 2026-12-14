@@ -27,7 +27,7 @@ export default async function InboxPage({ params, searchParams }: PageProps<"/[l
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t.controlPlane.tickets.title} description={t.controlPlane.tickets.intro} />
+      <PageHeader eyebrow={t.shell.groups.admin} title={t.controlPlane.tickets.title} description={t.controlPlane.tickets.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <InboxList locale={locale} t={t} searchParams={searchParams} />
       </Suspense>

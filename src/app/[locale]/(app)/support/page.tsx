@@ -26,7 +26,7 @@ export default async function SupportPage({ params, searchParams }: PageProps<"/
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t.support.title} description={t.support.intro} />
+      <PageHeader eyebrow={t.shell.groups.account} title={t.support.title} description={t.support.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Support locale={locale} t={t} searchParams={searchParams} />
       </Suspense>

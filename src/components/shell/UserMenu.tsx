@@ -55,7 +55,7 @@ export function UserMenu({
       className="w-72"
       trigger={({ ref, ...props }) =>
         variant === "sidebar" ? (
-          <button ref={ref} type="button" {...props} className="flex w-full items-center justify-center gap-3 rounded-full text-start text-shell-fg hover:bg-shell-hover focus-visible:outline-accent-bright">
+          <button ref={ref} type="button" {...props} className="shell-profile flex items-center gap-3 rounded-full text-start text-shell-fg focus-visible:outline-accent-bright">
             <Avatar name={user.displayName} phone={user.phone} />
             <span className="sr-only">{t.user.menu}</span>
             <span className="sidebar-label min-w-0 flex-1">

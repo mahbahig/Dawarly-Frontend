@@ -35,7 +35,7 @@ async function Staff({ locale, t, params }: { locale: Locale; t: Messages; param
   const [members, user] = await Promise.all([getMembers(orgId), getCurrentUser()]);
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="staff">
-      <h1 className="text-2xl font-bold">{t.staff.title}</h1>
+      <h1 className="text-3xl font-extrabold">{t.staff.title}</h1>
       <p className="max-w-3xl text-fg-muted">{t.staff.intro}</p>
       <StaffManager locale={locale} t={t} orgId={orgId} members={members} currentUserId={user?.id ?? ""} canManage={can(shop, "members.manage")} />
     </ShopFrame>

@@ -24,7 +24,7 @@ export default async function GaragePage({ params }: PageProps<"/[locale]/garage
   const t = await getDictionary(locale);
   return (
     <>
-      <PageHeader title={t.garage.title} description={t.garage.intro} />
+      <PageHeader eyebrow={t.shell.groups.shopping} title={t.garage.title} description={t.garage.intro} />
       <Suspense fallback={<Skeleton className="h-40" />}>
         <GarageList locale={locale} t={t} />
       </Suspense>

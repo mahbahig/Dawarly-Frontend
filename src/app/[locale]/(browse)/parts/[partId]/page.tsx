@@ -84,7 +84,7 @@ async function PartContent({ locale, t, params }: { locale: Locale; t: Messages;
             {nameIn(locale, part.category)}
           </Link>
         </nav>
-        <h1 className="text-3xl font-bold">{name}</h1>
+        <h1 className="text-3xl font-extrabold">{name}</h1>
         {description && <p className="max-w-prose">{description}</p>}
       </header>
 

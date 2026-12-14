@@ -22,7 +22,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
   const t = await getDictionary(locale);
   return (
     <>
-      <h1 className="text-2xl font-bold">{t.checkout.title}</h1>
+      <h1 className="text-3xl font-extrabold">{t.checkout.title}</h1>
       <Suspense fallback={<Spinner label={t.common.loading} />}>
         <CheckoutContent locale={locale} t={t} />
       </Suspense>

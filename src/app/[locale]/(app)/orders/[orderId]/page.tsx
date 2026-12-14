@@ -69,7 +69,7 @@ async function OrderContent({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">{fillTemplate(t.orders.order, { ref: orderRef(order.id) })}</h1>
+        <h1 className="text-3xl font-extrabold">{fillTemplate(t.orders.order, { ref: orderRef(order.id) })}</h1>
         <p className="text-sm text-fg-muted">{fillTemplate(t.orders.placedOn, { date: formatDateTime(order.createdAt, locale) })}</p>
         {order.reference && <p className="text-sm">{fillTemplate(t.orders.reference, { reference: order.reference })}</p>}
       </div>

@@ -75,7 +75,7 @@ async function Offers({
   );
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="offers">
-      <PageHeader
+      <PageHeader eyebrow={shop.name}
         title={o.title}
         actions={
           can(shop, "offers.write") ? (

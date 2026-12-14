@@ -47,6 +47,8 @@
   --color-shell-overlay: rgb(255 255 255 / 0.08);
   --color-shell-divider: rgb(255 255 255 / 0.09);
   --color-shell-track: #1d3a4e;
+  /* The sidebar's scrollbar thumb (nShare: text at 30% on the dark frame). */
+  --color-shell-bar: rgb(255 255 255 / 0.22);
 
   /* Surfaces, from the page up: app background, the content panel, cards. */
   --color-bg: #e8edf1;
@@ -311,6 +313,36 @@
     outline-offset: 2px;
   }
 
+  /* Everything clickable shows the pointer (Tailwind v4 resets buttons to the default cursor). */
+  button,
+  [role="button"],
+  [role="menuitem"],
+  [role="menuitemradio"],
+  [role="tab"],
+  [role="option"],
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  button[aria-busy="true"] {
+    cursor: progress;
+  }
+
   input::placeholder,
   textarea::placeholder {
     color: var(--color-fg-subtle);
@@ -513,6 +545,51 @@
     border-end-end-radius: var(--radius-2xl);
   }
 
+  /*
+   * The sidebar's scroll area (nShare .sidebar-scroll): its direction is the
+   * opposite of the page's, so the scrollbar lands on the sidebar's outer
+   * edge (left in English, right in Arabic) and never on the side where the
+   * active tab joins the page; the content inside keeps the page direction.
+   * A thin, rounded bar on the dark frame.
+   */
+  .shell-scroll {
+    direction: rtl;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-shell-bar) transparent;
+    overscroll-behavior: contain;
+  }
+
+  .shell-scroll > * {
+    direction: ltr;
+  }
+
+  [dir="rtl"] .shell-scroll {
+    direction: ltr;
+  }
+
+  [dir="rtl"] .shell-scroll > * {
+    direction: rtl;
+  }
+
+  .shell-scroll::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  .shell-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .shell-scroll::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-full);
+    background: var(--color-shell-bar) padding-box;
+  }
+
+  .shell-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-shell-muted);
+  }
+
   .shell-nav {
     display: grid;
     gap: 4px;
@@ -621,12 +698,52 @@
     padding-inline-end: 12px;
   }
 
+  /* Rail: the group names are hidden, so a short line divides one group from the next, centred under the icons. */
+  :root[data-sidebar="collapsed"] .app-sidebar .shell-group + .shell-group::before {
+    content: "";
+    display: block;
+    height: 1px;
+    margin-block: 10px;
+    margin-inline: 14px 26px;
+    border-radius: var(--radius-full);
+    background: var(--color-shell-bar);
+  }
+
   :root[data-sidebar="collapsed"] .app-sidebar .shell-section-label {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  /*
+   * The sidebar's profile button. Expanded: the whole row takes a soft pill on
+   * hover. Rail: the button is just the avatar's circle, and hover rings it
+   * (a box around a round avatar looks broken).
+   */
+  .shell-profile {
+    padding: 4px;
+    margin: -4px;
+    width: calc(100% + 8px);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .shell-profile:hover {
+    background: var(--color-shell-hover);
+  }
+
+  :root[data-sidebar="collapsed"] .app-sidebar .shell-profile {
+    width: auto;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  :root[data-sidebar="collapsed"] .app-sidebar .shell-profile:hover {
+    background: transparent;
+    box-shadow: 0 0 0 3px var(--color-shell-bar);
   }
 
   /* The dashboard hero and other always-dark brand panels: a faint grid and a glow. */

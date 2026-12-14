@@ -36,7 +36,7 @@ async function Sources({ locale, t, params }: { locale: Locale; t: Messages; par
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="imports">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{i.title}</h1>
+        <h1 className="text-3xl font-extrabold">{i.title}</h1>
         {can(shop, "offers.write") && (
           <Link href={`/shop/${orgId}/imports/new`} className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover">
             {i.new}

@@ -20,7 +20,7 @@ export default async function ShopPage({ params }: PageProps<"/[locale]/shop">) 
   const t = await getDictionary(locale);
   return (
     <>
-      <h1 className="text-2xl font-bold">{t.auth.shopTitle}</h1>
+      <h1 className="text-3xl font-extrabold">{t.auth.shopTitle}</h1>
       <Suspense fallback={<Spinner label={t.common.loading} />}>
         <ShopHome locale={locale} t={t} />
       </Suspense>

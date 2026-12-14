@@ -82,7 +82,7 @@ async function SearchContent({
     <>
       <div className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-3xl font-extrabold">
             {filters.q ? fillTemplate(t.search.resultsFor, { q: filters.q }) : t.search.title}
           </h1>
           {/* On phones the filters come after the results. */}
