@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Faq, ForRiders, ForShops, Hero, HowItWorks, Pilot, SiteFooter, SiteHeader } from "@/components/landing/sections";
+import { BuyerBenefits, Faq, ForRiders, ForShops, Hero, HowItWorks, Pillars, Pilot, SiteFooter, SiteHeader, TrustAndDelivery } from "@/components/landing/sections";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { LOCALES, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -62,7 +62,10 @@ export default async function LandingPage({ params }: PageProps<"/[locale]">) {
       <SiteHeader locale={locale} t={t} />
       <main id="main" className="flex-1">
         <Hero locale={locale} t={t} />
+        <Pillars locale={locale} t={t} />
         <HowItWorks locale={locale} t={t} />
+        <BuyerBenefits locale={locale} t={t} />
+        <TrustAndDelivery locale={locale} t={t} />
         <ForShops locale={locale} t={t} />
         <ForRiders locale={locale} t={t} />
         <Pilot locale={locale} t={t} />

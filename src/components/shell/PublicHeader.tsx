@@ -28,7 +28,7 @@ async function Account({ t }: { t: Messages }) {
  * crawlable links; appearance and language; the account area streams in
  * (it needs the session) without blocking the static page.
  */
-export function PublicHeader({ locale, t }: { locale: Locale; t: Messages }) {
+export function PublicHeader({ locale, t, links }: { locale: Locale; t: Messages; links?: Array<{ href: string; label: string }> }) {
   return (
     <header className="sticky top-0 z-(--z-topbar) border-b border-border bg-surface">
       <div className="mx-auto flex h-(--topbar-height) w-full max-w-(--container-wide) items-center gap-2 px-4 md:px-8">
@@ -43,9 +43,11 @@ export function PublicHeader({ locale, t }: { locale: Locale; t: Messages }) {
             <Search aria-hidden="true" className="size-4" />
             {t.search.navLabel}
           </Link>
-          <Link href="/#shops" className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-fg-muted hover:bg-surface-muted hover:text-fg">
-            {t.landing.nav.shops}
-          </Link>
+          {(links ?? [{ href: "/#shops", label: t.landing.nav.shops }]).map((link) => (
+            <Link key={link.href} href={link.href} className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-fg-muted hover:bg-surface-muted hover:text-fg">
+              {link.label}
+            </Link>
+          ))}
         </nav>
         <div className="ms-auto flex items-center gap-1">
           <Suspense fallback={null}>

@@ -23,7 +23,7 @@ test.describe("landing page", () => {
   test("a shop owner signs up in Arabic", async ({ page }) => {
     const requests = await mockLeads(page);
     await gotoAr(page, "/");
-    await page.getByRole("link", { name: "سجّل محلك" }).click();
+    await page.getByRole("region", { name: /قطع غيار/ }).getByRole("link", { name: "سجّل محلك" }).click();
 
     const form = page.getByRole("form", { name: "سجّل محلك" });
     await form.getByLabel("الاسم").fill("محمود");

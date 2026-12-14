@@ -22,7 +22,9 @@
   --color-brand-hover: #0a2d46;
   --color-brand-fg: #ffffff;
   --color-brand-soft: #e7eff6;
-  --color-accent: #d9701a;
+  /* Amber 5:1 on white (text and filled buttons with white text). */
+  --color-accent: #b45309;
+  --color-accent-fg: #ffffff;
   --color-accent-soft: #fbeee2;
 
   /* Surfaces, from the page up. */
@@ -159,6 +161,7 @@
   --color-brand-fg: #08131d;
   --color-brand-soft: #15314a;
   --color-accent: #f0a55c;
+  --color-accent-fg: #1a1206;
   --color-accent-soft: #3a2a19;
 
   --color-bg: #0b1218;

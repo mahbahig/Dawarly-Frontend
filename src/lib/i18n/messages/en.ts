@@ -25,6 +25,52 @@ export const en: Messages = {
     tagline: "Car and motorcycle spare parts from trusted shops in Alexandria.",
   },
   landing: {
+    home: {
+      searchLabel: "Find a part",
+      searchPlaceholder: "Part name or number, e.g. Corolla brake pads",
+      searchSubmit: "Search",
+      ctaBuyer: "Find a part",
+      exampleLabel: "Example",
+      pillars: [
+        { title: "Verified shops only", body: "Only shops whose details we have reviewed can sell on Dawarly." },
+        { title: "Fits your vehicle", body: "Pick the make, model and year, and see the parts that fit, with how sure the fit is." },
+        { title: "Pay on delivery", body: "Pay the rider in cash, and give the delivery code only once you have checked the part." },
+      ],
+      benefits: {
+        eyebrow: "For buyers",
+        title: "Everything you need to buy the right part",
+        items: [
+          { title: "Compare before you buy", body: "Price, condition (new, used, refurbished) and warranty at every shop, on one page." },
+          { title: "Search your way", body: "In Arabic, English or Franco-Arabic, or by the part number printed on it." },
+          { title: "One order, several shops", body: "Choose from different shops in one order; each shop sends its part with a clear delivery fee." },
+          { title: "Follow every step", body: "From the shop confirming, to the rider collecting, to your door." },
+        ],
+      },
+      trust: {
+        eyebrow: "Trust",
+        title: "Built on clear rules, not promises",
+        items: [
+          { title: "Verified shops", body: "A shop's offers appear only after it is verified, and used parts must have a photo." },
+          { title: "A code at pickup and at delivery", body: "The rider collects with a code at the shop and hands over with a code shown on your order page." },
+          { title: "Transparent accounts", body: "Every pound is recorded in a double-entry ledger, and any settlement needs a second person to approve it." },
+        ],
+      },
+      delivery: {
+        eyebrow: "Delivery",
+        title: "A Dawarly rider brings the part to your door",
+        steps: [
+          { title: "The shop confirms", body: "The shop checks the part is there and in good condition, and confirms your order." },
+          { title: "The rider collects", body: "The nearest available rider collects the part and pays the shop for it." },
+          { title: "You receive and pay", body: "You check the part, pay the rider, and give the delivery code." },
+        ],
+      },
+      shopsCta: "Register your shop",
+      ridersCta: "Join as a rider",
+      footerAbout: "The marketplace for car and motorcycle spare parts from verified shops in Alexandria.",
+      footerProduct: "Dawarly",
+      footerJoin: "Join us",
+      footerAccount: "Your account",
+    },
     nav: { buyers: "For buyers", shops: "For shops", riders: "For riders", faq: "FAQ" },
     hero: {
       badge: "Coming soon to Alexandria",
