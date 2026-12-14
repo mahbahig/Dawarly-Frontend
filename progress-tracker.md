@@ -2,8 +2,8 @@
 
 The resume point. Read this first in every session; update it last.
 
-**Current unit:** none (F8 done)
-**Next step:** F9 (shop orders: confirm, reject, hand over to the rider). Backend B11 and B13 are done.
+**Current unit:** Platform transformation (Backend `spec/platform/`). Phase 1 (UI refactor) done for existing pages; Phase 2 (system roles) next.
+**Next step:** Phase 2: system roles (super_admin, admin, member) in the Backend, then the Control Plane's super-admin view. F9 (shop orders) is paused in `git stash` ("F9 shop orders WIP").
 
 ## Units
 
@@ -35,6 +35,16 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-14: UI/UX transformation, Phase 1
+
+- Design system (light/dark/system themes, tokens in globals.css only), app shell with sidebar on every app page (catalog pages too, still indexable), mobile drawer, top bar (vehicle, notifications, theme, language, user menu). docs/UI_UX_DESIGN_SYSTEM.md.
+- Language only in the `dawarly_locale` cookie, never in URLs; Arabic default.
+- Profile and security pages on real Backend endpoints (profile, password, sessions).
+- Role homes: signed-in `/` and sign-in go to `/home`, which sends admins to `/admin` (Control Plane overview behind 2FA, real B15 figures), shop members to their shop overview (real figures), and shows buyers their vehicle, cart, orders (and riders their jobs).
+- Landing page rebuilt; buyer pages, shop offers (table on desktop, cards on phones) refreshed.
+- SEO: robots.txt, sitemap.xml from the Backend's listed parts, canonicals, noindex, real 404s, tests, docs/SEO.md with the Search Console checklist.
+- Evidence at the last commit: unit 231, Playwright 181 passed (7 skipped), lint and types clean.
 
 ### 2026-12-14: F8 part 3, staff
 

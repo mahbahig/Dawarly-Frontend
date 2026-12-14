@@ -86,6 +86,15 @@ Browser ──► Next.js (Server Components / Route Handlers) ──► NestJS 
 - **Prices typed by shops.** `poundsToPiastres` turns what a shop typed into whole piastres; the API checks the range. This is input parsing, not a total.
 - **Stock import.** `src/lib/shop/imports.ts`: schemas, browser calls, and `csvHeaders` and `guessMapping` for the mapping step (CSV only; no XLSX library in the browser). Run pages poll with `AutoRefresh` (`src/components/AutoRefresh.tsx`, shared with order pages) while a run is waiting or running.
 
+## App shell, theme and role homes (platform Phase 1)
+
+- **Shell.** `components/shell/AppShell.tsx` wraps every app page, signed-in areas (`(app)`, noindex) and catalog pages (`(browse)`, indexable): sidebar (`Sidebar.tsx`, collapsible, the choice in the `dawarly_sidebar` cookie), phone drawer (`MobileNav.tsx`), top bar. The session parts (user menu, shops, admin link, notifications) stream in `Suspense`, so page content never waits for them. Only the landing page uses `PublicHeader`.
+- **Theme.** Light, dark or system, in the `dawarly_theme` cookie. `public/theme.js` runs before paint and sets `data-theme`, so there is no flash. Tokens live only in `globals.css`; `docs/UI_UX_DESIGN_SYSTEM.md` describes them and the primitives in `components/ui`.
+- **Role homes.** `proxy.ts` sends a signed-in `/` to `/home`, and sign-in without `next=` lands there too. `/home` decides on the server from API reads: admins (`GET /v1/admin/me`) go to `/admin`, shop members to their first shop's overview, everyone else gets the buyer home (plus a rider block when `GET /v1/rider/jobs` answers). Visitors without a session cookie, including crawlers, get the static landing page.
+- **Control Plane.** `/admin` is not found for non-admins. Without 2FA in this session it shows the 2FA gate (setup, or a code); then real figures from the B15 admin API. Counts read from one page show "N+" when the list goes on.
+- **Account.** `/account` (profile, preferences) and `/account/security` (password, sessions) use the Backend's `/v1/me` endpoints.
+- **SEO.** `docs/SEO.md`: robots.txt, sitemap.xml (from `GET /v1/catalog/sitemap`), canonicals, noindex rules, tests and the launch checklist.
+
 ## Language (one URL per page, never a language in the URL)
 
 Mahmoud's requirement (2026-12-14): one URL per page, two languages, Arabic by default, the choice kept in a cookie. A short-lived `/en/...` design was reverted the same day.
