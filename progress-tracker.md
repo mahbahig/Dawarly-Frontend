@@ -2,8 +2,8 @@
 
 The resume point. Read this first in every session; update it last.
 
-**Current unit:** Platform transformation (Backend `spec/platform/`). Phase 1 (UI refactor) done for existing pages; Phase 2 (system roles) next.
-**Next step:** Phase 2: system roles (super_admin, admin, member) in the Backend, then the Control Plane's super-admin view. F9 (shop orders) is paused in `git stash` ("F9 shop orders WIP").
+**Current unit:** Platform transformation (Backend `spec/platform/`). Phases 1 (UI refactor) and 2 (system roles, Administrators page) done.
+**Next step:** Phase 3 (support tickets, disputes, audit centre, feature flags, configuration), Backend first. F9 (shop orders) is paused in `git stash` ("F9 shop orders WIP").
 
 ## Units
 
