@@ -49,6 +49,13 @@ const nextConfig: NextConfig = {
     },
   },
   poweredByHeader: false,
+  async redirects() {
+    // The sign-in page moved to /login; old links and bookmarks keep working (query kept).
+    return [
+      { source: "/sign-in", destination: "/login", permanent: true },
+      { source: "/:locale(ar|en)/sign-in", destination: "/:locale/login", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

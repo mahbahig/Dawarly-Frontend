@@ -85,8 +85,7 @@ test.describe("search to part page", () => {
   test("a signed-in buyer's search uses their active vehicle, in the URL", async ({ page }) => {
     await page.goto("/en/garage");
     await page.getByLabel(/^Mobile number/).fill(newPhone());
-    await page.getByRole("button", { name: "Send code" }).click();
-    await page.getByLabel(/^Code/).fill("123456");
+    await page.getByLabel(/^Password/).fill("secret-pass");
     await page.getByRole("button", { name: "Sign in" }).click();
     await page.getByRole("button", { name: "Car" }).click();
     await page.getByRole("button", { name: "Toyota" }).click();
@@ -162,8 +161,7 @@ test.describe("nothing found", () => {
     await expect(page.getByText("No matching parts")).toBeVisible();
     await page.getByRole("link", { name: "Sign in to send a request" }).click();
     await page.getByLabel(/^Mobile number/).fill(newPhone());
-    await page.getByRole("button", { name: "Send code" }).click();
-    await page.getByLabel(/^Code/).fill("123456");
+    await page.getByLabel(/^Password/).fill("secret-pass");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/search\?q=turbo$/);
 

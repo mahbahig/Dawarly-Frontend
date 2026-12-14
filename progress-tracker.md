@@ -36,6 +36,14 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 
 Newest first.
 
+### 2026-12-14: /login with phone and password (Mahmoud's request)
+
+- The sign-in page moved to `/login`; `/sign-in` and `/ar|en/sign-in` redirect permanently (query kept).
+- Split layout back (showcase left, card right, in both languages); in Arabic the brand is at the far left and the language switch at the far right.
+- Phone and password sign-in (Backend `POST /auth/login`), with an eye button to show or hide the password. "Create an account" and "Forgot your password?" prove the phone with a code and set a password (`POST /auth/password/setup`). New messages in Arabic and English; errors `INVALID_CREDENTIALS` and `LOGIN_LOCKED`.
+- Mock API: password `secret-pass` signs in, `locked-pass` is locked; code `123456` for sign-up and reset.
+- Evidence: see the commit message; screenshots checked (desktop and phone, both languages, login and sign-up steps).
+
 ### 2026-12-14: sign-in page without 3D, centred (Mahmoud's request)
 
 - Removed the Three.js scene and the `three` dependency.

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
-import { refreshSession, signOutEverywhere, verifyOtp, withSessionRefresh } from "./api";
+import { loginWithPassword, refreshSession, setPasswordWithCode, signOutEverywhere, withSessionRefresh } from "./api";
 
 const user = { id: "u1", phone: "+201012345678", displayName: null, locale: "ar", createdAt: "2026-12-14T00:00:00.000Z" };
 
@@ -16,13 +16,23 @@ describe("auth api", () => {
     vi.unstubAllEnvs();
   });
 
-  it("verifyOtp sends credentials so the API can set its cookies", async () => {
+  it("loginWithPassword sends credentials so the API can set its cookies", async () => {
+    const fetchMock = vi.fn(async () => json(200, { user, isNewUser: false }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(loginWithPassword("+201012345678", "secret-pass")).resolves.toEqual(user);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.test/v1/auth/login");
+    expect(init.credentials).toBe("include");
+    expect(JSON.parse(String(init.body))).toEqual({ phone: "+201012345678", password: "secret-pass" });
+  });
+
+  it("setPasswordWithCode sends the phone, code and new password", async () => {
     const fetchMock = vi.fn(async () => json(200, { user, isNewUser: true }));
     vi.stubGlobal("fetch", fetchMock);
-    await expect(verifyOtp("+201012345678", "123456")).resolves.toEqual(user);
+    await expect(setPasswordWithCode("+201012345678", "123456", "new-secret")).resolves.toEqual({ user, isNewUser: true });
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://api.test/v1/auth/otp/verify");
-    expect(init.credentials).toBe("include");
+    expect(url).toBe("https://api.test/v1/auth/password/setup");
+    expect(JSON.parse(String(init.body))).toEqual({ phone: "+201012345678", code: "123456", password: "new-secret" });
   });
 
   it("refreshSession is null when there is no session, and throws on other errors", async () => {

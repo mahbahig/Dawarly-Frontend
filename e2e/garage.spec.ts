@@ -11,8 +11,7 @@ function newPhone() {
 async function signInTo(page: Page, path: string, phone: string) {
   await page.goto(path);
   await page.getByLabel(/^Mobile number/).fill(phone);
-  await page.getByRole("button", { name: "Send code" }).click();
-  await page.getByLabel(/^Code/).fill("123456");
+  await page.getByLabel(/^Password/).fill("secret-pass");
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
@@ -82,8 +81,7 @@ test.describe("garage", () => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/ar/garage");
     await page.getByLabel(/رقم الموبايل/).fill(newPhone());
-    await page.getByRole("button", { name: "ابعت الكود" }).click();
-    await page.getByRole("textbox", { name: "الكود" }).fill("123456");
+    await page.getByLabel(/^كلمة السر/).fill("secret-pass");
     await page.getByRole("button", { name: "دخول" }).click();
     await expect(page).toHaveURL(/\/garage$/);
 

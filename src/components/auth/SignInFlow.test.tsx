@@ -16,6 +16,8 @@ vi.mock("next/navigation", () => ({
 const user = { id: "u1", phone: "+201012345678", displayName: null, locale: "en", createdAt: "2026-12-14T00:00:00.000Z" };
 type Reply = { status: number; body?: unknown };
 const err = (status: number, code: string): Reply => ({ status, body: { code, message: "x", requestId: "r" } });
+const signedOut = err(401, "UNAUTHENTICATED");
+const codeSent = (resendAfterSeconds = 60): Reply => ({ status: 202, body: { expiresInSeconds: 300, resendAfterSeconds } });
 
 /** Answers API calls by path, in order. */
 function api(routes: Record<string, Reply[]>) {
@@ -36,9 +38,16 @@ function renderFlow() {
   render(<SignInFlow locale="en" text={en.auth} errors={en.errors} />);
 }
 
-async function enterPhone(value = "010 1234 5678") {
-  const phone = await screen.findByLabelText(/^Mobile number/);
-  await userEvent.type(phone, value);
+async function logIn(phone = "010 1234 5678", password = "my-secret-pass") {
+  await userEvent.type(await screen.findByLabelText(/^Mobile number/), phone);
+  if (password) await userEvent.type(screen.getByLabelText(/^Password/), password);
+  await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+}
+
+/** Opens "Create an account" or "Forgot your password?" and asks for a code. */
+async function startSetup(link: string, phone = "010 1234 5678") {
+  await userEvent.click(await screen.findByRole("button", { name: link }));
+  await userEvent.type(screen.getByLabelText(/^Mobile number/), phone);
   await userEvent.click(screen.getByRole("button", { name: "Send code" }));
 }
 
@@ -62,31 +71,6 @@ describe("SignInFlow", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"));
   });
 
-  it("signs in with phone and code, then goes to the requested page", async () => {
-    search = new URLSearchParams({ next: "/shop" });
-    const calls = api({
-      "/auth/refresh": [err(401, "UNAUTHENTICATED")],
-      "/auth/otp/request": [{ status: 202, body: { expiresInSeconds: 300, resendAfterSeconds: 60 } }],
-      "/auth/otp/verify": [{ status: 200, body: { user, isNewUser: false } }],
-    });
-    renderFlow();
-    await enterPhone();
-
-    const code = await screen.findByLabelText(/^Code/);
-    expect(code).toHaveFocus();
-    expect(code).toHaveValue("");
-    expect(screen.getByText("+201012345678")).toBeInTheDocument();
-    expect(screen.getByText(/new code in 60 seconds/)).toBeInTheDocument();
-
-    await userEvent.type(code, "١٢٣٤٥٦");
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"));
-    expect(refresh).toHaveBeenCalled();
-    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/otp/request", "/auth/otp/verify"]);
-    expect(calls[1].body).toEqual({ phone: "+201012345678", locale: "en" });
-    expect(calls[2].body).toEqual({ phone: "+201012345678", code: "123456" });
-  });
-
   it("ignores an outside next= and goes to the account page", async () => {
     search = new URLSearchParams({ next: "https://evil.example" });
     api({ "/auth/refresh": [{ status: 200, body: { user } }] });
@@ -94,65 +78,127 @@ describe("SignInFlow", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/account"));
   });
 
-  it("checks the phone before asking the API", async () => {
-    const calls = api({ "/auth/refresh": [err(401, "UNAUTHENTICATED")] });
+  it("signs in with phone and password, then goes to the requested page", async () => {
+    search = new URLSearchParams({ next: "/shop" });
+    const calls = api({ "/auth/refresh": [signedOut], "/auth/login": [{ status: 200, body: { user, isNewUser: false } }] });
     renderFlow();
-    await enterPhone("12345");
+    expect(await screen.findByLabelText(/^Mobile number/)).toHaveFocus();
+    expect(screen.getByLabelText(/^Password/)).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText(/^Password/)).toHaveAttribute("autocomplete", "current-password");
+    await logIn();
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"));
+    expect(refresh).toHaveBeenCalled();
+    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/login"]);
+    expect(calls[1].body).toEqual({ phone: "+201012345678", password: "my-secret-pass" });
+  });
+
+  it("checks the phone and password before asking the API", async () => {
+    const calls = api({ "/auth/refresh": [signedOut] });
+    renderFlow();
+    await logIn("12345", "");
     expect(screen.getByLabelText(/^Mobile number/)).toHaveAccessibleDescription(/Example.*Enter a valid Egyptian mobile/);
     expect(screen.getByLabelText(/^Mobile number/)).toHaveFocus();
+    expect(screen.getByLabelText(/^Password/)).toHaveAccessibleDescription(en.auth.passwordError);
     expect(calls).toHaveLength(1);
   });
 
-  it("shows a wrong code next to the field and keeps the user on the code step", async () => {
-    api({
-      "/auth/refresh": [err(401, "UNAUTHENTICATED")],
-      "/auth/otp/request": [{ status: 202, body: { expiresInSeconds: 300, resendAfterSeconds: 60 } }],
-      "/auth/otp/verify": [err(400, "OTP_INVALID")],
+  it.each([
+    ["INVALID_CREDENTIALS", 401],
+    ["LOGIN_LOCKED", 429],
+    ["RATE_LIMITED", 429],
+  ] as const)("explains %s without saying which field was wrong", async (code, status) => {
+    api({ "/auth/refresh": [signedOut], "/auth/login": [err(status, code)] });
+    renderFlow();
+    await logIn();
+    expect(await screen.findByRole("alert")).toHaveTextContent(en.errors[code]);
+    expect(screen.getByLabelText(/^Password/)).not.toHaveAccessibleDescription(en.errors[code]);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("shows and hides the password with an eye button named for screen readers", async () => {
+    api({ "/auth/refresh": [signedOut] });
+    renderFlow();
+    const toggle = await screen.findByRole("button", { name: "Show password" });
+    expect(toggle).not.toHaveTextContent(/\S/);
+    expect(toggle.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    await userEvent.click(toggle);
+    expect(screen.getByLabelText(/^Password/)).toHaveAttribute("type", "text");
+    await userEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(screen.getByLabelText(/^Password/)).toHaveAttribute("type", "password");
+  });
+
+  it("creates an account: phone, then code and a new password, then signs in", async () => {
+    const calls = api({
+      "/auth/refresh": [signedOut],
+      "/auth/otp/request": [codeSent()],
+      "/auth/password/setup": [{ status: 200, body: { user, isNewUser: true } }],
     });
     renderFlow();
-    await enterPhone();
+    await startSetup("Create an account");
+    expect(screen.getByRole("heading", { name: en.auth.setup.signup.title })).toBeInTheDocument();
+    const code = await screen.findByLabelText(/^Code/);
+    expect(code).toHaveFocus();
+    expect(screen.getByText("+201012345678")).toBeInTheDocument();
+    expect(screen.getByText(/new code in 60 seconds/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^New password/)).toHaveAttribute("autocomplete", "new-password");
+
+    await userEvent.type(code, "١٢٣٤٥٦");
+    await userEvent.type(screen.getByLabelText(/^New password/), "brand-new-pass");
+    await userEvent.click(screen.getByRole("button", { name: en.auth.setup.signup.submit }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/account"));
+    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/otp/request", "/auth/password/setup"]);
+    expect(calls[1].body).toEqual({ phone: "+201012345678", locale: "en" });
+    expect(calls[2].body).toEqual({ phone: "+201012345678", code: "123456", password: "brand-new-pass" });
+  });
+
+  it("resets a forgotten password the same way, with its own wording", async () => {
+    api({ "/auth/refresh": [signedOut], "/auth/otp/request": [codeSent()], "/auth/password/setup": [{ status: 200, body: { user, isNewUser: false } }] });
+    renderFlow();
+    await startSetup("Forgot your password?");
+    expect(await screen.findByRole("heading", { name: en.auth.setup.reset.title })).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/^Code/), "123456");
+    await userEvent.type(screen.getByLabelText(/^New password/), "another-pass");
+    await userEvent.click(screen.getByRole("button", { name: en.auth.setup.reset.submit }));
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+  });
+
+  it("checks the code and a short password before asking the API", async () => {
+    const calls = api({ "/auth/refresh": [signedOut], "/auth/otp/request": [codeSent()] });
+    renderFlow();
+    await startSetup("Create an account");
+    await userEvent.type(await screen.findByLabelText(/^Code/), "123456");
+    await userEvent.type(screen.getByLabelText(/^New password/), "short");
+    await userEvent.click(screen.getByRole("button", { name: en.auth.setup.signup.submit }));
+    expect(screen.getByLabelText(/^New password/)).toHaveAccessibleDescription(/At least 8.*Use at least 8/);
+    expect(screen.getByLabelText(/^New password/)).toHaveFocus();
+    expect(calls.map((c) => c.path)).not.toContain("/auth/password/setup");
+  });
+
+  it("shows a wrong code next to the code field", async () => {
+    api({ "/auth/refresh": [signedOut], "/auth/otp/request": [codeSent()], "/auth/password/setup": [err(400, "OTP_INVALID")] });
+    renderFlow();
+    await startSetup("Create an account");
     await userEvent.type(await screen.findByLabelText(/^Code/), "000000");
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await userEvent.type(screen.getByLabelText(/^New password/), "brand-new-pass");
+    await userEvent.click(screen.getByRole("button", { name: en.auth.setup.signup.submit }));
     expect(await screen.findByText(en.errors.OTP_INVALID)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Code/)).toHaveAccessibleDescription(en.errors.OTP_INVALID);
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["OTP_LOCKED", 429],
-    ["OTP_EXPIRED", 400],
-  ] as const)("explains %s", async (code, status) => {
-    api({
-      "/auth/refresh": [err(401, "UNAUTHENTICATED")],
-      "/auth/otp/request": [{ status: 202, body: { expiresInSeconds: 300, resendAfterSeconds: 60 } }],
-      "/auth/otp/verify": [err(status, code)],
-    });
-    renderFlow();
-    await enterPhone();
-    await userEvent.type(await screen.findByLabelText(/^Code/), "123456");
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(en.errors[code]);
-  });
-
   it("explains a rate limit when asking for a code", async () => {
-    api({ "/auth/refresh": [err(401, "UNAUTHENTICATED")], "/auth/otp/request": [err(429, "RATE_LIMITED")] });
+    api({ "/auth/refresh": [signedOut], "/auth/otp/request": [err(429, "RATE_LIMITED")] });
     renderFlow();
-    await enterPhone();
+    await startSetup("Create an account");
     expect(await screen.findByRole("alert")).toHaveTextContent(en.errors.RATE_LIMITED);
     expect(screen.getByLabelText(/^Mobile number/)).toBeInTheDocument();
   });
 
-  it("offers a new code only after the wait, and can go back to change the number", async () => {
+  it("offers a new code only after the wait, can change the number, and goes back to sign-in", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    const calls = api({
-      "/auth/refresh": [err(401, "UNAUTHENTICATED")],
-      "/auth/otp/request": [
-        { status: 202, body: { expiresInSeconds: 300, resendAfterSeconds: 2 } },
-        { status: 202, body: { expiresInSeconds: 300, resendAfterSeconds: 60 } },
-      ],
-    });
+    const calls = api({ "/auth/refresh": [signedOut], "/auth/otp/request": [codeSent(2), codeSent()] });
     renderFlow();
-    await enterPhone();
+    await startSetup("Create an account");
     await screen.findByLabelText(/^Code/);
     expect(screen.queryByRole("button", { name: "Send a new code" })).not.toBeInTheDocument();
 
@@ -165,5 +211,7 @@ describe("SignInFlow", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Change number" }));
     expect(screen.getByLabelText(/^Mobile number/)).toHaveValue("+201012345678");
+    await userEvent.click(screen.getByRole("button", { name: en.auth.backToLogin }));
+    expect(screen.getByLabelText(/^Password/)).toBeInTheDocument();
   });
 });

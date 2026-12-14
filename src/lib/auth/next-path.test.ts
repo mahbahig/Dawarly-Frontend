@@ -16,8 +16,8 @@ describe("safeNextPath", () => {
     "/\\evil.example",
     "/shop/\\evil.example",
     "javascript:alert(1)",
-    "/sign-in",
-    "/sign-in?next=/account",
+    "/login",
+    "/login?next=/account",
     "/account\n",
     `/${"a".repeat(600)}`,
   ])("replaces %j with the account page", (path) => {
@@ -25,6 +25,6 @@ describe("safeNextPath", () => {
   });
 
   it("builds an encoded sign-in link", () => {
-    expect(signInPath("/shop?x=1&y=2")).toBe("/sign-in?next=%2Fshop%3Fx%3D1%26y%3D2");
+    expect(signInPath("/shop?x=1&y=2")).toBe("/login?next=%2Fshop%3Fx%3D1%26y%3D2");
   });
 });

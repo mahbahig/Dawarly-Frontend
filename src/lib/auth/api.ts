@@ -20,9 +20,15 @@ export function requestOtp(phone: string, locale: Locale): Promise<OtpRequestRes
   return apiRequest({ method: "POST", path: "/auth/otp/request", body: { phone, locale }, schema: OtpRequestResponseSchema });
 }
 
-export async function verifyOtp(phone: string, code: string): Promise<User> {
-  const result = await apiRequest({ method: "POST", path: "/auth/otp/verify", body: { phone, code }, schema: SignInResponseSchema });
+/** Phone and password. The API answers INVALID_CREDENTIALS for any wrong pair. */
+export async function loginWithPassword(phone: string, password: string): Promise<User> {
+  const result = await apiRequest({ method: "POST", path: "/auth/login", body: { phone, password }, schema: SignInResponseSchema });
   return result.user;
+}
+
+/** Sign-up and "forgot password": a code from requestOtp proves the phone, then the password is set and a session starts. */
+export async function setPasswordWithCode(phone: string, code: string, password: string): Promise<{ user: User; isNewUser: boolean }> {
+  return apiRequest({ method: "POST", path: "/auth/password/setup", body: { phone, code, password }, schema: SignInResponseSchema });
 }
 
 /** Rotates the session with the refresh cookie. Resolves to null when there is no valid session. */

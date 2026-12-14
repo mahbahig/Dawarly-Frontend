@@ -78,7 +78,7 @@ describe("proxy", () => {
       const res = proxy(request(`${path}?tab=1`));
       expect(res.status).toBe(307);
       const location = new URL(res.headers.get("location")!);
-      expect(location.pathname).toBe("/sign-in");
+      expect(location.pathname).toBe("/login");
       expect(location.searchParams.get("next")).toBe(`${path}?tab=1`);
     });
 

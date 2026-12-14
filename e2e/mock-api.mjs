@@ -241,19 +241,30 @@ createServer(async (req, res) => {
     }
   }
 
+  function startSession(res, phone, isNewUser) {
+    const issued = `tok-${Math.random().toString(36).slice(2)}`;
+    sessions.set(issued, phone);
+    return send(res, 200, { user: user(phone), isNewUser }, {
+      "Set-Cookie": [`dawarly_at=${issued}; Path=/; HttpOnly; SameSite=Lax`],
+    });
+  }
+
   switch (route) {
     case "GET /health":
       return send(res, 200, { status: "ok" });
     case "POST /v1/auth/otp/request":
       return send(res, 202, { expiresInSeconds: 300, resendAfterSeconds: 60 });
-    case "POST /v1/auth/otp/verify": {
+    case "POST /v1/auth/login": {
+      // "secret-pass" signs any number in; "locked-pass" is a locked number.
+      if (body.password === "locked-pass") return send(res, 429, error("LOGIN_LOCKED"));
+      if (body.password !== "secret-pass") return send(res, 401, error("INVALID_CREDENTIALS"));
+      return startSession(res, body.phone, false);
+    }
+    case "POST /v1/auth/password/setup": {
       if (body.code === "999999") return send(res, 429, error("OTP_LOCKED"));
       if (body.code !== "123456") return send(res, 400, error("OTP_INVALID"));
-      const issued = `tok-${Math.random().toString(36).slice(2)}`;
-      sessions.set(issued, body.phone);
-      return send(res, 200, { user: user(body.phone), isNewUser: false }, {
-        "Set-Cookie": [`dawarly_at=${issued}; Path=/; HttpOnly; SameSite=Lax`],
-      });
+      if (typeof body.password !== "string" || body.password.length < 8) return send(res, 400, error("VALIDATION_FAILED"));
+      return startSession(res, body.phone, true);
     }
     case "POST /v1/auth/refresh":
       return send(res, 401, error("UNAUTHENTICATED"), { "Set-Cookie": clear });

@@ -109,7 +109,8 @@ Respect `prefers-reduced-motion`: no non-essential animation.
 
 - In-page links scroll smoothly (`scroll-behavior: smooth` on `<html>`, with `data-scroll-behavior="smooth"` so Next.js skips it on route changes).
 - Navbar links use `.nav-link`: brand colour plus an accent underline that grows from the reading start on hover and focus.
-- Sign-in: the card is centred on the page (horizontally and vertically) over the brand backdrop (`.auth-backdrop`, `.auth-grid`), with a short rise-in (`.rise-in`). No 3D or canvas.
+- Sign-in lives at `/login` (`/sign-in` redirects). Split screen pinned left to right in both languages: the brand showcase on the left (`.auth-backdrop`, `.auth-grid`, a floating price preview `.float-slow`, text with `.rise-in`), the form card on the right; the brand name sits at the far left and the language switch at the far right, Arabic included (Mahmoud's request). On phones the showcase is a band above the form. No 3D or canvas.
+- Sign-in form: phone and password. Show/hide is an eye icon button inside the field (`Input` `end` slot), named "Show password" / "Hide password" for screen readers. "Create an account" and "Forgot your password?" share one flow: phone, then code and a new password (8 to 128 characters).
 
 ## Implementation in `globals.css`
 

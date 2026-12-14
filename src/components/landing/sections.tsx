@@ -37,7 +37,7 @@ export function SiteHeader({ locale, t }: Props) {
           <Link href="/search" className="nav-link">
             {t.search.navLabel}
           </Link>
-          <Link href="/sign-in" className="nav-link font-medium text-brand">
+          <Link href="/login" className="nav-link font-medium text-brand">
             {t.auth.signIn}
           </Link>
           <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />

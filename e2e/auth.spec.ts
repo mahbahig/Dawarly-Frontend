@@ -1,15 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 
-// Runs against e2e/mock-api.mjs: 123456 signs in, 999999 is locked,
-// phones ending in 1111 own a shop.
+// Runs against e2e/mock-api.mjs: password "secret-pass" signs in,
+// "locked-pass" is locked; code 123456 creates an account or resets a
+// password; phones ending in 1111 own a shop.
 const BUYER = "01012345678";
 const OWNER = "01012341111";
 
-async function signIn(page: Page, phone: string, code = "123456") {
+async function signIn(page: Page, phone: string, password = "secret-pass") {
   await page.getByLabel(/^Mobile number/).fill(phone);
-  await page.getByRole("button", { name: "Send code" }).click();
-  await page.getByLabel(/^Code/).fill(code);
+  await page.getByLabel(/^Password/).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
@@ -18,7 +18,7 @@ test.describe("auth", () => {
     test(`signed-out visitors are sent from ${path} to sign-in`, async ({ page }) => {
       await page.goto(path);
       const url = new URL(page.url());
-      expect(url.pathname).toBe("/sign-in");
+      expect(url.pathname).toBe("/login");
       expect(url.searchParams.get("next")).toBe(path);
     });
   }
@@ -26,7 +26,7 @@ test.describe("auth", () => {
   test("an expired or fake session cookie is not enough", async ({ page, context }) => {
     await context.addCookies([{ name: "dawarly_at", value: "forged", domain: "localhost", path: "/" }]);
     await page.goto("/en/account");
-    await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount$/);
+    await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
   });
 
   test("a shop owner signs in and returns to the shop page", async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe("auth", () => {
   });
 
   test("no token is readable from JavaScript", async ({ page }) => {
-    await page.goto("/en/sign-in");
+    await page.goto("/en/login");
     await signIn(page, BUYER);
     await expect(page).toHaveURL(/\/account$/);
     const exposed = await page.evaluate(() => ({
@@ -59,22 +59,55 @@ test.describe("auth", () => {
     expect(exposed.session).toEqual([]);
   });
 
-  test("a wrong code is explained and the user can try again", async ({ page }) => {
-    await page.goto("/en/sign-in");
-    await signIn(page, BUYER, "000000");
-    await expect(page.getByText("That code is wrong. Try again.")).toBeVisible();
-    await page.getByLabel(/^Code/).fill("123456");
+  test("a wrong password is explained and the user can try again", async ({ page }) => {
+    await page.goto("/en/login");
+    await signIn(page, BUYER, "not-it");
+    await expect(page.getByRole("alert").filter({ hasText: "The mobile number or password is wrong." })).toBeVisible();
+    await page.getByLabel(/^Password/).fill("secret-pass");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/account$/);
   });
 
   test("a locked number gets the lockout message, in Arabic", async ({ page }) => {
-    await page.goto("/ar/sign-in");
+    await page.goto("/ar/login");
     await page.getByLabel(/رقم الموبايل/).fill(BUYER);
-    await page.getByRole("button", { name: "ابعت الكود" }).click();
-    await page.getByRole("textbox", { name: "الكود" }).fill("999999");
+    await page.getByLabel(/^كلمة السر/).fill("locked-pass");
     await page.getByRole("button", { name: "دخول" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "محاولات كتير غلط" })).toBeVisible();
+  });
+
+  test("a new buyer creates an account with a code and a password", async ({ page }) => {
+    await page.goto("/en/login?next=%2Fgarage");
+    await page.getByRole("button", { name: "Create an account" }).click();
+    await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+    await page.getByLabel(/^Mobile number/).fill("01055556666");
+    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByLabel(/^Code/).fill("123456");
+    await page.getByLabel(/^New password/).fill("my-new-password");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page).toHaveURL(/\/garage$/);
+  });
+
+  test("a forgotten password is reset with a code", async ({ page }) => {
+    await page.goto("/en/login");
+    await page.getByRole("button", { name: "Forgot your password?" }).click();
+    await page.getByLabel(/^Mobile number/).fill(BUYER);
+    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByLabel(/^Code/).fill("000000");
+    await page.getByLabel(/^New password/).fill("another-password");
+    await page.getByRole("button", { name: "Save and sign in" }).click();
+    await expect(page.getByText("That code is wrong. Try again.")).toBeVisible();
+    await page.getByLabel(/^Code/).fill("123456");
+    await page.getByRole("button", { name: "Save and sign in" }).click();
+    await expect(page).toHaveURL(/\/account$/);
+  });
+
+  test("the old /sign-in address redirects to /login and keeps next=", async ({ page }) => {
+    await page.goto("/sign-in?next=%2Fgarage");
+    expect(new URL(page.url()).pathname).toBe("/login");
+    expect(new URL(page.url()).searchParams.get("next")).toBe("/garage");
+    await page.goto("/ar/sign-in");
+    expect(new URL(page.url()).pathname).toBe("/login");
   });
 
   test("signing out ends access to private pages", async ({ page }) => {
@@ -84,7 +117,7 @@ test.describe("auth", () => {
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(page).toHaveURL(/:\d+\/$/);
     await page.goto("/en/account");
-    await expect(page).toHaveURL(/\/sign-in/);
+    await expect(page).toHaveURL(/\/login/);
   });
 
   test("signing out everywhere ends other devices too", async ({ page, browser }) => {
@@ -100,11 +133,11 @@ test.describe("auth", () => {
     await page.getByRole("button", { name: "Sign out on all devices" }).click();
     await expect(page).toHaveURL(/:\d+\/$/);
     await otherPage.reload();
-    await expect(otherPage).toHaveURL(/\/sign-in/);
+    await expect(otherPage).toHaveURL(/\/login/);
     await other.close();
   });
 
-  for (const path of ["/ar/sign-in", "/en/sign-in"]) {
+  for (const path of ["/ar/login", "/en/login"]) {
     test(`${path} has no serious accessibility violations`, async ({ page }) => {
       await page.goto(path);
       await page.getByLabel(/^Mobile number|رقم الموبايل/).waitFor();
@@ -115,8 +148,7 @@ test.describe("auth", () => {
   test("the account page has no serious accessibility violations", async ({ page }) => {
     await page.goto("/ar/account");
     await page.getByLabel(/رقم الموبايل/).fill(BUYER);
-    await page.getByRole("button", { name: "ابعت الكود" }).click();
-    await page.getByRole("textbox", { name: "الكود" }).fill("123456");
+    await page.getByLabel(/^كلمة السر/).fill("secret-pass");
     await page.getByRole("button", { name: "دخول" }).click();
     await expect(page.getByTestId("account-phone")).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);

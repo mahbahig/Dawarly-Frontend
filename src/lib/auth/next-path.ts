@@ -8,10 +8,10 @@ export function safeNextPath(raw: string | null | undefined): string {
   if (!raw || raw.length > 512) return fallback;
   if (!raw.startsWith("/")) return fallback;
   if (raw.includes("//") || raw.includes("\\") || /[\u0000-\u001f]/.test(raw)) return fallback;
-  if (raw === "/sign-in" || raw.startsWith("/sign-in?") || raw.startsWith("/sign-in/")) return fallback;
+  if (raw === "/login" || raw.startsWith("/login?") || raw.startsWith("/login/")) return fallback;
   return raw;
 }
 
 export function signInPath(next: string): string {
-  return `/sign-in?next=${encodeURIComponent(next)}`;
+  return `/login?next=${encodeURIComponent(next)}`;
 }

@@ -45,7 +45,7 @@ export function SearchFilterForm({
       <input type="hidden" name="q" value={filters.q} />
       <Select name="vehicle" label={f.vehicle} placeholder={f.anyVehicle} options={vehicleOptions} defaultValue={current} />
       {vehicles.length === 0 && (
-        <Link href={signedIn ? `/garage` : `/sign-in?next=${encodeURIComponent(`/garage`)}`} className="-mt-2 text-sm text-brand underline-offset-2 hover:underline">
+        <Link href={signedIn ? `/garage` : `/login?next=${encodeURIComponent(`/garage`)}`} className="-mt-2 text-sm text-brand underline-offset-2 hover:underline">
           {f.addVehicle}
         </Link>
       )}

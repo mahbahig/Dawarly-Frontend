@@ -77,7 +77,7 @@ describe("SearchFilterForm", () => {
 
   it("sends buyers without a vehicle to the garage, through sign-in when signed out", () => {
     const { rerender } = render(<SearchFilterForm locale="en" t={en} filters={parseSearchFilters({})} categories={[]} vehicles={[]} signedIn={false} />);
-    expect(screen.getByRole("link", { name: en.search.filters.addVehicle })).toHaveAttribute("href", "/sign-in?next=%2Fgarage");
+    expect(screen.getByRole("link", { name: en.search.filters.addVehicle })).toHaveAttribute("href", "/login?next=%2Fgarage");
     rerender(<SearchFilterForm locale="en" t={en} filters={parseSearchFilters({})} categories={[]} vehicles={[]} signedIn />);
     expect(screen.getByRole("link", { name: en.search.filters.addVehicle })).toHaveAttribute("href", "/garage");
   });
@@ -126,8 +126,8 @@ describe("PartRequestForm", () => {
   const defaults = { query: "turbo", categoryId: null, generationId: G, variantId: null, year: 2016 };
 
   it("asks signed-out buyers to sign in first", () => {
-    render(<PartRequestForm text={en.partRequest} errors={en.errors} signedIn={false} signInHref="/sign-in?next=x" defaults={defaults} />);
-    expect(screen.getByRole("link", { name: en.partRequest.signIn })).toHaveAttribute("href", "/sign-in?next=x");
+    render(<PartRequestForm text={en.partRequest} errors={en.errors} signedIn={false} signInHref="/login?next=x" defaults={defaults} />);
+    expect(screen.getByRole("link", { name: en.partRequest.signIn })).toHaveAttribute("href", "/login?next=x");
     expect(screen.queryByRole("form")).toBeNull();
   });
 

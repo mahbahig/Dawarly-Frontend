@@ -222,10 +222,24 @@
     mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black, transparent);
   }
 
-  /* A soft rise into place, for the sign-in card. */
+  /* A slow float for the sign-in preview card. */
+  .float-slow {
+    animation: float-slow 7s var(--ease-standard) infinite alternate;
+  }
+
+  /* A soft rise into place, for the sign-in card and showcase text. */
   .rise-in {
     animation: rise-in var(--duration-slow) var(--ease-standard) both;
     animation-delay: var(--rise-delay, 0ms);
+  }
+}
+
+@keyframes float-slow {
+  from {
+    transform: translateY(0) rotate(-2deg);
+  }
+  to {
+    transform: translateY(calc(var(--spacing) * -3)) rotate(-1deg);
   }
 }
 
