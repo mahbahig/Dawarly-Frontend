@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { LanguageLink, LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { vehicleTitle } from "@/lib/vehicles/names";
@@ -30,7 +30,10 @@ export function AppHeader({ locale, t }: { locale: Locale; t: Messages }) {
           {t.common.brand}
         </Link>
         {/* On phones the links take their own row under the brand and language switch. */}
-        <nav aria-label={t.auth.account} className="order-last -mx-3 flex w-full gap-1 md:order-none md:mx-0 md:w-auto">
+        <nav aria-label={t.auth.account} className="order-last -mx-3 flex w-full flex-wrap gap-x-1 md:order-none md:mx-0 md:w-auto">
+          <Link href={`/${locale}/search`} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted">
+            {t.search.navLabel}
+          </Link>
           <Link href={`/${locale}/garage`} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted">
             {t.garage.navLabel}
           </Link>
@@ -41,7 +44,9 @@ export function AppHeader({ locale, t }: { locale: Locale; t: Messages }) {
             {t.auth.shopTitle}
           </Link>
         </nav>
-        <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />
+        <Suspense fallback={<LanguageLink locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />}>
+          <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />
+        </Suspense>
       </div>
       <Suspense fallback={null}>
         <ActiveVehicleBar locale={locale} t={t} />

@@ -42,6 +42,16 @@ test.describe("locale routing", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/قطع غيار/);
   });
 
+  test("link prefetches do not change the remembered language", async ({ request }) => {
+    const visit = await request.get("/ar/search", { headers: { cookie: "dawarly_locale=en" }, maxRedirects: 0 });
+    expect(visit.headers()["set-cookie"]).toContain("dawarly_locale=ar");
+    const prefetch = await request.get("/ar/search", {
+      headers: { cookie: "dawarly_locale=en", "next-router-prefetch": "1" },
+      maxRedirects: 0,
+    });
+    expect(prefetch.headers()["set-cookie"] ?? "").not.toContain("dawarly_locale");
+  });
+
   test("each locale has its own title, description and hreflang links", async ({ page }) => {
     await page.goto("/en");
     await expect(page).toHaveTitle(/Dawarly/);

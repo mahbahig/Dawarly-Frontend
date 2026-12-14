@@ -127,7 +127,8 @@ export function VehiclePicker({
     picked.variant && nameIn(locale, picked.variant),
   ]
     .filter(Boolean)
-    .join(" · ");
+    // In Arabic fonts "·" reads as a zero (٠): use the Arabic comma there.
+    .join(locale === "ar" ? "، " : " · ");
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">

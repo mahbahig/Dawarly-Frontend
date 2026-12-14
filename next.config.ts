@@ -12,7 +12,8 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
+  // Offer photos are served by the API through signed links (Backend B8).
+  `img-src 'self' blob: data:${apiUrl ? ` ${new URL(apiUrl).origin}` : ""}`,
   "font-src 'self'",
   `connect-src 'self'${apiUrl ? ` ${new URL(apiUrl).origin}` : ""}${isDev ? " ws:" : ""}`,
   "object-src 'none'",

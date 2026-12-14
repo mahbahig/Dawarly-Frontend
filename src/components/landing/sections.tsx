@@ -34,6 +34,9 @@ export function SiteHeader({ locale, t }: Props) {
           ))}
         </nav>
         <div className="flex items-center gap-1">
+          <Link href={`/${locale}/search`} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-surface-muted">
+            {t.search.navLabel}
+          </Link>
           <Link href={`/${locale}/sign-in`} className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-brand hover:bg-surface-muted">
             {t.auth.signIn}
           </Link>

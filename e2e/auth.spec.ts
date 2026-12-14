@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { seriousViolations } from "./a11y";
 
 // Runs against e2e/mock-api.mjs: 123456 signs in, 999999 is locked,
 // phones ending in 1111 own a shop.
@@ -108,9 +108,7 @@ test.describe("auth", () => {
     test(`${path} has no serious accessibility violations`, async ({ page }) => {
       await page.goto(path);
       await page.getByLabel(/^Mobile number|رقم الموبايل/).waitFor();
-      const results = await new AxeBuilder({ page }).analyze();
-      const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(serious.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+      expect(await seriousViolations(page)).toEqual([]);
     });
   }
 
@@ -121,8 +119,6 @@ test.describe("auth", () => {
     await page.getByRole("textbox", { name: "الكود" }).fill("123456");
     await page.getByRole("button", { name: "دخول" }).click();
     await expect(page.getByTestId("account-phone")).toBeVisible();
-    const results = await new AxeBuilder({ page }).analyze();
-    const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(serious.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+    expect(await seriousViolations(page)).toEqual([]);
   });
 });

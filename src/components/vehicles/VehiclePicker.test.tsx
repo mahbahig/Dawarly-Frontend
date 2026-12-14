@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ar } from "@/lib/i18n/messages/ar";
 import { en } from "@/lib/i18n/messages/en";
 import { VehiclePicker } from "./VehiclePicker";
 
@@ -43,6 +44,19 @@ describe("VehiclePicker", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
+  });
+
+  it("separates the Arabic summary with the Arabic comma (a dot reads as zero)", async () => {
+    mockTree();
+    render(<VehiclePicker locale="ar" text={ar.picker} confirmLabel="ضيف" onConfirm={vi.fn()} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: ar.picker.types.car }));
+    await user.click(await screen.findByRole("button", { name: "تويوتا" }));
+    await user.click(await screen.findByRole("button", { name: "كورولا" }));
+    await user.click(await screen.findByRole("button", { name: /2014–2019/ }));
+    await user.click(screen.getByRole("button", { name: "2016" }));
+    await user.click(screen.getByRole("button", { name: ar.picker.variantUnknown }));
+    expect(screen.getByTestId("picker-summary")).toHaveTextContent("تويوتا، كورولا، 2016");
   });
 
   it("walks type → make → model → generation → year → engine and returns the choice", async () => {

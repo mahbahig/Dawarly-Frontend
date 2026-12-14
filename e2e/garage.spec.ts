@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { seriousViolations } from "./a11y";
 
 // Against e2e/mock-api.mjs (vehicle tree fixture, garage kept per phone).
 let counter = 0;
@@ -111,8 +111,6 @@ test.describe("garage", () => {
     await pickCorolla(page);
     await page.getByRole("button", { name: "Car" }).click();
     await page.getByRole("button", { name: "Toyota" }).waitFor();
-    const results = await new AxeBuilder({ page }).analyze();
-    const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(serious.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+    expect(await seriousViolations(page)).toEqual([]);
   });
 });

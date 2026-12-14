@@ -5,6 +5,7 @@ export * from "./Card";
 export * from "./Checkbox";
 export * from "./ConditionBadge";
 export * from "./EmptyState";
+export * from "./FitmentBadge";
 export * from "./Input";
 export * from "./Money";
 export * from "./RadioGroup";

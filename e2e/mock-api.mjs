@@ -11,6 +11,9 @@ const ORIGIN = process.env.MOCK_API_ORIGIN ?? "http://localhost:3100";
 const sessions = new Map(); // token -> phone
 const garages = new Map(); // phone -> vehicles
 
+const uuid = (n) => `01934f4e-0000-7000-8000-${String(n).padStart(12, "0")}`;
+const [G_COROLLA, G_ELANTRA, G_BOXER, V_COROLLA, V_BOXER] = [1, 2, 3, 4, 5].map(uuid);
+
 const MAKES = [
   { id: "mk-toyota", vehicleType: "car", slug: "toyota", nameEn: "Toyota", nameAr: "تويوتا" },
   { id: "mk-hyundai", vehicleType: "car", slug: "hyundai", nameEn: "Hyundai", nameAr: "هيونداي" },
@@ -23,9 +26,9 @@ const MODELS = {
 };
 const variant = (id, en, ar, cc) => ({ id, slug: id, nameEn: en, nameAr: ar, engineCc: cc, fuel: "petrol", transmission: "manual" });
 const GENERATIONS = {
-  "md-corolla": [{ id: "g-corolla", modelId: "md-corolla", slug: "2014-2019", nameEn: "2014–2019", nameAr: "2014–2019", yearFrom: 2014, yearTo: 2019, bodyType: "sedan", variants: [variant("v-corolla-16", "1.6 L manual", "1.6 لتر مانيوال", 1600)] }],
-  "md-elantra": [{ id: "g-elantra", modelId: "md-elantra", slug: "md-2011-2016", nameEn: "MD 2011–2016", nameAr: "MD 2011–2016", yearFrom: 2011, yearTo: 2016, bodyType: "sedan", variants: [] }],
-  "md-boxer": [{ id: "g-boxer", modelId: "md-boxer", slug: "2009", nameEn: "2009–", nameAr: "2009–", yearFrom: 2009, yearTo: null, bodyType: "standard", variants: [variant("v-boxer-150", "150 cc", "150 سي سي", 150)] }],
+  "md-corolla": [{ id: G_COROLLA, modelId: "md-corolla", slug: "2014-2019", nameEn: "2014–2019", nameAr: "2014–2019", yearFrom: 2014, yearTo: 2019, bodyType: "sedan", variants: [variant(V_COROLLA, "1.6 L manual", "1.6 لتر مانيوال", 1600)] }],
+  "md-elantra": [{ id: G_ELANTRA, modelId: "md-elantra", slug: "md-2011-2016", nameEn: "MD 2011–2016", nameAr: "MD 2011–2016", yearFrom: 2011, yearTo: 2016, bodyType: "sedan", variants: [] }],
+  "md-boxer": [{ id: G_BOXER, modelId: "md-boxer", slug: "2009", nameEn: "2009–", nameAr: "2009–", yearFrom: 2009, yearTo: null, bodyType: "standard", variants: [variant(V_BOXER, "150 cc", "150 سي سي", 150)] }],
 };
 
 function garageVehicle(input) {
@@ -49,6 +52,84 @@ function garageVehicle(input) {
     isActive: false,
     createdAt: new Date().toISOString(),
   };
+}
+
+// Catalog, offers and search (B7, B8, B10). Two parts: brake pads with offers, an oil filter without.
+const C_BRAKES = uuid(10), C_PADS = uuid(11), C_FILTERS = uuid(12), C_OIL = uuid(13);
+const CATEGORIES = [
+  { id: C_BRAKES, slug: "brakes", nameEn: "Brakes", nameAr: "فرامل", children: [{ id: C_PADS, slug: "brake-pads", nameEn: "Brake pads", nameAr: "تيل فرامل", children: [] }] },
+  { id: C_FILTERS, slug: "filters", nameEn: "Filters", nameAr: "فلاتر", children: [{ id: C_OIL, slug: "oil-filters", nameEn: "Oil filters", nameAr: "فلاتر زيت", children: [] }] },
+];
+const category = (id) => {
+  const c = CATEGORIES.flatMap((x) => [x, ...x.children]).find((x) => x.id === id);
+  return { id: c.id, slug: c.slug, nameEn: c.nameEn, nameAr: c.nameAr };
+};
+const brand = (n, en, ar) => ({ id: uuid(n), slug: en.toLowerCase(), nameEn: en, nameAr: ar });
+const fit = (generationId, confidence, extra = {}) => {
+  const generation = Object.values(GENERATIONS).flat().find((g) => g.id === generationId);
+  const model = Object.values(MODELS).flat().find((m) => m.id === generation.modelId);
+  const make = MAKES.find((m) => m.id === model.makeId);
+  const names = ({ nameEn, nameAr }) => ({ nameEn, nameAr });
+  return {
+    generationId, variantId: null, vehicleType: make.vehicleType, make: names(make), model: names(model),
+    generation: { ...names(generation), yearFrom: generation.yearFrom, yearTo: generation.yearTo },
+    variant: null, yearFrom: null, yearTo: null, confidence, notesEn: null, notesAr: null, ...extra,
+  };
+};
+const P_PADS = uuid(20), P_OIL = uuid(21);
+const PARTS = {
+  [P_PADS]: {
+    id: P_PADS, slug: "front-brake-pads-corolla", nameEn: "Front brake pads", nameAr: "تيل فرامل أمامي", categoryId: C_PADS,
+    descriptionEn: "Ceramic front pads.", descriptionAr: "تيل أمامي سيراميك.",
+    attributes: { position: "front", material: "ceramic", nested: { ignored: true } },
+    category: category(C_PADS),
+    numbers: [
+      { number: "04465-02220", kind: "oem", brand: brand(30, "Toyota", "تويوتا") },
+      { number: "FDB4050", kind: "aftermarket", brand: brand(31, "Ferodo", "فيرودو") },
+    ],
+    fitments: [fit(G_COROLLA, 95), fit(G_ELANTRA, 40, { notesEn: "Check the caliper.", notesAr: "اتأكد من الكالبر." })],
+  },
+  [P_OIL]: {
+    id: P_OIL, slug: "oil-filter-boxer", nameEn: "Oil filter", nameAr: "فلتر زيت", categoryId: C_OIL,
+    descriptionEn: null, descriptionAr: null, attributes: {}, category: category(C_OIL), numbers: [], fitments: [fit(G_BOXER, 70)],
+  },
+};
+const OFFERS = {
+  [P_PADS]: [
+    { id: uuid(40), condition: "new", pricePiastres: 85000, availableQuantity: 10, warrantyDays: 90, notes: null, photos: [], shop: { id: uuid(50), name: "El Nour Parts" }, branch: { id: uuid(51), area: "Sidi Gaber" }, updatedAt: "2026-12-14T00:00:00.000Z" },
+    { id: uuid(41), condition: "used", pricePiastres: 42050, availableQuantity: 1, warrantyDays: 0, notes: "Half worn", photos: [{ url: "/v1/files/offers/pads-1.webp?exp=1&sig=x" }], shop: { id: uuid(52), name: "Miami Motors" }, branch: { id: uuid(53), area: "Miami" }, updatedAt: "2026-12-14T00:00:00.000Z" },
+  ],
+  [P_OIL]: [],
+};
+const partRequests = new Map(); // phone -> requests
+// A 1x1 PNG.
+const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
+function search(params) {
+  const q = (params.get("q") ?? "").trim().toLowerCase();
+  const generationId = params.get("generationId");
+  const categoryId = params.get("categoryId");
+  const condition = params.get("condition");
+  const min = params.has("minPrice") ? Number(params.get("minPrice")) : null;
+  const max = params.has("maxPrice") ? Number(params.get("maxPrice")) : null;
+  if (!q && !generationId && !categoryId) return null;
+  const items = [];
+  for (const part of Object.values(PARTS)) {
+    const text = [part.nameEn, part.nameAr, part.category.nameEn, part.category.nameAr, ...part.numbers.map((n) => n.number)].join(" ").toLowerCase();
+    if (q && !q.split(/\s+/).every((word) => text.includes(word))) continue;
+    if (categoryId && part.categoryId !== categoryId && !CATEGORIES.some((c) => c.id === categoryId && c.children.some((x) => x.id === part.categoryId))) continue;
+    const fitment = generationId ? part.fitments.find((f) => f.generationId === generationId) : null;
+    if (generationId && !fitment) continue;
+    const offers = OFFERS[part.id].filter((o) => (!condition || o.condition === condition) && (min === null || o.pricePiastres >= min) && (max === null || o.pricePiastres <= max));
+    if (offers.length === 0) continue;
+    const prices = offers.map((o) => o.pricePiastres);
+    items.push({
+      part: { id: part.id, slug: part.slug, nameEn: part.nameEn, nameAr: part.nameAr, categoryId: part.categoryId },
+      offers: { count: offers.length, minPricePiastres: Math.min(...prices), maxPricePiastres: Math.max(...prices), conditions: [...new Set(offers.map((o) => o.condition))] },
+      fit: fitment ? "generation" : null,
+    });
+  }
+  return { items, page: Number(params.get("page") ?? 1), hasMore: false };
 }
 
 const user = (phone) => ({ id: `u-${phone}`, phone, displayName: null, locale: "en", createdAt: "2026-12-14T00:00:00.000Z" });
@@ -128,6 +209,35 @@ createServer(async (req, res) => {
     if (req.method === "DELETE") {
       garage.splice(garage.indexOf(vehicle), 1);
       return send(res, 204);
+    }
+  }
+
+  if (route === "GET /v1/catalog/categories") return send(res, 200, { items: CATEGORIES });
+  if ((match = route.match(/^GET \/v1\/catalog\/parts\/([^/]+)$/))) {
+    return PARTS[match[1]] ? send(res, 200, { part: PARTS[match[1]] }) : send(res, 404, error("NOT_FOUND"));
+  }
+  if ((match = route.match(/^GET \/v1\/catalog\/parts\/([^/]+)\/offers$/))) {
+    return OFFERS[match[1]] ? send(res, 200, { items: OFFERS[match[1]] }) : send(res, 404, error("NOT_FOUND"));
+  }
+  if (route === "GET /v1/search") {
+    const result = search(url.searchParams);
+    return result ? send(res, 200, result) : send(res, 400, error("VALIDATION_FAILED"));
+  }
+  if (url.pathname.startsWith("/v1/files/") && req.method === "GET") {
+    res.writeHead(200, { "Content-Type": "image/png" });
+    return res.end(PIXEL);
+  }
+  if (url.pathname === "/v1/me/part-requests") {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    const list = partRequests.get(phone) ?? [];
+    partRequests.set(phone, list);
+    if (req.method === "GET") return send(res, 200, { items: list });
+    if (req.method === "POST") {
+      if (typeof body.query !== "string" || body.query.trim().length < 2) return send(res, 400, error("VALIDATION_FAILED"));
+      if (list.filter((r) => r.status === "open").length >= 10) return send(res, 409, error("PART_REQUEST_LIMIT"));
+      const request = { id: uuid(100 + list.length), query: body.query, description: body.description ?? null, status: "open", createdAt: new Date().toISOString() };
+      list.push(request);
+      return send(res, 201, { request });
     }
   }
 

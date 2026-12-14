@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { signInPath } from "@/lib/auth/next-path";
+import { canonicalSearchQuery } from "@/lib/catalog/search-params";
 import {
   LOCALE_COOKIE,
   isLocale,
@@ -40,6 +41,15 @@ export function proxy(request: NextRequest) {
       url.search = target.search;
       return NextResponse.redirect(url);
     }
+    // Search URLs are shared: keep them clean (the filter form submits empty fields).
+    if (pathname === `/${locale}/search`) {
+      const clean = canonicalSearchQuery(locale, request.nextUrl.searchParams);
+      if (clean !== null) {
+        const url = request.nextUrl.clone();
+        url.search = clean;
+        return NextResponse.redirect(url);
+      }
+    }
     const response = NextResponse.next();
     if (request.cookies.get(LOCALE_COOKIE)?.value !== locale) {
       response.cookies.set(LOCALE_COOKIE, locale, {
@@ -61,7 +71,16 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Everything except Next internals, API routes and files with an extension.
-    "/((?!api|_next/static|_next/image|_next/data|.*\\..*).*)",
+    {
+      // Everything except Next internals, API routes and files with an extension.
+      source: "/((?!api|_next/static|_next/image|_next/data|.*\\..*).*)",
+      // Not link prefetches: a prefetch of an /ar link that lands after the
+      // buyer switched to English would set the language back. Pages check
+      // the session themselves, and links are always localised and clean.
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
   ],
 };

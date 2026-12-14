@@ -49,6 +49,22 @@ describe("proxy", () => {
     expect(res.cookies.get(LOCALE_COOKIE)).toBeUndefined();
   });
 
+  describe("search URLs", () => {
+    const G = "01934f4e-0000-7000-8000-000000000001";
+
+    it("redirects a submitted filter form to the clean, shareable URL", () => {
+      const res = proxy(request(`/ar/search?q=x&vehicle=${G}~~&condition=&minPrice=&maxPrice=`));
+      expect(res.status).toBe(307);
+      expect(res.headers.get("location")).toBe(`https://dawarly.test/ar/search?q=x&generationId=${G}`);
+    });
+
+    it("lets clean search URLs and other pages through", () => {
+      expect(proxy(request(`/ar/search?q=x&generationId=${G}`)).headers.get("location")).toBeNull();
+      expect(proxy(request("/en/search")).headers.get("location")).toBeNull();
+      expect(proxy(request("/en/parts/x?condition=")).headers.get("location")).toBeNull();
+    });
+  });
+
   describe("private areas", () => {
     it.each(["/ar/account", "/en/garage", "/en/shop", "/en/shop/orders"])("sends %s to sign-in without a session cookie", (path) => {
       const res = proxy(request(`${path}?tab=1`));

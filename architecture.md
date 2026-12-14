@@ -25,7 +25,8 @@ src/
   app/
     [locale]/
       (marketing)/        landing page, about, sign-up for shops and riders
-      (buyer)/            search, parts/[slug], cart, checkout, orders, garage
+      (browse)/           search, parts/[partId] (public, indexable, app header)
+      (app)/              signed-in buyer areas: garage, account, cart, checkout, orders (noindex)
       (shop)/shop/        dashboard, offers, imports, orders, exports, staff
       (rider)/rider/      jobs, active job, wallet
       (admin)/admin/      verification, catalog, disputes, reconciliation, leads
@@ -60,6 +61,15 @@ Browser ──► Next.js (Server Components / Route Handlers) ──► NestJS 
 - **Guards.** `src/proxy.ts` redirects private areas (`PRIVATE_AREAS`) to sign-in when the access cookie is missing; this is only a shortcut. Each private page calls `requireUser` (and, for shop pages, checks memberships) and the API enforces everything again. Rider and admin areas will add their role checks to the same helpers when those API roles exist (B13, B15).
 - **Redirect safety.** `?next=` is accepted only for paths inside the same locale (`safeNextPath`), so it cannot send people to another site.
 
+## Catalog and search (F6)
+
+- **Data.** `src/lib/catalog/server.ts`: categories and part details are public catalog data, cached with `'use cache'` (`cacheLife` hours / minutes, tags `catalog-categories`, `part-{id}`). Offers and search results are fetched per request: prices and stock are never cached in the Frontend (Invariant 3). The API caches them briefly itself.
+- **Rendering.** Both pages prerender a static shell (header, headings) and stream the data in `<Suspense>`. The part page reads its locale with `next/root-params` and its id only inside `<Suspense>`. Offers stream in their own boundary, with the price-bearing JSON-LD.
+- **URLs are the state.** Search filters live only in the URL; `src/lib/catalog/search-params.ts` parses them (dropping bad values) and builds URLs. Forms are GET forms, so they work before hydration, and the proxy redirects a submitted form to the clean URL. A buyer's active vehicle is added to the URL explicitly, never applied silently, so a shared link shows everyone the same results.
+- **Status codes.** With Cache Components, a missing part is found after the shell is sent: status 200 plus `noindex`. For real 404s, check existence in the proxy or add `generateStaticParams` (open decision for F13 with the real catalog size).
+- **Photos.** Offer photos are signed, short-lived API links (`/v1/files/…`), shown with `<img>` (not the image optimiser, which would cache them); CSP `img-src` allows the API origin.
+- **Proxy and prefetches.** The proxy skips link prefetches (`missing: next-router-prefetch`). Pages never rely on the proxy for security, and prefetches must not change the language cookie.
+
 ## Invariants
 
 1. **The API is the authority.** The Frontend never decides prices, totals, stock, permissions or order state. It displays what the API returns and re-fetches after mutations. Hiding a button is UX, not security.
@@ -72,6 +82,8 @@ Browser ──► Next.js (Server Components / Route Handlers) ──► NestJS 
 8. **Rider privacy.** Buyer phone and address appear in the rider app only while the job is active; the UI does not keep them after the job ends.
 
 ## Open decisions
+
+- Real 404 status for unknown parts (proxy check or `generateStaticParams`), and whether search should list parts with no offers (F6 open questions).
 
 - i18n library (F2) and client data library (F1).
 - Commission model, which affects how totals are shown at checkout.
