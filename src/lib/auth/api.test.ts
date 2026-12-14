@@ -69,4 +69,13 @@ describe("auth api", () => {
     });
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("withSessionRefresh does not refresh on a 401 that is an answer (wrong credentials), so nothing is retried", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const call = vi.fn(async () => Promise.reject(new ApiError(401, "INVALID_CREDENTIALS", null)));
+    await expect(withSessionRefresh(call)).rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
+    expect(call).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

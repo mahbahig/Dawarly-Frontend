@@ -61,3 +61,37 @@ export function ThemeMenu({ t }: { t: Messages["shell"]["theme"] }) {
     </DropdownMenu>
   );
 }
+
+/** The same choice as three buttons (profile page); shares the menu's saved value. */
+export function ThemePicker({ t, legend }: { t: Messages["shell"]["theme"]; legend: string }) {
+  const choice = useSyncExternalStore(subscribe, savedTheme, () => "system" as ThemeChoice);
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 text-sm font-medium text-fg">{legend}</legend>
+      <div className="grid grid-cols-3 gap-2">
+        {(["light", "dark", "system"] as const).map((value) => {
+          const Icon = ICONS[value];
+          const selected = choice === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => {
+                applyTheme(value);
+                listeners.forEach((listener) => listener());
+              }}
+              className={
+                "flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-lg border text-sm font-medium transition-colors " +
+                (selected ? "border-brand bg-brand-soft text-brand" : "border-border text-fg-muted hover:border-border-strong hover:text-fg")
+              }
+            >
+              <Icon aria-hidden="true" className="size-5" />
+              {t[value]}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}

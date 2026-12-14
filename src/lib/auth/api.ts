@@ -57,7 +57,8 @@ export async function withSessionRefresh<T>(call: () => Promise<T>): Promise<T> 
   try {
     return await call();
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    // Only an expired or missing session is worth a refresh; other 401s (e.g. wrong credentials) are answers.
+    if (!(error instanceof ApiError) || error.status !== 401 || error.code !== "UNAUTHENTICATED") throw error;
     const user = await refreshSession();
     if (!user) throw error;
     return call();

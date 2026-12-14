@@ -684,6 +684,7 @@ export const en: Messages = {
     current: "Current password",
     next: "New password",
     confirm: "Confirm new password",
+    currentWrong: "The current password is not correct.",
     currentRequired: "Enter your current password.",
     tooShort: "Use at least 8 characters.",
     mismatch: "The passwords do not match.",

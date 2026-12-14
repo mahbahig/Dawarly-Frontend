@@ -11,6 +11,9 @@ import { createServer } from "node:http";
 const PORT = Number(process.env.MOCK_API_PORT ?? 4010);
 const ORIGIN = process.env.MOCK_API_ORIGIN ?? "http://localhost:3100";
 const sessions = new Map(); // token -> phone
+const sessionInfo = new Map(); // token -> { id, createdAt, userAgent }
+const profiles = new Map(); // phone -> { displayName, locale }
+const passwords = new Map(); // phone -> password set via the account page
 const garages = new Map(); // phone -> vehicles
 
 const uuid = (n) => `01934f4e-0000-7000-8000-${String(n).padStart(12, "0")}`;
@@ -268,7 +271,7 @@ function search(params) {
   return { items, page: Number(params.get("page") ?? 1), hasMore: false };
 }
 
-const user = (phone) => ({ id: `u-${phone}`, phone, displayName: null, locale: "en", createdAt: "2026-12-14T00:00:00.000Z" });
+const user = (phone) => ({ id: `u-${phone}`, phone, displayName: profiles.get(phone)?.displayName ?? null, locale: profiles.get(phone)?.locale ?? "en", createdAt: "2026-12-14T00:00:00.000Z" });
 const error = (code) => ({ code, message: code, requestId: "mock" });
 
 function cookies(req) {
@@ -592,6 +595,45 @@ createServer(async (req, res) => {
     }
   }
 
+  // Own account: profile, password, sessions.
+  if (route === "PATCH /v1/me/profile") {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    if ("displayName" in body && body.displayName !== null && (typeof body.displayName !== "string" || body.displayName.length > 60)) return send(res, 400, error("VALIDATION_FAILED"));
+    if ("locale" in body && !["ar", "en"].includes(body.locale)) return send(res, 400, error("VALIDATION_FAILED"));
+    const next = { ...(profiles.get(phone) ?? {}), ...body };
+    if (next.displayName === "") next.displayName = null;
+    profiles.set(phone, next);
+    return send(res, 200, { user: user(phone) });
+  }
+  if (route === "POST /v1/me/password") {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    if (body.currentPassword !== (passwords.get(phone) ?? "secret-pass")) return send(res, 400, error("INVALID_CREDENTIALS"));
+    if (typeof body.newPassword !== "string" || body.newPassword.length < 8) return send(res, 400, error("VALIDATION_FAILED"));
+    passwords.set(phone, body.newPassword);
+    for (const [key, value] of sessions) if (value === phone && key !== token) sessions.delete(key);
+    return send(res, 204);
+  }
+  if (url.pathname.startsWith("/v1/me/sessions")) {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    const mine = [...sessions].filter(([, value]) => value === phone).map(([key]) => ({ key, ...sessionInfo.get(key) }));
+    if (route === "GET /v1/me/sessions") {
+      return send(res, 200, {
+        items: mine.map((s) => ({ id: s.id, current: s.key === token, createdAt: s.createdAt, lastActiveAt: s.createdAt, expiresAt: "2027-12-14T00:00:00.000Z", userAgent: s.userAgent, ip: "127.0.0.1" })),
+      });
+    }
+    if (route === "POST /v1/me/sessions/revoke-others") {
+      const others = mine.filter((s) => s.key !== token);
+      for (const s of others) sessions.delete(s.key);
+      return send(res, 200, { revoked: others.length });
+    }
+    if ((match = route.match(/^DELETE \/v1\/me\/sessions\/([^/]+)$/))) {
+      const found = mine.find((s) => s.id === match[1]);
+      if (!found) return send(res, 404, error("NOT_FOUND"));
+      sessions.delete(found.key);
+      return send(res, 204, undefined, found.key === token ? { "Set-Cookie": clear } : {});
+    }
+  }
+
   if (url.pathname === "/v1/me/part-requests") {
     if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
     const list = partRequests.get(phone) ?? [];
@@ -609,6 +651,7 @@ createServer(async (req, res) => {
   function startSession(res, phone, isNewUser) {
     const issued = `tok-${Math.random().toString(36).slice(2)}`;
     sessions.set(issued, phone);
+    sessionInfo.set(issued, { id: uuid(60000 + sessionInfo.size), createdAt: new Date().toISOString(), userAgent: req.headers["user-agent"] ?? null });
     return send(res, 200, { user: user(phone), isNewUser }, {
       "Set-Cookie": [`dawarly_at=${issued}; Path=/; HttpOnly; SameSite=Lax`],
     });
@@ -622,7 +665,7 @@ createServer(async (req, res) => {
     case "POST /v1/auth/login": {
       // "secret-pass" signs any number in; "locked-pass" is a locked number.
       if (body.password === "locked-pass") return send(res, 429, error("LOGIN_LOCKED"));
-      if (body.password !== "secret-pass") return send(res, 401, error("INVALID_CREDENTIALS"));
+      if (body.password !== (passwords.get(body.phone) ?? "secret-pass")) return send(res, 401, error("INVALID_CREDENTIALS"));
       return startSession(res, body.phone, false);
     }
     case "POST /v1/auth/password/setup": {

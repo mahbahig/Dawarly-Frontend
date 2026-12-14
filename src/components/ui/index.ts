@@ -23,3 +23,4 @@ export * from "./Tabs";
 export * from "./Textarea";
 export * from "./Toast";
 export * from "./Tooltip";
+export * from "./PasswordField";

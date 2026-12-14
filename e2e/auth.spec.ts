@@ -115,6 +115,8 @@ test.describe("auth", () => {
     await gotoEn(page, "/account");
     await signIn(page, BUYER);
     await expect(page.getByTestId("account-phone")).toHaveText("+201012345678");
+    // Signing out lives on the security page (and in the account menu).
+    await page.goto("/account/security");
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(page).toHaveURL(/:\d+\/$/);
     await gotoEn(page, "/account");
@@ -131,6 +133,7 @@ test.describe("auth", () => {
     await signIn(otherPage, phone);
     await expect(otherPage.getByTestId("account-phone")).toBeVisible();
 
+    await page.goto("/account/security");
     await page.getByRole("button", { name: "Sign out on all devices" }).click();
     await expect(page).toHaveURL(/:\d+\/$/);
     await otherPage.reload();

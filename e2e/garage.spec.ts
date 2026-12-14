@@ -71,7 +71,7 @@ test.describe("garage", () => {
     const phone = newPhone();
     await signInTo(page, "/garage", phone);
     await pickCorolla(page, "2018");
-    await gotoEn(page, "/account");
+    await gotoEn(page, "/account/security");
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(page).toHaveURL(/:\d+\/$/);
 
