@@ -2,8 +2,8 @@
 
 The resume point. Read this first in every session; update it last.
 
-**Current unit:** F8 (in progress: dashboard, offers and stock import done)
-**Next step:** F8 part 3: staff management (members, roles, add by phone). Then F9 (shop orders).
+**Current unit:** none (F8 done)
+**Next step:** F9 (shop orders: confirm, reject, hand over to the rider). Backend B11 and B13 are done.
 
 ## Units
 
@@ -19,7 +19,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F5 | Buyer garage and vehicle picker | Done | [F05](spec/implemented/F05-garage.md) | F4, Backend B6 |
 | F6 | Search and part pages | Done | [F06](spec/implemented/F06-search-part-pages.md) | F5, Backend B10 |
 | F7 | Cart, checkout (COD), order tracking | Done (polling, not WebSocket) | [F07](spec/implemented/F07-cart-checkout.md) | F6, Backend B11 |
-| F8 | Shop dashboard: verification, offers, stock import | In progress (offers and import done; staff next) | [F08](spec/planned/F08-shop-dashboard.md) | F4, Backend B8, B9 |
+| F8 | Shop dashboard: verification, offers, stock import | Done (document upload waits on the Backend) | [F08](spec/implemented/F08-shop-dashboard.md) | F4, Backend B8, B9 |
 | F9 | Shop orders and mechanic orders for customers | Not started | [F09](spec/planned/F09-shop-orders.md) | F8, Backend B11 |
 | F10 | Shop data export | Not started | [F10](spec/planned/F10-data-export.md) | F8, Backend B14 |
 | F11 | Rider app (mobile web) | Not started | [F11](spec/planned/F11-rider-app.md) | F4, Backend B13 |
@@ -35,6 +35,13 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-14: F8 part 3, staff
+
+- `/shop/:orgId/staff`: members for everyone with `members.read`; owners add by phone, change roles and remove (with a confirm step). `LAST_OWNER` and `ALREADY_MEMBER` are shown in words. The Staff link is hidden for people who cannot open the page.
+- Mock API: members per owner phone, with the last-owner and already-member rules.
+- F8 is done, apart from document upload, which needs a Backend endpoint (B15 open item).
+- Evidence: see the commit message.
 
 ### 2026-12-14: F8 part 2, stock import
 

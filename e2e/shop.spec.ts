@@ -68,9 +68,38 @@ test.describe("shop dashboard", () => {
     await expect(page.getByText("No offers here.")).toBeVisible();
   });
 
+  test("an owner adds, promotes and removes staff, and cannot leave the shop without an owner", async ({ page }) => {
+    await signIn(page, ownerPhone(), "/shop");
+    await page.goto("/shop/o1/staff");
+    const members = page.getByTestId("member");
+    await expect(members).toHaveCount(1);
+    await expect(members.first()).toContainText("You");
+
+    // The only owner cannot become a manager.
+    await members.first().getByLabel("Role").selectOption("manager");
+    await expect(page.getByText("A shop must keep at least one owner.")).toBeVisible();
+
+    await page.getByLabel(/^Mobile number/).fill("0100 123 4567");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByText("Added.")).toBeVisible();
+    await expect(members).toHaveCount(2);
+    await page.getByLabel(/^Mobile number/).fill("01001234567");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByText("This person is already in the shop.")).toBeVisible();
+
+    const added = members.filter({ hasText: "+201001234567" });
+    await added.getByLabel("Role").selectOption("manager");
+    await expect(page.getByText("Role changed.")).toBeVisible();
+    await expect(added.getByLabel("Role")).toHaveValue("manager");
+    await added.getByRole("button", { name: "Remove" }).click();
+    await added.getByRole("button", { name: "Remove" }).click();
+    await expect(members).toHaveCount(1);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
   test("someone who is not in the shop gets not found on its pages", async ({ page }) => {
     await signIn(page, buyerPhone(), "/shop");
-    for (const path of ["/shop/o1", "/shop/o1/offers", "/shop/o1/offers/new", "/shop/o1/offers/01934f4e-0000-7000-8000-000000008001"]) {
+    for (const path of ["/shop/o1", "/shop/o1/offers", "/shop/o1/offers/new", "/shop/o1/offers/01934f4e-0000-7000-8000-000000008001", "/shop/o1/staff", "/shop/o1/imports"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
       await expect(page.getByTestId("shop-name")).toHaveCount(0);

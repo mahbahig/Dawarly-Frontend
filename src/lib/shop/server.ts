@@ -4,6 +4,7 @@ import { ApiError } from "@/lib/api/errors";
 import { accessCookieHeader, getMyOrganizations } from "@/lib/auth/server";
 import type { MyOrganization } from "@/lib/auth/schemas";
 import { RunPageSchema, RunResponseSchema, SourceListSchema, SourceResponseSchema, type SyncRun, type SyncSource } from "./imports";
+import { MemberListSchema, type Member } from "./members";
 import { BranchListSchema, ShopOfferPageSchema, ShopOfferResponseSchema, type Branch, type ShopOffer, type ShopOfferPage } from "./schemas";
 
 // Server reads for the shop dashboard: per request, never cached (Invariant 3).
@@ -95,4 +96,10 @@ export async function getRun(orgId: string, runId: string): Promise<SyncRun | nu
   return orNull(async () =>
     (await apiRequest({ path: `/orgs/${encodeURIComponent(orgId)}/sync-runs/${encodeURIComponent(runId)}`, schema: RunResponseSchema, cookieHeader: await header() })).run,
   );
+}
+
+// Members (B3).
+
+export async function getMembers(orgId: string): Promise<Member[]> {
+  return (await apiRequest({ path: `/orgs/${encodeURIComponent(orgId)}/members`, schema: MemberListSchema, cookieHeader: await header() })).items;
 }

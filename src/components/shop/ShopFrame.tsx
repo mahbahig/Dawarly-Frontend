@@ -10,7 +10,7 @@ import { cx } from "@/lib/cx";
 
 export const VERIFICATION_TONE = { pending: "warning", verified: "success", rejected: "danger", suspended: "danger" } as const;
 
-export type ShopSection = "overview" | "offers" | "imports";
+export type ShopSection = "overview" | "offers" | "imports" | "staff";
 
 /**
  * Checks the session and the membership, then frames a shop page: shop name,
@@ -42,6 +42,8 @@ export function ShopFrame({
     { key: "overview", href: `/shop/${shop.id}`, label: t.shop.nav.overview },
     { key: "offers", href: `/shop/${shop.id}/offers`, label: t.shop.nav.offers },
     { key: "imports", href: `/shop/${shop.id}/imports`, label: t.imports.navLabel },
+    // Staff without members.read would only find a not-found page there.
+    ...(shop.permissions.includes("members.read") ? [{ key: "staff" as const, href: `/shop/${shop.id}/staff`, label: t.staff.navLabel }] : []),
   ];
   return (
     <div className="grid gap-6 md:grid-cols-[13rem_1fr]">

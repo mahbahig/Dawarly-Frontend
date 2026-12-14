@@ -1,6 +1,6 @@
 # F8: Shop dashboard: verification, offers, stock import
 
-**Status:** In progress (parts 1 and 2: dashboard, offers, stock import; staff next) · **Repo:** Frontend · **Depends on:** F4, Backend B8, B9
+**Status:** Implemented (document upload waits on the Backend) · **Repo:** Frontend · **Depends on:** F4, Backend B8, B9
 
 ## Summary
 
@@ -43,7 +43,15 @@ Built in part 2 (2026-12-14):
   - The failure, in words, for every code the API sends (file too large, missing columns, too many errors so nothing changed, sheet not shared, …).
   - **Errors row by row**: line, field (with the shop's column header), and the problem in words. If there are more than 200, it says how many are shown.
 
-Still to build: staff management; document upload (needs a Backend endpoint first).
+Built in part 3 (2026-12-14):
+
+- **Staff** `/shop/:orgId/staff` (`GET`, `POST`, `PATCH`, `DELETE …/members`).
+  - Everyone with `members.read` sees the members: name or phone, role, since when, and "You".
+  - Owners (`members.manage`) can add someone by phone with a role (the number is normalised; they sign in or sign up with it), change roles, and remove people after a confirm step.
+  - The API's rules are shown in words: a shop keeps at least one owner (`LAST_OWNER`); `ALREADY_MEMBER`.
+  - The "Staff" link is only shown to people who can open the page.
+
+Open: uploading the commercial register and tax card needs a Backend endpoint (B15 open item). Until then the overview says the Dawarly team checks them.
 
 ## Plan
 
@@ -59,8 +67,8 @@ Still to build: staff management; document upload (needs a Backend endpoint firs
 
 ## Tests
 
-- Component: import mapping, offer form.
-- Playwright: verify flow, create offer, import sample files, cross-shop URL check.
+- Component: import mapping, offer form. `src/components/shop/shop.test.tsx` (offer form, prices in pounds) and `imports.test.tsx` (CSV headers, guesses, source form).
+- Playwright: verify flow, create offer, import sample files, cross-shop URL check. `e2e/shop.spec.ts` (verification shown, offer with photo, archive, staff, not found for others, Arabic, no sideways scroll) and `e2e/imports.spec.ts` (mapping from a CSV, row errors, too many errors, pause), on desktop and phone with axe.
 
 ## Open questions
 

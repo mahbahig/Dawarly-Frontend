@@ -150,7 +150,8 @@ function cartView(phone) {
 /** An order as the API returns it: without the buyer key the mock keeps. */
 // Shop dashboard (B8): the shop "o1" (pending) and its offers, kept per owner phone
 // so tests running in parallel never see each other's offers.
-const OWNER_PERMISSIONS = ["branches.read", "members.read", "offers.read", "offers.write", "org.read", "orders.manage", "orders.read"];
+const OWNER_PERMISSIONS = ["branches.read", "members.manage", "members.read", "offers.read", "offers.write", "org.read", "orders.manage", "orders.read"];
+const members = new Map(); // owner phone -> members of their copy of "o1"
 const BRANCHES = [{ id: uuid(60), name: "Main", area: "Sidi Gaber", isActive: true }];
 const shopOffers = new Map(); // phone -> offers
 let offerSeq = 0;
@@ -452,6 +453,33 @@ createServer(async (req, res) => {
     const [, , , orgId, area, offerId, sub, photoId] = url.pathname.split("/");
     if (orgId !== "o1" || !phone.endsWith("1111")) return send(res, 404, error("NOT_FOUND"));
     if (route === "GET /v1/orgs/o1/branches") return send(res, 200, { items: BRANCHES });
+    if (area === "members") {
+      if (!members.has(phone)) members.set(phone, [{ id: uuid(6000 + members.size * 10), userId: user(phone).id, role: "owner", phone: user(phone).phone, displayName: null, createdAt: "2026-12-14T00:00:00.000Z" }]);
+      const list = members.get(phone);
+      const memberId = offerId;
+      if (!memberId && req.method === "GET") return send(res, 200, { items: list });
+      if (!memberId && req.method === "POST") {
+        const e164 = /^01[0125]\d{8}$/.test(body.phone ?? "") ? `+2${body.phone}` : body.phone;
+        if (!/^\+201[0125]\d{8}$/.test(e164 ?? "") || !["owner", "manager", "staff"].includes(body.role)) return send(res, 400, error("VALIDATION_FAILED"));
+        if (list.some((m) => m.phone === e164)) return send(res, 409, error("ALREADY_MEMBER"));
+        const member = { id: uuid(6000 + members.size * 10 + list.length), userId: user(e164).id, role: body.role, phone: e164, displayName: null, createdAt: new Date().toISOString() };
+        list.push(member);
+        return send(res, 201, { member });
+      }
+      const member = list.find((m) => m.id === memberId);
+      if (!member) return send(res, 404, error("NOT_FOUND"));
+      const lastOwner = member.role === "owner" && list.filter((m) => m.role === "owner").length === 1;
+      if (req.method === "PATCH") {
+        if (lastOwner && body.role !== "owner") return send(res, 409, error("LAST_OWNER"));
+        member.role = body.role;
+        return send(res, 200, { member });
+      }
+      if (req.method === "DELETE") {
+        if (lastOwner) return send(res, 409, error("LAST_OWNER"));
+        list.splice(list.indexOf(member), 1);
+        return send(res, 204);
+      }
+    }
     if (area === "sync-sources" || area === "sync-runs") {
       const mine = sources.get(phone) ?? [];
       sources.set(phone, mine);
