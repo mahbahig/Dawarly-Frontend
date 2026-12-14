@@ -78,6 +78,13 @@ Browser ──► Next.js (Server Components / Route Handlers) ──► NestJS 
 - **Live state.** Order pages poll (`router.refresh()` every 20 seconds while visible) until every part is final.
 - **Other people's orders.** The not-found UI with `noindex`; the status is 200 (see Catalog and search, Status codes).
 
+## Shop dashboard (F8)
+
+- **Pages.** `app/[locale]/(app)/shop/[orgId]/…`. Each page calls `shopContext` (`components/shop/ShopFrame.tsx`): the session, then the membership from `GET /v1/me/organizations`. A shop the person is not in is not found.
+- **Permissions.** The membership's `permissions` only hide controls; every write goes to the API, which checks them again.
+- **Data.** `src/lib/shop/`: schemas, browser calls (`api.ts`; uploads send `FormData`, which `apiRequest` passes through as multipart), and server reads (`server.ts`, per request).
+- **Prices typed by shops.** `poundsToPiastres` turns what a shop typed into whole piastres; the API checks the range. This is input parsing, not a total.
+
 ## Language (no locale in the URL)
 
 - **One URL per page.** `/search` and `/parts/…` carry no language. The proxy picks the language (cookie `dawarly_locale`, then Accept-Language, then Arabic) and rewrites to the internal `app/[locale]/…` route, so pages still get `params.locale`.

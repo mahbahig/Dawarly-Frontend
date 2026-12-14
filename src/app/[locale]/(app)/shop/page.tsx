@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/shop">):
   return isLocale(locale) ? { title: (await getDictionary(locale)).auth.shopTitle } : {};
 }
 
-/** Shop area entry (the dashboard itself is F8). Needs a session and at least one shop membership. */
+/** Shop area entry: the shops this person belongs to, each opening its dashboard (F8). */
 export default async function ShopPage({ params }: PageProps<"/[locale]/shop">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -62,6 +62,9 @@ async function ShopHome({ locale, t }: { locale: Locale; t: Messages }) {
                 <Badge>{t.auth.roles[shop.role]}</Badge>
                 <Badge tone={VERIFICATION_TONE[shop.verificationStatus]}>{t.auth.verification[shop.verificationStatus]}</Badge>
               </div>
+              <Link href={`/shop/${shop.id}`} className="self-start font-medium text-brand underline">
+                {t.shop.open}
+              </Link>
             </Card>
           </li>
         ))}

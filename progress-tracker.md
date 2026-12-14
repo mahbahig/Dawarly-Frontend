@@ -2,8 +2,8 @@
 
 The resume point. Read this first in every session; update it last.
 
-**Current unit:** none (F7 done)
-**Next step:** F8 (shop dashboard: verification, offers, stock import). Backend B8 and B9 are done.
+**Current unit:** F8 (in progress: dashboard and offers done)
+**Next step:** F8 part 2: stock import wizard and run history, then staff management.
 
 ## Units
 
@@ -19,7 +19,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F5 | Buyer garage and vehicle picker | Done | [F05](spec/implemented/F05-garage.md) | F4, Backend B6 |
 | F6 | Search and part pages | Done | [F06](spec/implemented/F06-search-part-pages.md) | F5, Backend B10 |
 | F7 | Cart, checkout (COD), order tracking | Done (polling, not WebSocket) | [F07](spec/implemented/F07-cart-checkout.md) | F6, Backend B11 |
-| F8 | Shop dashboard: verification, offers, stock import | Not started | [F08](spec/planned/F08-shop-dashboard.md) | F4, Backend B8, B9 |
+| F8 | Shop dashboard: verification, offers, stock import | In progress (offers done; import, staff next) | [F08](spec/planned/F08-shop-dashboard.md) | F4, Backend B8, B9 |
 | F9 | Shop orders and mechanic orders for customers | Not started | [F09](spec/planned/F09-shop-orders.md) | F8, Backend B11 |
 | F10 | Shop data export | Not started | [F10](spec/planned/F10-data-export.md) | F8, Backend B14 |
 | F11 | Rider app (mobile web) | Not started | [F11](spec/planned/F11-rider-app.md) | F4, Backend B13 |
@@ -35,6 +35,19 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-14: F8 part 1, shop dashboard and offers
+
+- What was built:
+  - `/shop/:orgId` dashboard: verification explained, shop switcher, side navigation;
+  - offers list (active or archived, search) with "why buyers do not see it" from the API;
+  - new and edit offer, with a catalog part picker and prices typed in pounds;
+  - photos (upload, remove); out of stock, archive, restore;
+  - another shop's pages are not found.
+- `apiRequest` now sends `FormData` as multipart.
+- Mock API: the test shop "o1" has full owner permissions, a branch, and offers kept per owner phone. It only parses JSON bodies now (uploads are multipart).
+- Found while checking screenshots: the offers search form was wider than a phone screen. Fixed; the Arabic dashboard test now checks pages do not scroll sideways.
+- Evidence: see the commit message.
 
 ### 2026-12-14: F7 cart, checkout and orders
 

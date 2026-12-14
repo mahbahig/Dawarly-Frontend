@@ -148,6 +148,38 @@ function cartView(phone) {
 }
 
 /** An order as the API returns it: without the buyer key the mock keeps. */
+// Shop dashboard (B8): the shop "o1" (pending) and its offers, kept per owner phone
+// so tests running in parallel never see each other's offers.
+const OWNER_PERMISSIONS = ["branches.read", "members.read", "offers.read", "offers.write", "org.read", "orders.manage", "orders.read"];
+const BRANCHES = [{ id: uuid(60), name: "Main", area: "Sidi Gaber", isActive: true }];
+const shopOffers = new Map(); // phone -> offers
+let offerSeq = 0;
+
+function shopOfferView(offer) {
+  const blockers = ["shop_not_verified"];
+  if (offer.status !== "active") blockers.push("archived");
+  if (offer.quantity <= 0) blockers.push("out_of_stock");
+  if (!offer.part) blockers.push("needs_catalog_match");
+  if (offer.condition !== "new" && offer.photos.length === 0) blockers.push("needs_photos");
+  return { ...offer, listing: { isPublic: false, blockers } };
+}
+
+function offerFields(body, existing = {}) {
+  const merged = { ...existing, ...body };
+  if (typeof merged.title !== "string" || merged.title.trim().length < 2) return null;
+  if (!Number.isInteger(merged.pricePiastres) || merged.pricePiastres < 100) return null;
+  if (!Number.isInteger(merged.quantity) || merged.quantity < 0) return null;
+  const branch = BRANCHES.find((b) => b.id === (body.branchId ?? existing.branch?.id));
+  if (!branch) return null;
+  const partId = "partId" in body ? body.partId : existing.part?.id ?? null;
+  const part = partId && PARTS[partId] ? { id: partId, slug: PARTS[partId].slug, nameEn: PARTS[partId].nameEn, nameAr: PARTS[partId].nameAr } : null;
+  return {
+    title: merged.title.trim(), partNumber: merged.partNumber ?? null, sku: merged.sku ?? null, condition: merged.condition ?? "new",
+    pricePiastres: merged.pricePiastres, quantity: merged.quantity, warrantyDays: merged.warrantyDays ?? 0, notes: merged.notes ?? null,
+    status: merged.status ?? "active", branch: { id: branch.id, name: branch.name, isActive: true }, part,
+  };
+}
+
 const publicOrder = (order) => Object.fromEntries(Object.entries(order).filter(([key]) => key !== "phone"));
 // A 1x1 PNG.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -212,7 +244,7 @@ createServer(async (req, res) => {
   }
   let raw = "";
   for await (const chunk of req) raw += chunk;
-  const body = raw ? JSON.parse(raw) : {};
+  const body = raw && (req.headers["content-type"] ?? "").includes("application/json") ? JSON.parse(raw) : {};
   const token = cookies(req).dawarly_at;
   const phone = token ? sessions.get(token) : undefined;
   const url = new URL(req.url, "http://x");
@@ -359,6 +391,51 @@ createServer(async (req, res) => {
     }
   }
 
+  // A shop's own pages (B3, B8). Only the 1111 phones are members of "o1".
+  if (url.pathname.startsWith("/v1/orgs/")) {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    const [, , , orgId, area, offerId, sub, photoId] = url.pathname.split("/");
+    if (orgId !== "o1" || !phone.endsWith("1111")) return send(res, 404, error("NOT_FOUND"));
+    if (route === "GET /v1/orgs/o1/branches") return send(res, 200, { items: BRANCHES });
+    if (area === "offers") {
+      const list = shopOffers.get(phone) ?? [];
+      shopOffers.set(phone, list);
+      if (!offerId && req.method === "GET") {
+        const status = url.searchParams.get("status") ?? "active";
+        const q = (url.searchParams.get("q") ?? "").toLowerCase();
+        const items = list.filter((o) => o.status === status && (!q || o.title.toLowerCase().includes(q))).reverse().map(shopOfferView);
+        return send(res, 200, { items, nextCursor: null });
+      }
+      if (!offerId && req.method === "POST") {
+        const fields = offerFields(body);
+        if (!fields) return send(res, 400, error("VALIDATION_FAILED"));
+        const now = new Date().toISOString();
+        const offer = { id: uuid(8000 + ++offerSeq), brand: null, syncSourceId: null, photos: [], createdAt: now, updatedAt: now, ...fields };
+        list.push(offer);
+        return send(res, 201, { offer: shopOfferView(offer) });
+      }
+      const offer = list.find((o) => o.id === offerId);
+      if (!offer) return send(res, 404, error("NOT_FOUND"));
+      if (!sub && req.method === "GET") return send(res, 200, { offer: shopOfferView(offer) });
+      if (!sub && req.method === "PATCH") {
+        const fields = offerFields(body, offer);
+        if (!fields) return send(res, 400, error("VALIDATION_FAILED"));
+        Object.assign(offer, fields, { updatedAt: new Date().toISOString() });
+        return send(res, 200, { offer: shopOfferView(offer) });
+      }
+      if (sub === "photos" && req.method === "POST") {
+        if (!raw.includes('name="photo"')) return send(res, 400, error("UNSUPPORTED_FILE"));
+        const id = uuid(8500 + offer.photos.length + offerSeq * 10);
+        offer.photos.push({ id, url: `/v1/files/offers/o1/${id}.webp?exp=1&sig=x` });
+        return send(res, 201, { offer: shopOfferView(offer) });
+      }
+      if (sub === "photos" && req.method === "DELETE") {
+        offer.photos = offer.photos.filter((p) => p.id !== photoId);
+        return send(res, 204);
+      }
+    }
+  }
+
   if (url.pathname === "/v1/me/part-requests") {
     if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
     const list = partRequests.get(phone) ?? [];
@@ -412,7 +489,7 @@ createServer(async (req, res) => {
     case "GET /v1/me/organizations": {
       if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
       const items = phone.endsWith("1111")
-        ? [{ id: "o1", type: "parts_shop", name: "El Nour Parts", phone: "+2035551234", verificationStatus: "pending", createdAt: "2026-12-14T00:00:00.000Z", role: "owner", permissions: ["org.read"] }]
+        ? [{ id: "o1", type: "parts_shop", name: "El Nour Parts", phone: "+2035551234", verificationStatus: "pending", createdAt: "2026-12-14T00:00:00.000Z", role: "owner", permissions: OWNER_PERMISSIONS }]
         : [];
       return send(res, 200, { items });
     }

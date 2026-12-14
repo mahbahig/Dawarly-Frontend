@@ -39,7 +39,9 @@ export function buildUrl(base: string, path: string, query?: ApiRequest<unknown>
  */
 export async function apiRequest<T>(request: ApiRequest<T>, fetchImpl: typeof fetch = fetch): Promise<T> {
   const headers = new Headers({ Accept: "application/json" });
-  if (request.body !== undefined) headers.set("Content-Type", "application/json");
+  // FormData (file uploads) sets its own multipart Content-Type with the boundary.
+  const isForm = typeof FormData !== "undefined" && request.body instanceof FormData;
+  if (request.body !== undefined && !isForm) headers.set("Content-Type", "application/json");
   if (request.idempotencyKey) headers.set("Idempotency-Key", request.idempotencyKey);
   if (request.cookieHeader) headers.set("Cookie", request.cookieHeader);
 
@@ -50,7 +52,7 @@ export async function apiRequest<T>(request: ApiRequest<T>, fetchImpl: typeof fe
     response = await fetchImpl(url, {
       method: request.method ?? "GET",
       headers,
-      body: request.body === undefined ? undefined : JSON.stringify(request.body),
+      body: request.body === undefined ? undefined : isForm ? (request.body as FormData) : JSON.stringify(request.body),
       credentials: "include",
       cache: "no-store",
       signal: request.signal,
