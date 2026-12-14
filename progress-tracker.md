@@ -2,8 +2,8 @@
 
 The resume point. Read this first in every session; update it last.
 
-**Current unit:** F1 Foundation (not started)
-**Next step:** Start F1: move `spec/planned/F01-foundation-design-tokens.md` to `spec/in-progress/` and follow its plan.
+**Current unit:** none (F1 done)
+**Next step:** Start F2 (Arabic/English and RTL): move `spec/planned/F02-i18n-rtl.md` to `spec/in-progress/`.
 
 ## Units
 
@@ -12,7 +12,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | ID | Unit | Status | Spec | Depends on |
 | --- | --- | --- | --- | --- |
 | F0 | Scaffold Next.js app and project docs | Done | — | — |
-| F1 | Foundation: design tokens, UI primitives, test harness, CI, security headers | Not started | [F01](spec/planned/F01-foundation-design-tokens.md) | F0 |
+| F1 | Foundation: design tokens, UI primitives, test harness, CI, security headers | Done | [F01](spec/implemented/F01-foundation-design-tokens.md) | F0 |
 | F2 | Arabic/English and RTL | Not started | [F02](spec/planned/F02-i18n-rtl.md) | F1 |
 | F3 | Landing page and sign-up forms | Not started | [F03](spec/planned/F03-landing-page.md) | F2, Backend B5 |
 | F4 | Auth: phone OTP sign-in, session, route guards | Not started | [F04](spec/planned/F04-auth.md) | F2, Backend B2 |
@@ -36,6 +36,15 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 
 Newest first.
 
+### 2026-12-14: F1 foundation
+
+- Tokens in `globals.css` (`@theme`, Tailwind defaults cleared), IBM Plex fonts, primitives, UI gallery `/dev/ui`, `apiRequest` client with Zod parsing, security headers and CSP, Vitest + Testing Library, Playwright + axe, conventions test, CI workflow.
+- Packages added: zod 4; dev: vitest 5, @vitejs/plugin-react, jsdom, @testing-library/react, dom, jest-dom, user-event, vite-tsconfig-paths, @types/node 24, @playwright/test, @axe-core/playwright, @vitest/coverage-v8. Playwright Chromium installed with `npx playwright install chromium`.
+- Sources: `node_modules/next/dist/docs/app/guides/testing/vitest.md`, `.../testing/playwright.md`, `.../content-security-policy.md` ("Without Nonces"); `node_modules/next/dist/compiled/@next/font/dist/google/index.d.ts` (IBM_Plex_Sans_Arabic); `node_modules/tailwindcss/theme.css` (namespaces).
+- Mistake caught by the tests: I replaced the scaffold's `next.config.ts` without reading it, which removed the `@tailwindcss/turbopack` loader, so no Tailwind CSS was generated (buttons 34px tall). Restored the scaffold options. Lesson: read a scaffold file before overwriting it.
+- Token change: success and warning colours failed AA contrast; darkened (see F01 spec).
+- Evidence: `npm run lint` clean; `npm run typecheck` clean; `npm run test:cov` 6 files / 38 tests passed, 90.78% lines; `npm run test:e2e` 12 passed (desktop + phone); `npm audit --omit=dev` 0 vulnerabilities. Gallery screenshot reviewed by eye.
+- Next: F2.
 ### 2026-12-14: F0 scaffold
 
 - Created the Next.js 16 app (`create-next-app`: TypeScript, App Router, `src/`, Tailwind 4, ESLint, npm) and the project docs: project-overview, architecture (with Invariants), code-standards, ai-workflow-rules, ui-context, this tracker, and `spec/`.

@@ -28,8 +28,8 @@ Light theme values. Dark theme values in brackets (dark mode is phase 2; define 
 | `--color-border` | `#D9DEE4` [`#2A3B4B`] | Dividers, input borders |
 | `--color-fg` | `#14202B` [`#E8EEF3`] | Body text |
 | `--color-fg-muted` | `#5B6875` [`#9DAAB6`] | Secondary text, hints |
-| `--color-success` | `#1E8E3E` [`#4CC46F`] | Delivered, verified, in stock |
-| `--color-warning` | `#B26A00` [`#F0B44C`] | Pending confirmation, low stock, medium fitment confidence |
+| `--color-success` | `#1A7F37` [`#4CC46F`] | Delivered, verified, in stock |
+| `--color-warning` | `#9A5B00` [`#F0B44C`] | Pending confirmation, low stock, medium fitment confidence |
 | `--color-danger` | `#C62828` [`#EF6B6B`] | Errors, rejected, out of stock, destructive actions |
 | `--color-info` | `#1565C0` [`#64A8F0`] | Neutral notices |
 | `--color-focus` | `#F28C28` [`#F5A55A`] | Focus ring |

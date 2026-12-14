@@ -1,7 +1,42 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
+
+/**
+ * Content Security Policy without nonces, so public pages stay static and
+ * CDN-cacheable (node_modules/next/dist/docs/app/guides/content-security-policy.md,
+ * "Without Nonces"). F13 revisits nonces or SRI to drop 'unsafe-inline'.
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "font-src 'self'",
+  `connect-src 'self'${apiUrl ? ` ${new URL(apiUrl).origin}` : ""}${isDev ? " ws:" : ""}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
+export const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    // Camera and geolocation are needed later by the rider app (F11) on its own routes.
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  // From the create-next-app scaffold.
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +46,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/(.*)", headers: securityHeaders }];
   },
 };
 
