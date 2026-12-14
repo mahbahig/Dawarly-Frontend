@@ -19,7 +19,7 @@ const delay = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as CSSProperties;
 
 function Check() {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="size-5 shrink-0 text-accent">
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="size-5 shrink-0 text-accent-bright">
       <path d="M4 10.5l3.5 3.5L16 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -92,7 +92,7 @@ export default async function LoginPage({ params }: PageProps<"/[locale]/login">
         </div>
 
         <div className="flex max-w-lg flex-col gap-3 px-6 pt-4 pb-8 md:px-10 md:pb-10">
-          <p className="rise-in text-sm font-medium tracking-wide text-accent">{s.eyebrow}</p>
+          <p className="rise-in text-sm font-medium tracking-wide text-accent-bright">{s.eyebrow}</p>
           <h2 id="showcase-title" className="rise-in text-xl font-bold md:text-2xl xl:text-3xl" style={delay(80)}>
             {s.title}
           </h2>

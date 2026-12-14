@@ -4,7 +4,7 @@
  * to a `javascript:` URL. URLs carry no language (proxy.ts).
  */
 export function safeNextPath(raw: string | null | undefined): string {
-  const fallback = "/account";
+  const fallback = "/home";
   if (!raw || raw.length > 512) return fallback;
   if (!raw.startsWith("/")) return fallback;
   if (raw.includes("//") || raw.includes("\\") || /[\u0000-\u001f]/.test(raw)) return fallback;

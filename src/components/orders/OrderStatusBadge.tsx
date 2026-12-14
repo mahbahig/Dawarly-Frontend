@@ -20,20 +20,19 @@ export function OrderStatusBadge({ status, t }: { status: SubOrderStatus; t: Mes
 /** The happy path, in order; a closed sub-order shows its final state instead. */
 export const STEPS: readonly SubOrderStatus[] = ["pending_shop", "confirmed", "dispatched", "picked_up", "delivered"];
 
-/** Where a sub-order is on the way to delivery, as a list of steps (done, current, to come). */
+/**
+ * Where a sub-order is on the way to delivery: a five-step bar, done steps in
+ * green, the current one in brand blue (aria-current="step"), labels below.
+ */
 export function OrderSteps({ status, t }: { status: SubOrderStatus; t: Messages }) {
   const at = STEPS.indexOf(status);
   if (at < 0) return null;
   return (
-    <ol className="flex flex-wrap gap-x-3 gap-y-1 text-sm" aria-label={t.orders.status[status]}>
+    <ol className="grid grid-cols-5 gap-1.5" aria-label={t.orders.status[status]}>
       {STEPS.map((step, i) => (
-        <li
-          key={step}
-          aria-current={i === at ? "step" : undefined}
-          className={i < at ? "text-success" : i === at ? "font-bold text-fg" : "text-fg-muted"}
-        >
-          {i < at ? "✓ " : ""}
-          {t.orders.status[step]}
+        <li key={step} aria-current={i === at ? "step" : undefined} className="flex min-w-0 flex-col gap-1.5">
+          <span aria-hidden="true" className={`h-1.5 rounded-full ${i < at ? "bg-success" : i === at ? "bg-brand" : "bg-border"}`} />
+          <span className={`text-xs leading-tight ${i === at ? "font-semibold text-fg" : i < at ? "text-fg-muted" : "text-fg-subtle"}`}>{t.orders.status[step]}</span>
         </li>
       ))}
     </ol>

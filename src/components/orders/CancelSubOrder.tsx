@@ -36,7 +36,7 @@ export function CancelSubOrder({ orderId, subOrderId, t }: { orderId: string; su
 
   if (!open) {
     return (
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="secondary" size="sm" className="self-start" onClick={() => setOpen(true)}>
         {t.orders.cancel}
       </Button>
     );

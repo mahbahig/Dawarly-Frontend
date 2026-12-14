@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CartView } from "@/components/orders/CartView";
-import { Spinner } from "@/components/ui";
+import { PageHeader, Skeleton } from "@/components/ui";
 import { requireUser } from "@/lib/auth/server";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -21,8 +21,8 @@ export default async function CartPage({ params }: PageProps<"/[locale]/cart">) 
   const t = await getDictionary(locale);
   return (
     <>
-      <h1 className="text-2xl font-bold">{t.cart.title}</h1>
-      <Suspense fallback={<Spinner label={t.common.loading} />}>
+      <PageHeader title={t.cart.title} description={t.cart.intro} />
+      <Suspense fallback={<Skeleton className="h-64" />}>
         <CartContent locale={locale} t={t} />
       </Suspense>
     </>

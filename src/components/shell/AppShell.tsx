@@ -34,7 +34,8 @@ async function SessionTopbar({ locale, t }: { locale: Locale; t: Messages }) {
       <div className="ms-auto flex items-center gap-1">
         {user && <NotificationsMenu locale={locale} t={t.shell.notifications} />}
         <ThemeMenu t={t.shell.theme} />
-        <span className="hidden sm:inline-flex">
+        {/* Signed in, phones have no room: the switch is in the menu drawer. Signed out, it stays in view. */}
+        <span className={user ? "hidden sm:inline-flex" : "inline-flex"}>
           <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} withIcon />
         </span>
         {user ? (

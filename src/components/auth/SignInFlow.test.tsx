@@ -76,11 +76,11 @@ describe("SignInFlow", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"));
   });
 
-  it("ignores an outside next= and goes to the account page", async () => {
+  it("ignores an outside next= and goes to the signed-in home", async () => {
     search = new URLSearchParams({ next: "https://evil.example" });
     api({ "/auth/refresh": [{ status: 200, body: { user } }] });
     renderFlow();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/account"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/home"));
   });
 
   it("signs in with phone and password, then goes to the requested page", async () => {
@@ -150,7 +150,7 @@ describe("SignInFlow", () => {
     await userEvent.type(code, "١٢٣٤٥٦");
     await userEvent.type(screen.getByLabelText(/^New password/), "brand-new-pass");
     await userEvent.click(screen.getByRole("button", { name: en.auth.setup.signup.submit }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/account"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/home"));
     expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/otp/request", "/auth/password/setup"]);
     expect(calls[1].body).toEqual({ phone: "+201012345678", locale: "en" });
     expect(calls[2].body).toEqual({ phone: "+201012345678", code: "123456", password: "brand-new-pass" });

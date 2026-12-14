@@ -49,7 +49,7 @@ test.describe("auth", () => {
   test("no token is readable from JavaScript", async ({ page }) => {
     await gotoEn(page, "/login");
     await signIn(page, BUYER);
-    await expect(page).toHaveURL(/\/account$/);
+    await expect(page).toHaveURL(/\/home$/);
     const exposed = await page.evaluate(() => ({
       cookie: document.cookie,
       local: Object.keys(localStorage),
@@ -66,7 +66,7 @@ test.describe("auth", () => {
     await expect(page.getByRole("alert").filter({ hasText: "The mobile number or password is wrong." })).toBeVisible();
     await page.getByLabel(/^Password/).fill("secret-pass");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/account$/);
+    await expect(page).toHaveURL(/\/home$/);
   });
 
   test("a locked number gets the lockout message, in Arabic", async ({ page }) => {
@@ -100,7 +100,7 @@ test.describe("auth", () => {
     await expect(page.getByText("That code is wrong. Try again.")).toBeVisible();
     await page.getByLabel(/^Code/).fill("123456");
     await page.getByRole("button", { name: "Save and sign in" }).click();
-    await expect(page).toHaveURL(/\/account$/);
+    await expect(page).toHaveURL(/\/home$/);
   });
 
   test("the old /sign-in address redirects to /login and keeps next=", async ({ page }) => {

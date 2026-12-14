@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
-import { Card, EmptyState, Money, Spinner } from "@/components/ui";
+import { ChevronRight, Package } from "lucide-react";
+import { ButtonLink, EmptyState, Money, PageHeader, Skeleton } from "@/components/ui";
 import { requireUser } from "@/lib/auth/server";
 import { fillTemplate, formatDateTime } from "@/lib/format";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -24,8 +25,8 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/[
   const t = await getDictionary(locale);
   return (
     <>
-      <h1 className="text-2xl font-bold">{t.orders.title}</h1>
-      <Suspense fallback={<Spinner label={t.common.loading} />}>
+      <PageHeader title={t.orders.title} description={t.orders.intro} />
+      <Suspense fallback={<Skeleton className="h-64" />}>
         <OrderList locale={locale} t={t} searchParams={searchParams} />
       </Suspense>
     </>
@@ -40,49 +41,40 @@ async function OrderList({ locale, t, searchParams }: { locale: Locale; t: Messa
   const page = await getOrders(cursor);
   if (page.items.length === 0) {
     return (
-      <EmptyState
-        title={t.orders.empty}
-        action={
-          <Link href="/search" className="font-medium text-brand underline">
-            {t.cart.browse}
-          </Link>
-        }
-      />
+      <EmptyState icon={<Package className="size-5" />} title={t.orders.empty} action={<ButtonLink href="/search">{t.cart.browse}</ButtonLink>} />
     );
   }
   return (
     <>
-      <ul aria-label={t.orders.title} className="flex flex-col gap-3">
+      <ul aria-label={t.orders.title} className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface shadow-xs">
         {page.items.map((order) => (
-          <li key={order.id} data-testid="order">
-            <Card className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <Link href={`/orders/${order.id}`} className="text-lg font-bold text-brand hover:underline">
-                    {fillTemplate(t.orders.order, { ref: orderRef(order.id) })}
-                  </Link>
-                  <p className="text-sm text-fg-muted">{fillTemplate(t.orders.placedOn, { date: formatDateTime(order.createdAt, locale) })}</p>
-                </div>
-                <p className="text-lg">
-                  <Money piastres={order.totals.totalPiastres} locale={locale} />
-                </p>
-              </div>
-              <ul className="flex flex-col gap-1 text-sm">
-                {order.subOrders.map((sub) => (
-                  <li key={sub.id} className="flex flex-wrap items-center gap-2">
-                    <span>{sub.shop.name}</span>
-                    <OrderStatusBadge status={sub.status} t={t} />
-                  </li>
-                ))}
-              </ul>
-            </Card>
+          <li key={order.id} data-testid="order" className="group relative flex flex-wrap items-center gap-x-6 gap-y-3 p-4 transition-colors hover:bg-surface-muted md:px-5">
+            <div className="min-w-0 flex-1">
+              {/* The whole row opens the order; the link text names it. */}
+              <Link href={`/orders/${order.id}`} className="font-semibold text-fg after:absolute after:inset-0 after:content-['']">
+                {fillTemplate(t.orders.order, { ref: orderRef(order.id) })}
+              </Link>
+              <p className="text-sm text-fg-muted">{fillTemplate(t.orders.placedOn, { date: formatDateTime(order.createdAt, locale) })}</p>
+            </div>
+            <ul className="flex flex-1 flex-col gap-1.5 text-sm">
+              {order.subOrders.map((sub) => (
+                <li key={sub.id} className="flex flex-wrap items-center gap-2">
+                  <span className="truncate">{sub.shop.name}</span>
+                  <OrderStatusBadge status={sub.status} t={t} />
+                </li>
+              ))}
+            </ul>
+            <p className="font-semibold">
+              <Money piastres={order.totals.totalPiastres} locale={locale} />
+            </p>
+            <ChevronRight aria-hidden="true" className="size-4 text-fg-subtle rtl:rotate-180" />
           </li>
         ))}
       </ul>
       {page.nextCursor && (
-        <Link href={`/orders?cursor=${page.nextCursor}`} className="self-start font-medium text-brand underline">
+        <ButtonLink href={`/orders?cursor=${page.nextCursor}`} variant="secondary" className="self-start">
           {t.orders.loadMore}
-        </Link>
+        </ButtonLink>
       )}
     </>
   );

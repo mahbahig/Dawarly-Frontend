@@ -218,6 +218,7 @@ export const en: Messages = {
     verification: { pending: "Under review", verified: "Verified", rejected: "Rejected", suspended: "Suspended" },
   },
   garage: {
+    intro: "Your saved vehicles. The current one filters your search results.",
     title: "My garage",
     navLabel: "Garage",
     empty: "You have not added a car or motorcycle yet.",
@@ -336,6 +337,7 @@ export const en: Messages = {
     signIn: "Sign in to send a request",
   },
   cart: {
+    intro: "Parts are grouped by shop; each shop sends its part with its own delivery fee.",
     navLabel: "Cart",
     title: "Your cart",
     empty: "Your cart is empty.",
@@ -392,6 +394,7 @@ export const en: Messages = {
     },
   },
   orders: {
+    intro: "All your orders, newest first. Open an order to follow each shop separately.",
     navLabel: "Orders",
     title: "Your orders",
     empty: "No orders yet.",
