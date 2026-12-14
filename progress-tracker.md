@@ -3,7 +3,7 @@
 The resume point. Read this first in every session; update it last.
 
 **Current unit:** none (F5 done)
-**Next step:** F6 (search and part pages) waits on Backend B7 (catalog and fitment) and B10 (search). Backend B7 is next.
+**Next step:** F6 (search and part pages) waits on Backend B10 (search), which needs B7 (catalog) and B8 (offers).
 
 ## Units
 
