@@ -462,6 +462,7 @@ createServer(async (req, res) => {
     const [, , , orgId, area, offerId, sub, photoId] = url.pathname.split("/");
     if (orgId !== "o1" || !phone.endsWith("1111")) return send(res, 404, error("NOT_FOUND"));
     if (route === "GET /v1/orgs/o1/branches") return send(res, 200, { items: BRANCHES });
+    if (route === "GET /v1/orgs/o1/sub-orders") return send(res, 200, { items: [], nextCursor: null });
     if (area === "members") {
       if (!members.has(phone)) members.set(phone, [{ id: uuid(6000 + members.size * 10), userId: user(phone).id, role: "owner", phone: user(phone).phone, displayName: null, createdAt: "2026-12-14T00:00:00.000Z" }]);
       const list = members.get(phone);

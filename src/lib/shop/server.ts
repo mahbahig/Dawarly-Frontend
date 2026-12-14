@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { accessCookieHeader, getMyOrganizations } from "@/lib/auth/server";
@@ -29,12 +30,14 @@ export interface OfferFilters {
   status: "active" | "archived";
   q?: string;
   cursor?: string;
+  /** Page size, 1 to 100 (the API's limit); 50 by default. */
+  limit?: number;
 }
 
 export async function getShopOffers(orgId: string, filters: OfferFilters): Promise<ShopOfferPage> {
   return apiRequest({
     path: `/orgs/${encodeURIComponent(orgId)}/offers`,
-    query: { status: filters.status, q: filters.q, cursor: filters.cursor, limit: 50 },
+    query: { status: filters.status, q: filters.q, cursor: filters.cursor, limit: filters.limit ?? 50 },
     schema: ShopOfferPageSchema,
     cookieHeader: await header(),
   });
@@ -102,4 +105,49 @@ export async function getRun(orgId: string, runId: string): Promise<SyncRun | nu
 
 export async function getMembers(orgId: string): Promise<Member[]> {
   return (await apiRequest({ path: `/orgs/${encodeURIComponent(orgId)}/members`, schema: MemberListSchema, cookieHeader: await header() })).items;
+}
+
+/** A count read from one page of a list: `more` when the list goes on (shown as "N+"). */
+export interface ListCount {
+  value: number;
+  more: boolean;
+}
+
+const IdPage = z.object({ items: z.array(z.looseObject({ id: z.string() })), nextCursor: z.string().nullable().optional() });
+
+/**
+ * The shop overview's figures, each from the shop API and only when the
+ * person's permissions allow the read (null otherwise). Offer figures come
+ * from the newest 100 active offers; `offers.more` says there are more.
+ */
+export async function getShopOverview(shop: MyOrganization) {
+  const has = (p: string) => shop.permissions.includes(p);
+  const id = encodeURIComponent(shop.id);
+  const cookieHeader = await header();
+  const [offers, pendingOrders, members, sources] = await Promise.all([
+    has("offers.read") ? getShopOffers(shop.id, { status: "active", limit: 100 }) : null,
+    has("orders.read")
+      ? apiRequest({ path: `/orgs/${id}/sub-orders`, query: { status: "pending_shop", limit: 50 }, schema: IdPage, cookieHeader }).then(
+          (page): ListCount => ({ value: page.items.length, more: Boolean(page.nextCursor) }),
+        )
+      : null,
+    has("members.read") ? getMembers(shop.id) : null,
+    has("offers.read") ? getSources(shop.id) : null,
+  ]);
+  return {
+    offers: offers && {
+      total: { value: offers.items.length, more: Boolean(offers.nextCursor) },
+      public: offers.items.filter((o) => o.listing.isPublic).length,
+      hidden: offers.items.filter((o) => !o.listing.isPublic).length,
+      outOfStock: offers.items.filter((o) => o.quantity === 0).length,
+      needsPhotos: offers.items.filter((o) => o.listing.blockers.includes("needs_photos")).length,
+    },
+    pendingOrders,
+    staff: members?.length ?? null,
+    sources: sources && {
+      count: sources.length,
+      active: sources.filter((s) => s.isActive).length,
+      lastRunAt: sources.map((s) => s.lastRunAt).filter((at): at is string => at !== null).sort().at(-1) ?? null,
+    },
+  };
 }

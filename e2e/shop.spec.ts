@@ -98,6 +98,36 @@ test.describe("shop dashboard", () => {
     expect(await seriousViolations(page)).toEqual([]);
   });
 
+  test("the overview counts the shop's real offers, orders, team and imports", async ({ page }) => {
+    await signIn(page, ownerPhone(), "/shop");
+    await page.goto("/shop/o1");
+    const figures = page.getByTestId("shop-figures");
+    await expect(figures).toContainText("Active offers");
+    await expect(figures).toContainText("0 visible to buyers");
+    await expect(figures).toContainText("Orders waiting for you");
+    await expect(page.getByText("Members: 1")).toBeVisible();
+    await expect(page.getByText("No source added yet.")).toBeVisible();
+
+    // One used offer with none in stock and no photo: buyers cannot see it.
+    await page.goto("/shop/o1/offers/new");
+    await page.getByLabel(/^Offer title/).fill("Used pads");
+    await page.getByRole("searchbox", { name: "Find a part" }).fill("brake");
+    await page.getByRole("button", { name: "Front brake pads" }).click();
+    await page.getByLabel(/^Condition/).selectOption("used");
+    await page.getByLabel(/^Price in EGP/).fill("300");
+    await page.getByLabel(/^Quantity available/).fill("0");
+    await page.getByRole("button", { name: "Add offer" }).click();
+    await expect(page).toHaveURL(/\/shop\/o1\/offers\/[0-9a-f-]{36}$/);
+
+    await page.goto("/shop/o1");
+    const card = (label: string) => figures.locator("> *").filter({ hasText: label });
+    await expect(figures).toContainText("Active offers");
+    await expect(card("Offers buyers cannot see")).toContainText("1");
+    await expect(card("Out of stock")).toContainText("1");
+    await expect(page.getByText("Need a photo")).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
   test("someone who is not in the shop gets not found on its pages", async ({ page }) => {
     await signIn(page, buyerPhone(), "/shop");
     for (const path of ["/shop/o1", "/shop/o1/offers", "/shop/o1/offers/new", "/shop/o1/offers/01934f4e-0000-7000-8000-000000008001", "/shop/o1/staff", "/shop/o1/imports"]) {
