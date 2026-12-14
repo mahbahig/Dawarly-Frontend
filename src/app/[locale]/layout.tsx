@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { DEFAULT_LOCALE, LOCALES, directionOf, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { LocaleProvider } from "@/components/i18n/Link";
 import "../globals.css";
 
 const plexArabic = IBM_Plex_Sans_Arabic({
@@ -62,7 +63,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         >
           {t.common.skipToContent}
         </a>
-        {children}
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
     </html>
   );

@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { LocaleProvider } from "@/components/i18n/Link";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
@@ -7,8 +9,11 @@ import { en } from "@/lib/i18n/messages/en";
 import { piastresToPounds, poundsToPiastres, type ShopOffer } from "@/lib/shop/schemas";
 import { OfferForm } from "./OfferForm";
 
+/** These tests show the English UI, so internal links and redirects carry /en. */
+const render = (ui: ReactElement) => rtlRender(<LocaleProvider locale="en">{ui}</LocaleProvider>);
+
 const router = { push: vi.fn(), refresh: vi.fn() };
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ locale: "en" }), useRouter: () => router }));
 const api = vi.hoisted(() => ({ createOffer: vi.fn(), updateOffer: vi.fn(), findParts: vi.fn(), addOfferPhoto: vi.fn(), removeOfferPhoto: vi.fn() }));
 vi.mock("@/lib/shop/api", () => api);
 
@@ -60,7 +65,7 @@ describe("OfferForm", () => {
     await userEvent.selectOptions(screen.getByLabelText(/^Condition/), "used");
     await userEvent.type(screen.getByLabelText(/^Price in EGP/), "420.50");
     submit(en.shop.form.newTitle);
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/shop/o1/offers/new-offer"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/en/shop/o1/offers/new-offer"));
     expect(api.createOffer).toHaveBeenCalledWith("o1", {
       branchId: "b1",
       partId: "p1",

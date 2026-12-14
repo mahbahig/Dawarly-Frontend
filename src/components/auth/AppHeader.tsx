@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/Link";
 import { Suspense } from "react";
 import { LanguageLink, LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import type { Locale } from "@/lib/i18n/config";

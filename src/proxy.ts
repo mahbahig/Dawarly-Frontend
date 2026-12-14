@@ -1,20 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { signInPath } from "@/lib/auth/next-path";
 import { canonicalSearchQuery } from "@/lib/catalog/search-params";
-import {
-  LOCALE_COOKIE,
-  isLocale,
-  localeFromPathname,
-  negotiateLocale,
-  stripLocale,
-  type Locale,
-} from "@/lib/i18n/config";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, localeFromPathname, localePath, stripLocale, type Locale } from "@/lib/i18n/config";
+import { partExists } from "@/lib/seo/part-exists";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 /** Areas that need a session. Keep in step with the guarded page groups under app/[locale]/(app). */
 export const PRIVATE_AREAS = ["account", "cart", "checkout", "garage", "orders", "shop"] as const;
 const ACCESS_COOKIE = "dawarly_at";
+const PART_PATH = /^\/parts\/([^/]+)$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function isPrivatePath(pathname: string): boolean {
   return PRIVATE_AREAS.some((area) => pathname === `/${area}` || pathname.startsWith(`/${area}/`));
@@ -32,63 +28,88 @@ function saveLocale(response: NextResponse, request: NextRequest, locale: Locale
   return response;
 }
 
+function redirectTo(request: NextRequest, pathname: string, search = request.nextUrl.search, status = 307): NextResponse {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  url.search = search;
+  return NextResponse.redirect(url, status);
+}
+
 /**
- * URLs carry no language (/search, /parts/…). The language comes from the
- * saved cookie, then Accept-Language, then Arabic, and the request is
- * rewritten to the internal app/[locale] route.
+ * A genuine 404 for an unknown part: the catch-all route calls notFound()
+ * before streaming starts, so the status is 404 (the part page itself can
+ * only answer 200 once its shell is sent, with Cache Components).
+ */
+function notFound(request: NextRequest, locale: Locale): NextResponse {
+  const url = request.nextUrl.clone();
+  url.pathname = `/${locale}/not-found-page`;
+  url.search = "";
+  return NextResponse.rewrite(url);
+}
+
+/**
+ * One URL per page and language, so search engines can index both:
  *
- * A path with a language prefix (/en/search) is how the language switch and
- * old links pick a language: the choice is saved and the visitor is
- * redirected to the same page without the prefix.
- * (node_modules/next/dist/docs/app/guides/internationalization.md, file-conventions/proxy.md)
+ * - Arabic (the default) lives at clean URLs: /search, /parts/…
+ * - English lives under /en: /en/search, /en/parts/…
+ * - /ar/… is how the language switch picks Arabic: the choice is saved and
+ *   the visitor is sent to the clean URL (307: never cached, it sets a cookie).
+ * - A visitor who chose English and opens a clean URL is sent to its /en twin.
+ *   Search engines send no cookie, so they always get the page the URL names.
+ *
+ * Clean URLs are rewritten to the internal app/[locale] route; /en URLs match
+ * it as they are. (node_modules/next/dist/docs/app/guides/internationalization.md)
  *
  * Proxy is not a security boundary: authorisation is enforced by the API and
  * checked again in each server-side data call (architecture: Invariant 1).
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const prefix = localeFromPathname(pathname);
 
-  const chosen = localeFromPathname(pathname);
-  if (chosen) {
-    const url = request.nextUrl.clone();
-    url.pathname = stripLocale(pathname);
-    return saveLocale(NextResponse.redirect(url), request, chosen);
+  if (prefix === DEFAULT_LOCALE) {
+    return saveLocale(redirectTo(request, stripLocale(pathname)), request, DEFAULT_LOCALE);
   }
+
+  const saved = request.cookies.get(LOCALE_COOKIE)?.value;
+  if (!prefix && isLocale(saved) && saved !== DEFAULT_LOCALE) {
+    return redirectTo(request, localePath(saved, pathname));
+  }
+
+  const locale: Locale = prefix ?? DEFAULT_LOCALE;
+  const page = stripLocale(pathname);
 
   // Quick check only: without the access cookie a private page cannot load,
   // so go to sign-in now (it renews the session and comes back). Pages still
   // ask the API (lib/auth/server.ts).
-  if (isPrivatePath(pathname) && !request.cookies.has(ACCESS_COOKIE)) {
-    const url = request.nextUrl.clone();
-    const target = new URL(signInPath(`${pathname}${request.nextUrl.search}`), url);
-    url.pathname = target.pathname;
-    url.search = target.search;
-    return NextResponse.redirect(url);
-  }
-  // Search URLs are shared: keep them clean (the filter form submits empty fields).
-  if (pathname === "/search") {
-    const clean = canonicalSearchQuery(request.nextUrl.searchParams);
-    if (clean !== null) {
-      const url = request.nextUrl.clone();
-      url.search = clean;
-      return NextResponse.redirect(url);
-    }
+  if (isPrivatePath(page) && !request.cookies.has(ACCESS_COOKIE)) {
+    const target = localePath(locale, signInPath(`${pathname}${request.nextUrl.search}`));
+    const [path, query = ""] = target.split("?");
+    return redirectTo(request, path, query ? `?${query}` : "");
   }
 
-  const saved = request.cookies.get(LOCALE_COOKIE)?.value;
-  const locale = isLocale(saved) ? saved : negotiateLocale(request.headers.get("accept-language"));
+  // Search URLs are shared: keep them clean (the filter form submits empty fields).
+  if (page === "/search") {
+    const clean = canonicalSearchQuery(request.nextUrl.searchParams);
+    if (clean !== null) return redirectTo(request, pathname, clean);
+  }
+
+  // Unknown parts get a real 404 (Search Console: no soft 404s).
+  const part = PART_PATH.exec(page);
+  if (part && (!UUID.test(part[1]) || (await partExists(part[1])) === false)) {
+    return notFound(request, locale);
+  }
+
+  if (prefix) return saveLocale(NextResponse.next(), request, prefix);
   const url = request.nextUrl.clone();
-  url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
-  // One URL, two languages. Next's own caches are keyed by the internal
-  // /ar or /en path; a CDN in front must also vary on the language cookie
-  // (Next sets the Vary header itself, so it cannot be set here).
-  return saveLocale(NextResponse.rewrite(url), request, locale);
+  url.pathname = `/${DEFAULT_LOCALE}${pathname === "/" ? "" : pathname}`;
+  return NextResponse.rewrite(url);
 }
 
 export const config = {
   matcher: [
     {
-      // Everything except Next internals, API routes and files with an extension.
+      // Everything except Next internals, API routes, metadata files and files with an extension.
       // Prefetches too: every page URL needs the rewrite to reach its route.
       source: "/((?!api|_next/static|_next/image|_next/data|.*\\..*).*)",
     },

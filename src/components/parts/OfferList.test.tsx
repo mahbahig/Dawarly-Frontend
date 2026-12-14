@@ -6,7 +6,7 @@ import type { ListedOffer } from "@/lib/catalog/schemas";
 import { ConfidenceBadge, confidenceLevel } from "@/components/ui";
 import { OfferList } from "./OfferList";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ locale: "en" }), useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 const offer = (over: Partial<ListedOffer> = {}): ListedOffer => ({
   id: "o1",

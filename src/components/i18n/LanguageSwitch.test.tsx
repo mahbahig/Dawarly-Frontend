@@ -4,7 +4,7 @@ import { LanguageSwitch } from "./LanguageSwitch";
 
 const pathname = vi.hoisted(() => ({ value: "/parts/oil-filter" }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("next/navigation", () => ({ useParams: () => ({ locale: "en" }),
   usePathname: () => pathname.value,
 }));
 

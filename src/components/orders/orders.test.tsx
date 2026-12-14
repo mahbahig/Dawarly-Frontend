@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render as rtlRender, screen, waitFor, within } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { LocaleProvider } from "@/components/i18n/Link";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
@@ -7,8 +9,11 @@ import type { Cart } from "@/lib/orders/schemas";
 import { CartView } from "./CartView";
 import { CheckoutForm } from "./CheckoutForm";
 
+/** These tests show the English UI, so internal links and redirects carry /en. */
+const render = (ui: ReactElement) => rtlRender(<LocaleProvider locale="en">{ui}</LocaleProvider>);
+
 const router = { push: vi.fn(), refresh: vi.fn() };
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ locale: "en" }), useRouter: () => router }));
 
 const api = vi.hoisted(() => ({ setCartItem: vi.fn(), removeCartItem: vi.fn(), placeOrder: vi.fn(), cancelSubOrder: vi.fn() }));
 vi.mock("@/lib/orders/api", () => api);
@@ -59,7 +64,7 @@ describe("CartView", () => {
     // The total is whatever the API says, not a sum made here.
     expect(screen.getByTestId("cart-total")).toHaveTextContent("EGP 1,234.56");
     expect(screen.getByText(en.cart.splitNote)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en.cart.checkout })).toHaveAttribute("href", "/checkout");
+    expect(screen.getByRole("link", { name: en.cart.checkout })).toHaveAttribute("href", "/en/checkout");
   });
 
   it("puts items with a problem first and blocks checkout", () => {
@@ -86,7 +91,7 @@ describe("CartView", () => {
   it("an empty cart points to search", () => {
     render(<CartView locale="en" t={en} initial={{ ...twoShops, items: [], groups: [], canCheckout: false }} />);
     expect(screen.getByText(en.cart.empty)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en.cart.browse })).toHaveAttribute("href", "/search");
+    expect(screen.getByRole("link", { name: en.cart.browse })).toHaveAttribute("href", "/en/search");
   });
 });
 
@@ -112,7 +117,7 @@ describe("CheckoutForm", () => {
     render(<CheckoutForm locale="en" t={en} cart={twoShops} defaultPhone="010 1234 5678" />);
     await fillDelivery();
     submit();
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/orders/order-1?placed=1"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/en/orders/order-1?placed=1"));
     const [request, key] = api.placeOrder.mock.calls[0];
     expect(request).toMatchObject({
       expectedTotalPiastres: 123456,
@@ -156,7 +161,7 @@ describe("CheckoutForm", () => {
     expect(router.refresh).toHaveBeenCalled();
     expect(router.push).not.toHaveBeenCalled();
     submit();
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/orders/order-2?placed=1"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/en/orders/order-2?placed=1"));
     expect(api.placeOrder.mock.calls[1][1]).not.toBe(api.placeOrder.mock.calls[0][1]);
   });
 
@@ -166,6 +171,6 @@ describe("CheckoutForm", () => {
     await fillDelivery();
     submit();
     expect(await screen.findByText(en.checkout.cartChanged)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en.checkout.backToCart })).toHaveAttribute("href", "/cart");
+    expect(screen.getByRole("link", { name: en.checkout.backToCart })).toHaveAttribute("href", "/en/cart");
   });
 });

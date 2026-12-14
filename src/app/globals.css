@@ -1,31 +1,57 @@
 @import "tailwindcss";
 
 /*
- * Design tokens from ui-context.md. This is the only file that may contain raw
+ * Design tokens (ui-context.md). This is the only file that may contain raw
  * colour, size or shadow values. Components use the Tailwind utilities these
- * tokens generate (bg-brand, text-fg-muted, rounded-md, shadow-sm, text-lg...)
- * or var(--token) directly.
+ * tokens generate (bg-surface, text-fg-muted, border-border, rounded-md,
+ * shadow-md, z-(--z-dialog)…) or var(--token) directly.
  *
  * Tailwind's default palette, radii, shadows and type scale are cleared so a
  * value outside the design system cannot be used by accident.
+ *
+ * Themes: light values live in @theme; dark values override the same variables
+ * under :root[data-theme="dark"]. The theme script in the root layout sets
+ * data-theme before the first paint (no flash).
  */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-*: initial;
+  /* Brand: a deep harbour blue (trust), with an amber accent used sparingly. */
   --color-brand: #0f3d5e;
-  --color-brand-hover: #0b2e47;
+  --color-brand-hover: #0a2d46;
   --color-brand-fg: #ffffff;
-  --color-accent: #f28c28;
-  --color-bg: #f7f8fa;
+  --color-brand-soft: #e7eff6;
+  --color-accent: #d9701a;
+  --color-accent-soft: #fbeee2;
+
+  /* Surfaces, from the page up. */
+  --color-bg: #f5f7f9;
   --color-surface: #ffffff;
-  --color-surface-muted: #eef1f4;
-  --color-border: #d9dee4;
-  --color-fg: #14202b;
-  --color-fg-muted: #5b6875;
-  --color-success: #1a7f37;
-  --color-warning: #9a5b00;
-  --color-danger: #c62828;
-  --color-info: #1565c0;
-  --color-focus: #f28c28;
+  --color-surface-muted: #f0f3f6;
+  --color-surface-raised: #ffffff;
+  --color-sidebar: #fbfcfd;
+  --color-overlay: rgb(9 17 26 / 0.48);
+
+  --color-border: #e2e7ec;
+  --color-border-strong: #c9d2db;
+
+  /* Text: primary, secondary (labels, metadata), tertiary (hints, icons). */
+  --color-fg: #0f1b26;
+  --color-fg-muted: #4f5d6b;
+  --color-fg-subtle: #66737f;
+
+  /* Status: a strong colour for text and icons, a soft one for fills. */
+  --color-success: #137a43;
+  --color-success-soft: #e6f4ec;
+  --color-warning: #955800;
+  --color-warning-soft: #fcf2df;
+  --color-danger: #b8322a;
+  --color-danger-soft: #fceceb;
+  --color-info: #1b5fc6;
+  --color-info-soft: #e9f0fc;
+
+  --color-focus: #2f7fd1;
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -43,16 +69,19 @@
   --text-base--line-height: 26px;
   --text-lg: 18px;
   --text-lg--line-height: 28px;
-  --text-xl: 22px;
+  --text-xl: 21px;
   --text-xl--line-height: 30px;
-  --text-2xl: 28px;
+  --text-2xl: 26px;
   --text-2xl--line-height: 36px;
-  --text-3xl: 36px;
-  --text-3xl--line-height: 44px;
+  --text-3xl: 34px;
+  --text-3xl--line-height: 46px;
+  --text-4xl: 44px;
+  --text-4xl--line-height: 58px;
 
   --font-weight-*: initial;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
+  --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
   /*
@@ -63,52 +92,103 @@
   --spacing: 4px;
 
   --radius-*: initial;
+  --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-full: 9999px;
 
+  /* Elevation; values come from the theme below so dark surfaces get deeper shadows. */
   --shadow-*: initial;
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
-  --shadow-md: 0 4px 12px rgb(16 24 40 / 0.08);
-  --shadow-lg: 0 12px 32px rgb(16 24 40 / 0.12);
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
 
   --ease-*: initial;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   --container-max: 1200px;
+  --container-wide: 1440px;
+
+  --animate-*: initial;
+  --animate-spin: spin 0.8s linear infinite;
+  --animate-fade-in: fade-in var(--duration-base) var(--ease-out) both;
+  --animate-pop-in: pop-in var(--duration-base) var(--ease-out) both;
 }
 
 :root {
   --duration-fast: 120ms;
-  --duration-base: 200ms;
+  --duration-base: 180ms;
   /* Decorative motion: nav underlines, page entrances. */
-  --duration-slow: 360ms;
+  --duration-slow: 320ms;
   --touch-target: 44px;
   --touch-target-rider: 48px;
+
+  /* Shell sizes. */
+  --sidebar-width: 256px;
+  --sidebar-width-collapsed: 68px;
+  --topbar-height: 60px;
+
+  /* Layers, lowest first. */
+  --z-sticky: 20;
+  --z-sidebar: 30;
+  --z-topbar: 40;
+  --z-dropdown: 50;
+  --z-overlay: 60;
+  --z-dialog: 70;
+  --z-toast: 80;
+  --z-tooltip: 90;
+
+  --elevation-xs: 0 1px 1px rgb(15 27 38 / 0.04);
+  --elevation-sm: 0 1px 2px rgb(15 27 38 / 0.06), 0 1px 3px rgb(15 27 38 / 0.04);
+  --elevation-md: 0 4px 12px rgb(15 27 38 / 0.08), 0 1px 3px rgb(15 27 38 / 0.05);
+  --elevation-lg: 0 16px 40px rgb(15 27 38 / 0.16), 0 2px 6px rgb(15 27 38 / 0.06);
+
   color-scheme: light;
 }
 
-/*
- * Dark theme is phase 2. The values exist so it is a values-only change.
- * Activated by <html data-theme="dark">.
- */
+/* Dark: deep blue-grey (never pure black), softer brand for text and fills. */
 :root[data-theme="dark"] {
-  --color-brand: #5fa8d3;
-  --color-brand-hover: #86bfe0;
-  --color-brand-fg: #0b1620;
-  --color-accent: #f5a55a;
-  --color-bg: #0b1620;
-  --color-surface: #13212e;
-  --color-surface-muted: #1a2b3a;
-  --color-border: #2a3b4b;
-  --color-fg: #e8eef3;
-  --color-fg-muted: #9daab6;
-  --color-success: #4cc46f;
-  --color-warning: #f0b44c;
-  --color-danger: #ef6b6b;
-  --color-info: #64a8f0;
-  --color-focus: #f5a55a;
+  --color-brand: #6fb2e0;
+  --color-brand-hover: #92c6ea;
+  --color-brand-fg: #08131d;
+  --color-brand-soft: #15314a;
+  --color-accent: #f0a55c;
+  --color-accent-soft: #3a2a19;
+
+  --color-bg: #0b1218;
+  --color-surface: #111a23;
+  --color-surface-muted: #17222d;
+  --color-surface-raised: #1a2631;
+  --color-sidebar: #0e161e;
+  --color-overlay: rgb(2 6 10 / 0.66);
+
+  --color-border: #223140;
+  --color-border-strong: #31455a;
+
+  --color-fg: #e5ecf2;
+  --color-fg-muted: #a5b3c0;
+  --color-fg-subtle: #8796a5;
+
+  --color-success: #4fc483;
+  --color-success-soft: #12301f;
+  --color-warning: #f0b453;
+  --color-warning-soft: #33270f;
+  --color-danger: #f2786e;
+  --color-danger-soft: #3b1a19;
+  --color-info: #79acfa;
+  --color-info-soft: #142a4b;
+
+  --color-focus: #79acfa;
+
+  --elevation-xs: 0 1px 1px rgb(0 0 0 / 0.3);
+  --elevation-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --elevation-md: 0 6px 16px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.03);
+  --elevation-lg: 0 20px 48px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.04);
+
   color-scheme: dark;
 }
 
@@ -116,11 +196,12 @@
   html {
     /* In-page links (the landing navbar) glide; Next.js turns it off for route changes (data-scroll-behavior on <html>). */
     scroll-behavior: smooth;
-    scroll-padding-top: calc(var(--spacing) * 6);
+    scroll-padding-top: calc(var(--topbar-height) + var(--spacing) * 4);
     background: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -129,22 +210,50 @@
     line-height: var(--text-base--line-height);
   }
 
+  /* Headings: tighter tracking in Latin; Arabic keeps its natural spacing. */
+  h1,
+  h2,
+  h3 {
+    font-weight: var(--font-weight-semibold);
+    text-wrap: balance;
+  }
+
+  [lang="en"] h1,
+  [lang="en"] h2 {
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: var(--color-brand-soft);
+    color: var(--color-fg);
+  }
+
   :focus-visible {
-    outline: 3px solid var(--color-focus);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-fg-subtle);
   }
 
   /* Direction-aware icons (arrows, chevrons) flip in right-to-left layouts. */
   [dir="rtl"] .flip-rtl {
     transform: scaleX(-1);
   }
+
+  /* Numbers line up in tables and totals. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @layer components {
   /*
-   * Navbar links. On hover or keyboard focus the text takes the brand colour
-   * and an accent underline grows from the reading start; it leaves towards
-   * the reading end. Mirrored in right-to-left layouts.
+   * Landing navbar links. On hover or keyboard focus the text takes the brand
+   * colour and an accent underline grows from the reading start; it leaves
+   * towards the reading end. Mirrored in right-to-left layouts.
    */
   .nav-link {
     position: relative;
@@ -197,27 +306,30 @@
   .nav-link-inverse,
   .nav-link-inverse:hover,
   .nav-link-inverse:focus-visible {
-    color: var(--color-brand-fg);
+    color: #ffffff;
   }
 
   .nav-link-inverse:hover,
   .nav-link-inverse:focus-visible {
-    color: var(--color-accent);
+    color: #f6b26b;
   }
 
-  /* Sign-in backdrop: the brand colour, lit from two corners. */
+  /*
+   * Sign-in and landing backdrop: a fixed deep blue (it stays dark in both
+   * themes, so it does not follow --color-brand), lit from two corners.
+   */
   .auth-backdrop {
     background:
-      radial-gradient(120% 90% at 85% 10%, color-mix(in oklab, var(--color-accent) 28%, transparent), transparent 60%),
-      radial-gradient(90% 80% at 10% 100%, color-mix(in oklab, var(--color-info) 30%, transparent), transparent 65%),
-      linear-gradient(160deg, var(--color-brand), var(--color-brand-hover));
+      radial-gradient(120% 90% at 85% 10%, rgb(217 112 26 / 0.26), transparent 60%),
+      radial-gradient(90% 80% at 10% 100%, rgb(27 95 198 / 0.3), transparent 65%),
+      linear-gradient(160deg, #0f3d5e, #08263b);
   }
 
-  /* A fine technical grid over the sign-in backdrop, fading out towards the edges. */
+  /* A fine technical grid over the backdrop, fading out towards the edges. */
   .auth-grid {
     background-image:
-      linear-gradient(color-mix(in oklab, var(--color-brand-fg) 7%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in oklab, var(--color-brand-fg) 7%, transparent) 1px, transparent 1px);
+      linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
     background-size: calc(var(--spacing) * 10) calc(var(--spacing) * 10);
     mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black, transparent);
   }
@@ -231,6 +343,96 @@
   .rise-in {
     animation: rise-in var(--duration-slow) var(--ease-standard) both;
     animation-delay: var(--rise-delay, 0ms);
+  }
+
+  /* Native <dialog>: the backdrop and the entrance (drawers slide from the reading start). */
+  .ui-dialog::backdrop {
+    background: var(--color-overlay);
+    animation: fade-in var(--duration-base) var(--ease-out) both;
+  }
+
+  .ui-dialog[open] {
+    animation: pop-in var(--duration-base) var(--ease-out) both;
+  }
+
+  .ui-drawer[open] {
+    animation: slide-in-start var(--duration-slow) var(--ease-out) both;
+  }
+
+  [dir="rtl"] .ui-drawer[open] {
+    animation-name: slide-in-start-rtl;
+  }
+
+  /* Skeleton shimmer. */
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-surface-muted) 25%, var(--color-border) 37%, var(--color-surface-muted) 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+  }
+}
+
+/* The app shell: sidebar width follows <html data-sidebar>, set before paint. */
+@layer components {
+  .app-sidebar {
+    width: var(--sidebar-width);
+    transition: width var(--duration-slow) var(--ease-out);
+  }
+
+  :root[data-sidebar="collapsed"] .app-sidebar {
+    width: var(--sidebar-width-collapsed);
+  }
+
+  /* Labels hide when collapsed; tooltips take over (see components/ui/Tooltip). */
+  :root[data-sidebar="collapsed"] .app-sidebar .sidebar-label {
+    display: none;
+  }
+
+  :root[data-sidebar="collapsed"] .app-sidebar .sidebar-only-expanded {
+    display: none;
+  }
+
+  :root:not([data-sidebar="collapsed"]) .app-sidebar .sidebar-only-collapsed {
+    display: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@keyframes slide-in-start {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slide-in-start-rtl {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
   }
 }
 

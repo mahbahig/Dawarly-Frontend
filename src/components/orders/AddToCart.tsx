@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/i18n/Link";
+import { useLocaleRouter as useRouter } from "@/components/i18n/Link";
 import { useId, useState } from "react";
 import { Alert, Button } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";
 import { signInPath } from "@/lib/auth/next-path";
 import { formatNumber } from "@/lib/format";
-import type { Locale } from "@/lib/i18n/config";
+import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { setCartItem } from "@/lib/orders/api";
 
@@ -49,7 +49,8 @@ export function AddToCart({
       setState("added");
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) {
-        router.push(signInPath(`/parts/${partId}`));
+        // Come back to this part in the same language.
+        router.push(signInPath(localePath(locale, `/parts/${partId}`)));
         return;
       }
       setError((cause instanceof ApiError && errors[cause.code]) || errors.unknown);

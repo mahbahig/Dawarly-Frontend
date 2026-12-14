@@ -26,7 +26,7 @@ test.describe("auth", () => {
   test("an expired or fake session cookie is not enough", async ({ page, context }) => {
     await context.addCookies([{ name: "dawarly_at", value: "forged", domain: "localhost", path: "/" }]);
     await page.goto("/en/account");
-    await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
+    await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Faccount$/);
   });
 
   test("a shop owner signs in and returns to the shop page", async ({ page }) => {
@@ -115,7 +115,7 @@ test.describe("auth", () => {
     await signIn(page, BUYER);
     await expect(page.getByTestId("account-phone")).toHaveText("+201012345678");
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
-    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page).toHaveURL(/:\d+\/en$/);
     await page.goto("/en/account");
     await expect(page).toHaveURL(/\/login/);
   });
@@ -131,7 +131,7 @@ test.describe("auth", () => {
     await expect(otherPage.getByTestId("account-phone")).toBeVisible();
 
     await page.getByRole("button", { name: "Sign out on all devices" }).click();
-    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page).toHaveURL(/:\d+\/en$/);
     await otherPage.reload();
     await expect(otherPage).toHaveURL(/\/login/);
     await other.close();

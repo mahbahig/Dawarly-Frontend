@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/i18n/Link";
 import { useId, useState, type FormEvent } from "react";
 import { Alert, Button, Input } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";

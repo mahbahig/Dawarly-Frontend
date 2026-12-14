@@ -3,7 +3,8 @@ import { ApiError } from "@/lib/api/errors";
 import {
   directionOf,
   localeFromPathname,
-  negotiateLocale,
+  absoluteUrl,
+  localePath,
   languageSwitchPath,
   stripLocale,
 } from "./config";
@@ -67,19 +68,25 @@ describe("errorMessage", () => {
   });
 });
 
-describe("negotiateLocale", () => {
+describe("language URLs (Arabic clean, English under /en)", () => {
   it.each([
-    [undefined, "ar"],
-    ["", "ar"],
-    ["en-US,en;q=0.9", "en"],
-    ["ar-EG,ar;q=0.9,en;q=0.8", "ar"],
-    ["fr-FR,fr;q=0.9,en;q=0.5", "en"],
-    ["en;q=0.4,ar;q=0.8", "ar"],
-    ["de,fr", "ar"],
-    ["en;q=0", "ar"],
-    ["*", "ar"],
-  ])("%j → %s", (header, expected) => {
-    expect(negotiateLocale(header)).toBe(expected);
+    ["ar", "/", "/"],
+    ["ar", "/cart", "/cart"],
+    ["en", "/", "/en"],
+    ["en", "/cart", "/en/cart"],
+    ["en", "/search?q=x", "/en/search?q=x"],
+    ["en", "/?tab=1", "/en?tab=1"],
+    ["en", "/en/cart", "/en/cart"],
+    ["en", "/ar/cart", "/ar/cart"],
+    ["en", "https://example.com/x", "https://example.com/x"],
+  ] as const)("%s %s → %s", (locale, path, expected) => {
+    expect(localePath(locale, path)).toBe(expected);
+  });
+
+  it("builds absolute URLs for canonicals and hreflang", () => {
+    expect(absoluteUrl("ar", "/parts/1", "https://dawarly.com")).toBe("https://dawarly.com/parts/1");
+    expect(absoluteUrl("en", "/parts/1", "https://dawarly.com")).toBe("https://dawarly.com/en/parts/1");
+    expect(absoluteUrl("en", "/", "https://dawarly.com")).toBe("https://dawarly.com/en");
   });
 });
 

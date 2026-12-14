@@ -4,10 +4,10 @@ test.describe("locale routing", () => {
   // Playwright's browsers send Accept-Language: en-US unless told otherwise.
   test.use({ locale: "ar-EG" });
 
-  test("URLs carry no language: a request without a preference is served in Arabic, no redirect", async ({ request }) => {
+  test("Arabic is served at clean URLs, with no redirect and no cookie needed", async ({ request }) => {
     const res = await request.get("/", { headers: { "accept-language": "" }, maxRedirects: 0 });
     expect(res.status()).toBe(200);
-    expect(res.headers()["set-cookie"]).toContain("dawarly_locale=ar");
+    expect(await res.text()).toContain('lang="ar"');
   });
 
   test("an Arabic browser gets Arabic, right-to-left, at /", async ({ page }) => {
@@ -17,24 +17,33 @@ test.describe("locale routing", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   });
 
-  test("an English browser gets English, left-to-right, at the same URL", async ({ browser }) => {
+  test("the URL decides the language, not the browser: an English browser still gets Arabic at / (crawlers see stable pages)", async ({ browser }) => {
     const context = await browser.newContext({ locale: "en-US" });
     const page = await context.newPage();
     await page.goto("/");
     await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+    await page.goto("/en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await context.close();
   });
 
-  test("the language switch keeps the page, the URL stays clean, and the choice is remembered", async ({ page }) => {
+  test("English has its own URLs under /en, served directly (indexable)", async ({ request }) => {
+    const res = await request.get("/en/search?q=pads", { headers: { cookie: "dawarly_locale=ar" }, maxRedirects: 0 });
+    expect(res.status()).toBe(200);
+    expect(await res.text()).toContain('lang="en"');
+  });
+
+  test("the language switch moves between /x and /en/x, and the choice is remembered", async ({ page }) => {
     await page.goto("/search");
     await page.getByRole("link", { name: "Switch to English" }).click();
-    await expect(page).toHaveURL(/:\d+\/search$/);
+    await expect(page).toHaveURL(/:\d+\/en\/search$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-    // Visiting / again uses the remembered language, though the browser asks for Arabic.
+    // A clean URL now goes to its English twin, though the browser asks for Arabic.
     await page.goto("/");
+    await expect(page).toHaveURL(/:\d+\/en$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/spare parts/);
 
     await page.getByRole("link", { name: "التبديل إلى العربية" }).click();
@@ -43,11 +52,11 @@ test.describe("locale routing", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   });
 
-  test("old /en and /ar links still work: they pick the language and go to the clean URL", async ({ request }) => {
-    const res = await request.get("/en/search?q=pads", { headers: { cookie: "dawarly_locale=ar" }, maxRedirects: 0 });
+  test("/ar links pick Arabic and go to the clean URL (temporary redirect, it sets a cookie)", async ({ request }) => {
+    const res = await request.get("/ar/search?q=pads", { headers: { cookie: "dawarly_locale=en" }, maxRedirects: 0 });
     expect(res.status()).toBe(307);
     expect(res.headers()["location"]).toMatch(/\/search\?q=pads$/);
-    expect(res.headers()["set-cookie"]).toContain("dawarly_locale=en");
+    expect(res.headers()["set-cookie"]).toContain("dawarly_locale=ar");
   });
 
   test("link prefetches do not change the remembered language", async ({ request }) => {

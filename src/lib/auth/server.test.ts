@@ -5,7 +5,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (cookieJar.has(name) ? { value: cookieJar.get(name) } : undefined) }),
 }));
-vi.mock("next/navigation", () => ({
+vi.mock("next/navigation", () => ({ useParams: () => ({ locale: "en" }),
   redirect: (url: string) => {
     throw new Error(`REDIRECT ${url}`);
   },
@@ -48,7 +48,7 @@ describe("server session helpers", () => {
   it("treats a rejected cookie as signed out and redirects private pages to sign-in", async () => {
     cookieJar.set("dawarly_at", "expired");
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ code: "UNAUTHENTICATED", message: "x", requestId: "r" }), { status: 401 }));
-    await expect(requireUser("en", "/account")).rejects.toThrow("REDIRECT /login?next=%2Faccount");
+    await expect(requireUser("en", "/account")).rejects.toThrow("REDIRECT /en/login?next=%2Fen%2Faccount");
   });
 
   it("does not hide API outages as sign-outs", async () => {

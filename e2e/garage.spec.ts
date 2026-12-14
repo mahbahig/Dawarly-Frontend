@@ -71,7 +71,7 @@ test.describe("garage", () => {
     await pickCorolla(page, "2018");
     await page.goto("/en/account");
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
-    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page).toHaveURL(/:\d+\/en$/);
 
     await signInTo(page, "/en/garage", phone);
     await expect(page.getByTestId("active-vehicle")).toHaveText("Toyota Corolla 2018");

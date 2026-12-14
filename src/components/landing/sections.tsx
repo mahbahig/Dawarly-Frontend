@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/Link";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { Badge, Card, ConditionBadge, Money } from "@/components/ui";
 import type { Locale } from "@/lib/i18n/config";

@@ -1,12 +1,17 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { LocaleProvider } from "@/components/i18n/Link";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/lib/i18n/messages/en";
 import { csvHeaders, guessMapping } from "@/lib/shop/imports";
 import { ImportSourceForm } from "./ImportSourceForm";
 
+/** These tests show the English UI, so internal links and redirects carry /en. */
+const render = (ui: ReactElement) => rtlRender(<LocaleProvider locale="en">{ui}</LocaleProvider>);
+
 const router = { push: vi.fn(), refresh: vi.fn() };
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ locale: "en" }), useRouter: () => router }));
 const api = vi.hoisted(() => ({ createSource: vi.fn() }));
 vi.mock("@/lib/shop/imports", async (original) => ({ ...(await original<typeof import("@/lib/shop/imports")>()), createSource: api.createSource }));
 
@@ -66,7 +71,7 @@ describe("ImportSourceForm", () => {
     expect(await screen.findByText("Found 5 columns.")).toBeInTheDocument();
     expect(screen.getByTestId("map-price")).toHaveValue("Price");
     submit();
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/shop/o1/imports/src1"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/en/shop/o1/imports/src1"));
     expect(api.createSource).toHaveBeenCalledWith("o1", {
       name: "Main stock",
       kind: "upload",
