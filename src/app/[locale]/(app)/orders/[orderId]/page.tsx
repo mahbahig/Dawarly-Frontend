@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { Suspense } from "react";
 import { CancelSubOrder } from "@/components/orders/CancelSubOrder";
-import { OrderAutoRefresh } from "@/components/orders/OrderAutoRefresh";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { OrderStatusBadge, OrderSteps } from "@/components/orders/OrderStatusBadge";
 import { Alert, Card, ConditionBadge, Money, Spinner } from "@/components/ui";
 import { requireUser } from "@/lib/auth/server";
@@ -76,7 +76,7 @@ async function OrderContent({
       {placed && <Alert tone="success" title={t.orders.placedTitle}>{t.orders.placedBody}</Alert>}
       {live && (
         <>
-          <OrderAutoRefresh />
+          <AutoRefresh />
           <p className="text-sm text-fg-muted">{t.orders.autoUpdate}</p>
         </>
       )}

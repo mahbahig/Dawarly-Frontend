@@ -10,7 +10,7 @@ import { cx } from "@/lib/cx";
 
 export const VERIFICATION_TONE = { pending: "warning", verified: "success", rejected: "danger", suspended: "danger" } as const;
 
-export type ShopSection = "overview" | "offers";
+export type ShopSection = "overview" | "offers" | "imports";
 
 /**
  * Checks the session and the membership, then frames a shop page: shop name,
@@ -41,6 +41,7 @@ export function ShopFrame({
   const links: Array<{ key: ShopSection; href: string; label: string }> = [
     { key: "overview", href: `/shop/${shop.id}`, label: t.shop.nav.overview },
     { key: "offers", href: `/shop/${shop.id}/offers`, label: t.shop.nav.offers },
+    { key: "imports", href: `/shop/${shop.id}/imports`, label: t.imports.navLabel },
   ];
   return (
     <div className="grid gap-6 md:grid-cols-[13rem_1fr]">

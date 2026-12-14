@@ -1,6 +1,6 @@
 # F8: Shop dashboard: verification, offers, stock import
 
-**Status:** In progress (part 1: dashboard and offers) · **Repo:** Frontend · **Depends on:** F4, Backend B8, B9
+**Status:** In progress (parts 1 and 2: dashboard, offers, stock import; staff next) · **Repo:** Frontend · **Depends on:** F4, Backend B8, B9
 
 ## Summary
 
@@ -28,7 +28,22 @@ Built in part 1 (2026-12-14):
 - **Photos** (`POST …/photos` multipart, `DELETE …/photos/:id`): JPEG, PNG or WebP up to 8 MB (checked here too, to answer sooner); used and refurbished parts need one to be shown.
 - **Access.** Pages of a shop the person is not in show the not-found page (status 200 with `noindex`, as elsewhere). The new-offer page is not found for staff without `offers.write`, and edit controls are hidden for them; the API enforces both.
 
-Still to build: stock import (upload, Google Sheet, mapping, runs with per-row errors), staff management, document upload (needs the Backend first).
+Built in part 2 (2026-12-14):
+
+- **Stock import** `/shop/:orgId/imports` (Backend B9). Sources are listed with their kind, last import, and whether they are paused.
+- **New source** `/imports/new` (`POST …/sync-sources`).
+  - Name, kind (upload a file, or a Google Sheet link, checked to be docs.google.com), branch, and the condition to use when the file does not say.
+  - Columns are mapped once: each field gets the header from the shop's first row. For CSV files the headers are read in the browser (first 64 KB; quotes, BOM, comma, semicolon or tab), and likely columns are pre-filled from English and Arabic names. Excel headers are typed, because reading XLSX in the browser would need a new library.
+  - The four required fields, and one column per field, are checked before sending.
+- **A source** `/imports/:sourceId`.
+  - Upload a CSV or XLSX (up to 5 MB, checked here too), or "Read the sheet now" for sheets; pause and resume.
+  - Its imports: status, trigger, file, and new, updated and error counts, or why it failed. The page re-reads itself every 3 seconds while an import is waiting or running.
+- **A run** `/imports/runs/:runId`.
+  - All eight counts.
+  - The failure, in words, for every code the API sends (file too large, missing columns, too many errors so nothing changed, sheet not shared, …).
+  - **Errors row by row**: line, field (with the shop's column header), and the problem in words. If there are more than 200, it says how many are shown.
+
+Still to build: staff management; document upload (needs a Backend endpoint first).
 
 ## Plan
 
@@ -39,7 +54,7 @@ Still to build: stock import (upload, Google Sheet, mapping, runs with per-row e
 ## Acceptance criteria
 
 - [x] Unverified shops see why they cannot publish. (Overview, and the blockers on every offer.)
-- [ ] Import errors are shown per row.
+- [x] Import errors are shown per row. (Run page: line, column, problem.)
 - [x] Shop A can never open shop B's pages (404). (Not-found page; status 200 as with Cache Components elsewhere.)
 
 ## Tests

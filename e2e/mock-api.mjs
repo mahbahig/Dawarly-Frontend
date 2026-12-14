@@ -180,6 +180,61 @@ function offerFields(body, existing = {}) {
   };
 }
 
+// Stock import (B9): sources and runs per owner phone. An upload is read here
+// (CSV only) with the source's mapping; the run is "queued" until it is next read.
+const sources = new Map(); // phone -> sources
+const runs = new Map(); // phone -> runs
+let importSeq = 0;
+
+function fileFromMultipart(raw) {
+  const start = raw.indexOf("\r\n\r\n", raw.indexOf('name="file"'));
+  if (start < 0) return null;
+  const nameMatch = /filename="([^"]*)"/.exec(raw);
+  const body = raw.slice(start + 4);
+  return { name: nameMatch?.[1] ?? null, text: body.slice(0, body.lastIndexOf("\r\n--")) };
+}
+
+function importCsv(source, text) {
+  const counts = { rowsRead: 0, created: 0, updated: 0, unchanged: 0, zeroed: 0, matched: 0, unmatched: 0, errors: 0 };
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim() !== "");
+  if (lines.length === 0) return { counts, errors: [], failure: { code: "EMPTY_FILE", details: {} } };
+  const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+  const column = (field) => (source.mapping[field] ? headers.indexOf(source.mapping[field].toLowerCase()) : -1);
+  const missing = ["sku", "name", "price", "quantity"].filter((f) => column(f) < 0);
+  if (missing.length) return { counts, errors: [], failure: { code: "MISSING_COLUMNS", details: { missing } } };
+  const errors = [];
+  const seen = new Set();
+  lines.slice(1).forEach((line, i) => {
+    const cells = line.split(",").map((c) => c.trim());
+    const cell = (field) => cells[column(field)] ?? "";
+    counts.rowsRead += 1;
+    const n = i + 2;
+    let problem = null;
+    for (const field of ["sku", "name", "price", "quantity"]) if (!problem && !cell(field)) problem = { field, problem: "required" };
+    if (!problem && !/^\d+(\.\d{1,2})?$/.test(cell("price"))) problem = { field: "price", problem: "invalid_price" };
+    if (!problem && !/^\d+$/.test(cell("quantity"))) problem = { field: "quantity", problem: "invalid_quantity" };
+    if (!problem && seen.has(cell("sku"))) problem = { field: "sku", problem: "duplicate_sku" };
+    seen.add(cell("sku"));
+    if (problem) errors.push({ line: n, ...problem });
+    else counts.created += 1;
+  });
+  counts.errors = errors.length;
+  counts.unmatched = counts.created;
+  if (counts.rowsRead > 0 && errors.length / counts.rowsRead > 0.2) {
+    return { counts: { ...counts, created: 0, unmatched: 0 }, errors, failure: { code: "TOO_MANY_ERRORS", details: {} } };
+  }
+  return { counts, errors, failure: null };
+}
+
+/** Runs are "queued" when made and finish the first time they are read again. */
+function settle(run) {
+  if (run.status === "queued") run.status = run.failure ? "failed" : "succeeded";
+  if (run.status !== "queued") run.finishedAt ??= new Date().toISOString();
+  return run;
+}
+/** A run as the API returns it: no owner key; the row errors only on the detailed view. */
+const runView = (run, detailed) => Object.fromEntries(Object.entries(run).filter(([key]) => key !== "phone" && (detailed || key !== "errors")));
+
 const publicOrder = (order) => Object.fromEntries(Object.entries(order).filter(([key]) => key !== "phone"));
 // A 1x1 PNG.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -397,6 +452,55 @@ createServer(async (req, res) => {
     const [, , , orgId, area, offerId, sub, photoId] = url.pathname.split("/");
     if (orgId !== "o1" || !phone.endsWith("1111")) return send(res, 404, error("NOT_FOUND"));
     if (route === "GET /v1/orgs/o1/branches") return send(res, 200, { items: BRANCHES });
+    if (area === "sync-sources" || area === "sync-runs") {
+      const mine = sources.get(phone) ?? [];
+      sources.set(phone, mine);
+      const myRuns = runs.get(phone) ?? [];
+      runs.set(phone, myRuns);
+      if (area === "sync-runs" && req.method === "GET") {
+        const run = myRuns.find((r) => r.id === offerId);
+        return run ? send(res, 200, { run: runView(settle(run), true) }) : send(res, 404, error("NOT_FOUND"));
+      }
+      const sourceId = offerId;
+      if (!sourceId && req.method === "GET") return send(res, 200, { items: mine });
+      if (!sourceId && req.method === "POST") {
+        const m = body.mapping ?? {};
+        if (typeof body.name !== "string" || body.name.trim().length < 2 || !m.sku || !m.name || !m.price || !m.quantity) return send(res, 400, error("VALIDATION_FAILED"));
+        if (body.kind === "google_sheet" && !/^https:\/\/docs\.google\.com\/spreadsheets\/d\//.test(body.sheetUrl ?? "")) return send(res, 400, error("VALIDATION_FAILED"));
+        const source = {
+          id: uuid(7000 + ++importSeq), kind: body.kind, name: body.name.trim(), branchId: body.branchId, sheetUrl: body.sheetUrl ?? null,
+          mapping: { partNumber: null, brand: null, condition: null, notes: null, ...m }, defaultCondition: body.defaultCondition ?? "new",
+          isActive: true, lastRunAt: null, createdAt: new Date().toISOString(),
+        };
+        mine.push(source);
+        return send(res, 201, { source });
+      }
+      const source = mine.find((s) => s.id === sourceId);
+      if (!source) return send(res, 404, error("NOT_FOUND"));
+      if (!sub && req.method === "GET") return send(res, 200, { source });
+      if (!sub && req.method === "PATCH") {
+        if (typeof body.isActive === "boolean") source.isActive = body.isActive;
+        return send(res, 200, { source });
+      }
+      if (sub === "runs" && req.method === "GET") {
+        return send(res, 200, { items: myRuns.filter((r) => r.sourceId === source.id).reverse().map((r) => runView(settle(r), false)), nextCursor: null });
+      }
+      if ((sub === "uploads" || sub === "sync") && req.method === "POST") {
+        if (!source.isActive) return send(res, 409, error("SYNC_SOURCE_INACTIVE"));
+        if ((sub === "uploads") !== (source.kind === "upload")) return send(res, 409, error("SYNC_SOURCE_KIND"));
+        const file = sub === "uploads" ? fileFromMultipart(raw) : { name: null, text: "" };
+        if (sub === "uploads" && !file) return send(res, 400, error("UNSUPPORTED_FILE"));
+        const result = sub === "uploads" ? importCsv(source, file.text) : { counts: { rowsRead: 0, created: 0, updated: 0, unchanged: 0, zeroed: 0, matched: 0, unmatched: 0, errors: 0 }, errors: [], failure: { code: "DOWNLOAD_FAILED", details: {} } };
+        const now = new Date().toISOString();
+        const run = {
+          id: uuid(7500 + ++importSeq), phone, sourceId: source.id, trigger: sub === "uploads" ? "upload" : "manual", status: "queued",
+          file: file.name ? { name: file.name, bytes: file.text.length } : null, ...result, createdAt: now, finishedAt: null,
+        };
+        myRuns.push(run);
+        source.lastRunAt = now;
+        return send(res, 202, { run: runView(run, false) });
+      }
+    }
     if (area === "offers") {
       const list = shopOffers.get(phone) ?? [];
       shopOffers.set(phone, list);

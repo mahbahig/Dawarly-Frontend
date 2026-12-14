@@ -84,6 +84,7 @@ Browser ──► Next.js (Server Components / Route Handlers) ──► NestJS 
 - **Permissions.** The membership's `permissions` only hide controls; every write goes to the API, which checks them again.
 - **Data.** `src/lib/shop/`: schemas, browser calls (`api.ts`; uploads send `FormData`, which `apiRequest` passes through as multipart), and server reads (`server.ts`, per request).
 - **Prices typed by shops.** `poundsToPiastres` turns what a shop typed into whole piastres; the API checks the range. This is input parsing, not a total.
+- **Stock import.** `src/lib/shop/imports.ts`: schemas, browser calls, and `csvHeaders` and `guessMapping` for the mapping step (CSV only; no XLSX library in the browser). Run pages poll with `AutoRefresh` (`src/components/AutoRefresh.tsx`, shared with order pages) while a run is waiting or running.
 
 ## Language (no locale in the URL)
 
