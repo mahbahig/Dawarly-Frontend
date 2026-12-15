@@ -93,7 +93,7 @@ describe("SignInFlow", () => {
     await logIn();
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/shop"), { timeout: 3000 });
     expect(refresh).toHaveBeenCalled();
-    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/login", "/admin/me"]);
+    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/login"]);
     expect(calls[1].body).toEqual({ phone: "+201012345678", password: "my-secret-pass" });
   });
 
@@ -151,7 +151,7 @@ describe("SignInFlow", () => {
     await userEvent.type(screen.getByLabelText(/^New password/), "brand-new-pass");
     await userEvent.click(screen.getByRole("button", { name: en.auth.setup.signup.submit }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"), { timeout: 3000 });
-    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/otp/request", "/auth/password/setup", "/admin/me"]);
+    expect(calls.map((c) => c.path)).toEqual(["/auth/refresh", "/auth/otp/request", "/auth/password/setup"]);
     expect(calls[1].body).toEqual({ phone: "+201012345678", locale: "en" });
     expect(calls[2].body).toEqual({ phone: "+201012345678", code: "123456", password: "brand-new-pass" });
   });
@@ -220,12 +220,11 @@ describe("SignInFlow", () => {
     expect(screen.getByLabelText(/^Password/)).toBeInTheDocument();
   });
 
-  it("an admin gives the two-step code on this page before going on", async () => {
+  it("an admin gives the two-step code on this page: no session before it", async () => {
     const calls = api({
       "/auth/refresh": [signedOut],
-      "/auth/login": [{ status: 200, body: { user, isNewUser: false } }],
-      "/admin/me": [{ status: 200, body: { role: "super_admin", twoFactorEnabled: true, sessionVerified: false } }],
-      "/admin/2fa/verify": [err(400, "TWO_FACTOR_INVALID"), { status: 200, body: { role: "super_admin", twoFactorEnabled: true, sessionVerified: true } }],
+      "/auth/login": [{ status: 200, body: { twoFactor: { setup: false } } }],
+      "/auth/2fa/complete": [err(400, "TWO_FACTOR_INVALID"), { status: 200, body: { user, isNewUser: false } }],
     });
     renderFlow();
     await logIn();
@@ -239,7 +238,22 @@ describe("SignInFlow", () => {
     await userEvent.type(code, "١٢٣٤٥٦");
     await userEvent.click(screen.getByRole("button", { name: en.controlPlane.twoFactor.verify }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"), { timeout: 3000 });
-    expect(calls.filter((c) => c.path === "/admin/2fa/verify").map((c) => c.body)).toEqual([{ code: "000000" }, { code: "123456" }]);
+    expect(calls.filter((c) => c.path === "/auth/2fa/complete").map((c) => c.body)).toEqual([{ code: "000000" }, { code: "123456" }]);
+  });
+
+  it("an expired second step goes back to the phone and password", async () => {
+    api({
+      "/auth/refresh": [signedOut],
+      "/auth/login": [{ status: 200, body: { twoFactor: { setup: false } } }],
+      "/auth/2fa/complete": [err(401, "SECOND_STEP_EXPIRED")],
+    });
+    renderFlow();
+    await logIn();
+    await userEvent.type(await screen.findByLabelText(/^App code/), "123456");
+    await userEvent.click(screen.getByRole("button", { name: en.controlPlane.twoFactor.verify }));
+    expect(await screen.findByText(en.errors.SECOND_STEP_EXPIRED)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Mobile number/)).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
   });
 
 });

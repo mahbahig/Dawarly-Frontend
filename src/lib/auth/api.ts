@@ -4,9 +4,11 @@ import { ApiError } from "@/lib/api/errors";
 import type { Locale } from "@/lib/i18n/config";
 import {
   OtpRequestResponseSchema,
+  SignInAnswerSchema,
   SignInResponseSchema,
   UserResponseSchema,
   type OtpRequestResponse,
+  type SignInAnswer,
   type User,
 } from "./schemas";
 
@@ -20,15 +22,24 @@ export function requestOtp(phone: string, locale: Locale): Promise<OtpRequestRes
   return apiRequest({ method: "POST", path: "/auth/otp/request", body: { phone, locale }, schema: OtpRequestResponseSchema });
 }
 
-/** Phone and password. The API answers INVALID_CREDENTIALS for any wrong pair. */
-export async function loginWithPassword(phone: string, password: string): Promise<User> {
-  const result = await apiRequest({ method: "POST", path: "/auth/login", body: { phone, password }, schema: SignInResponseSchema });
-  return result.user;
+/** Phone and password. The API answers INVALID_CREDENTIALS for any wrong pair; admins get the second step instead of a session. */
+export function loginWithPassword(phone: string, password: string): Promise<SignInAnswer> {
+  return apiRequest({ method: "POST", path: "/auth/login", body: { phone, password }, schema: SignInAnswerSchema });
 }
 
 /** Sign-up and "forgot password": a code from requestOtp proves the phone, then the password is set and a session starts. */
-export async function setPasswordWithCode(phone: string, code: string, password: string): Promise<{ user: User; isNewUser: boolean }> {
-  return apiRequest({ method: "POST", path: "/auth/password/setup", body: { phone, code, password }, schema: SignInResponseSchema });
+export async function setPasswordWithCode(phone: string, code: string, password: string): Promise<SignInAnswer> {
+  return apiRequest({ method: "POST", path: "/auth/password/setup", body: { phone, code, password }, schema: SignInAnswerSchema });
+}
+
+/** An admin's second step at sign-in (no session yet): the secret for the authenticator app, first time only. */
+export function startSignInTwoFactorSetup(): Promise<{ secret: string; otpauthUri: string }> {
+  return apiRequest({ method: "POST", path: "/auth/2fa/setup", schema: z.object({ secret: z.string(), otpauthUri: z.string() }) });
+}
+
+/** The authenticator code: the session starts now (cookies set by the API). */
+export async function completeSignInTwoFactor(code: string): Promise<void> {
+  await apiRequest({ method: "POST", path: "/auth/2fa/complete", body: { code }, schema: SignInResponseSchema });
 }
 
 /** Rotates the session with the refresh cookie. Resolves to null when there is no valid session. */

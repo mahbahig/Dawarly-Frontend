@@ -115,6 +115,7 @@ const priceFor = new Map(); // phone + offerId -> price, set by a test for that 
 const feeds = new Map(); // phone -> notifications (B16), newest last
 const adminTwoFactor = new Map(); // admin phone -> { role, enabled, verified: Map(token -> verified at), grantedAt }
 const tickets = []; // support tickets (platform Phase 3), every creator's
+const challenges = new Map(); // admin sign-in second step: token -> { phone, isNewUser }
 let ticketSeq = 0;
 const FEE = 3000;
 let orderSeq = 0;
@@ -829,13 +830,42 @@ createServer(async (req, res) => {
     }
   }
 
-  function startSession(res, phone, isNewUser) {
+  function startSession(res, phone, isNewUser, extraCookies = []) {
+    // Admins (phones ending 9999 or 8888, or granted): no session yet, the second step first (as the API).
+    const isAdmin = adminTwoFactor.has(phone) || phone.endsWith("9999") || phone.endsWith("8888");
+    if (isAdmin && !extraCookies.length) {
+      if (!adminTwoFactor.has(phone)) {
+        adminTwoFactor.set(phone, { role: phone.endsWith("8888") ? "super_admin" : "admin", enabled: false, verified: new Map(), grantedAt: "2026-12-14T00:00:00.000Z" });
+      }
+      const challenge = `ch-${Math.random().toString(36).slice(2)}`;
+      challenges.set(challenge, { phone, isNewUser });
+      return send(res, 200, { twoFactor: { setup: !adminTwoFactor.get(phone).enabled } }, {
+        "Set-Cookie": [`dawarly_2fa=${challenge}; Path=/v1/auth/2fa; HttpOnly; SameSite=Lax; Max-Age=300`],
+      });
+    }
     const issued = `tok-${Math.random().toString(36).slice(2)}`;
     sessions.set(issued, phone);
     sessionInfo.set(issued, { id: uuid(60000 + sessionInfo.size), createdAt: new Date().toISOString(), userAgent: req.headers["user-agent"] ?? null });
+    if (isAdmin) adminTwoFactor.get(phone).verified.set(issued, Date.now());
     return send(res, 200, { user: user(phone), isNewUser }, {
-      "Set-Cookie": [`dawarly_at=${issued}; Path=/; HttpOnly; SameSite=Lax`],
+      "Set-Cookie": [`dawarly_at=${issued}; Path=/; HttpOnly; SameSite=Lax`, ...extraCookies],
     });
+  }
+
+  // The admin second step (no session yet; the challenge cookie only).
+  if (route === "POST /v1/auth/2fa/setup" || route === "POST /v1/auth/2fa/complete") {
+    const challengeToken = cookies(req).dawarly_2fa;
+    const challenge = challengeToken && challenges.get(challengeToken);
+    if (!challenge) return send(res, 401, error("SECOND_STEP_EXPIRED"));
+    const state = adminTwoFactor.get(challenge.phone);
+    if (route === "POST /v1/auth/2fa/setup") {
+      if (state.enabled) return send(res, 409, error("TWO_FACTOR_ALREADY_ENABLED"));
+      return send(res, 200, { secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", otpauthUri: "otpauth://totp/Dawarly:admin?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Dawarly" });
+    }
+    if (body.code !== "123456") return send(res, 400, error("TWO_FACTOR_INVALID"));
+    state.enabled = true;
+    challenges.delete(challengeToken);
+    return startSession(res, challenge.phone, challenge.isNewUser, ["dawarly_2fa=; Path=/v1/auth/2fa; Max-Age=0; HttpOnly; SameSite=Lax"]);
   }
 
   switch (route) {

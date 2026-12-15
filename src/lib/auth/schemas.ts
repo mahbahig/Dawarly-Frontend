@@ -17,6 +17,9 @@ export const OtpRequestResponseSchema = z.object({
 export type OtpRequestResponse = z.infer<typeof OtpRequestResponseSchema>;
 
 export const SignInResponseSchema = z.object({ user: UserSchema, isNewUser: z.boolean() });
+/** What a sign-in answers: signed in, or (platform admins) the second step is due; no session exists yet then. */
+export const SignInAnswerSchema = z.union([SignInResponseSchema, z.object({ twoFactor: z.object({ setup: z.boolean() }) })]);
+export type SignInAnswer = z.infer<typeof SignInAnswerSchema>;
 export const UserResponseSchema = z.object({ user: UserSchema });
 
 export const MEMBER_ROLES = ["owner", "manager", "staff"] as const;

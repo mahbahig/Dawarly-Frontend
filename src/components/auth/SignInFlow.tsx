@@ -5,8 +5,8 @@ import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
 import { Alert, Button, Input, OtpInput, Spinner } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";
 import { loginWithPassword, refreshSession, requestOtp, setPasswordWithCode } from "@/lib/auth/api";
+import type { SignInAnswer } from "@/lib/auth/schemas";
 import { safeNextPath } from "@/lib/auth/next-path";
-import { getMyAdminStatus } from "@/lib/admin/api";
 import { TwoFactorGate } from "@/components/admin/TwoFactorGate";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
@@ -143,17 +143,11 @@ export function SignInFlow({
     if (checkedRef.current) return;
     checkedRef.current = true;
     refreshSession()
-      .then(async (user) => {
+      .then((user) => {
         if (!user) return setStep("login");
-        // Already signed in: admins without their second step in this session give it here first.
-        const admin = await getMyAdminStatus().catch(() => null);
-        if (admin && !admin.sessionVerified) {
-          setAdminTwoFactorEnabled(admin.twoFactorEnabled);
-          setStep("admin-2fa");
-        } else {
-          router.replace(next);
-          router.refresh();
-        }
+        // A session exists only after every step (admins included), so a signed-in visitor goes on.
+        router.replace(next);
+        router.refresh();
       })
       .catch(() => setStep("login"));
   }, [next, router]);
@@ -183,14 +177,14 @@ export function SignInFlow({
   }
 
   /**
-   * Signed in. Admins who have not passed their second step in this session
-   * stay on this page for it (setup with a QR code, or the code); everyone
-   * else goes on. The API enforces 2FA on admin routes either way.
+   * After the first step. Members are signed in: go on. Platform admins have
+   * no session yet (the API answered `twoFactor`): their second step comes
+   * here, on this page; reloading now leaves no session, so it starts again
+   * from the phone and password.
    */
-  async function finish() {
-    const admin = await getMyAdminStatus().catch(() => null);
-    if (admin && !admin.sessionVerified) {
-      setAdminTwoFactorEnabled(admin.twoFactorEnabled);
+  function finish(answer: SignInAnswer) {
+    if ("twoFactor" in answer) {
+      setAdminTwoFactorEnabled(!answer.twoFactor.setup);
       setBusy(false);
       goTo("admin-2fa");
       return;
@@ -213,8 +207,7 @@ export function SignInFlow({
     setNotice(null);
     setBusy(true);
     try {
-      await loginWithPassword(target, password);
-      await finish();
+      finish(await loginWithPassword(target, password));
     } catch (error) {
       setBusy(false);
       setFormError(messageFor(error));
@@ -272,8 +265,7 @@ export function SignInFlow({
     setNotice(null);
     setBusy(true);
     try {
-      await setPasswordWithCode(phone, code, password);
-      await finish();
+      finish(await setPasswordWithCode(phone, code, password));
     } catch (error) {
       setBusy(false);
       if (error instanceof ApiError && error.code === "OTP_INVALID") {
@@ -316,7 +308,18 @@ export function SignInFlow({
       {notice && <Alert tone="success" title={notice} />}
 
       {step === "admin-2fa" && (
-        <TwoFactorGate text={twoFactor.text} errors={twoFactor.errors} enabled={adminTwoFactorEnabled} bare onVerified={go} />
+        <TwoFactorGate
+          text={twoFactor.text}
+          errors={twoFactor.errors}
+          enabled={adminTwoFactorEnabled}
+          bare
+          signIn
+          onVerified={go}
+          onExpired={() => {
+            goTo("login");
+            setFormError(errors.SECOND_STEP_EXPIRED ?? errors.unknown);
+          }}
+        />
       )}
 
       {step === "login" && (

@@ -1047,6 +1047,7 @@ export const en: Messages = {
     TICKET_NOT_ELIGIBLE: "Shop accounts get help from their Dawarly account manager.",
     TICKET_LIMIT: "You have too many open requests. Wait for one to be answered.",
     TICKET_STATUS: "This request's status does not allow that.",
+    SECOND_STEP_EXPIRED: "Your sign-in took too long or was already used. Sign in again.",
     INTERNAL_ERROR: "Something went wrong. Try again.",
     NETWORK_ERROR: "Could not connect. Check your internet and try again.",
     INVALID_RESPONSE: "Something unexpected happened. Try again.",

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Alert, Button, OtpInput, QrCode } from "@/components/ui";
 import { enableTwoFactor, startTwoFactorSetup, verifyTwoFactor } from "@/lib/admin/api";
+import { completeSignInTwoFactor, startSignInTwoFactorSetup } from "@/lib/auth/api";
 import { ApiError } from "@/lib/api/errors";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { toAsciiDigits } from "@/lib/phone";
@@ -23,13 +24,19 @@ export function TwoFactorGate({
   errors,
   enabled,
   bare = false,
+  signIn = false,
   onVerified,
+  onExpired,
 }: {
   text: Messages["controlPlane"]["twoFactor"];
   errors: Messages["errors"];
   enabled: boolean;
   bare?: boolean;
+  /** At sign-in: no session yet; the API's second-step routes, authenticated by the challenge cookie. */
+  signIn?: boolean;
   onVerified?: () => void;
+  /** At sign-in: the challenge expired (or was used): start again from the phone and password. */
+  onExpired?: () => void;
 }) {
   const router = useRouter();
   const [secret, setSecret] = useState<{ secret: string; otpauthUri: string } | null>(null);
@@ -37,13 +44,16 @@ export function TwoFactorGate({
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | undefined>();
 
-  const fail = (cause: unknown) => setError((cause instanceof ApiError && errors[cause.code as keyof Messages["errors"]]) || errors.unknown);
+  const fail = (cause: unknown) => {
+    if (signIn && onExpired && cause instanceof ApiError && cause.code === "SECOND_STEP_EXPIRED") return onExpired();
+    setError((cause instanceof ApiError && errors[cause.code as keyof Messages["errors"]]) || errors.unknown);
+  };
 
   async function start() {
     setBusy(true);
     setError(null);
     try {
-      setSecret(await startTwoFactorSetup());
+      setSecret(await (signIn ? startSignInTwoFactorSetup() : startTwoFactorSetup()));
     } catch (cause) {
       fail(cause);
     } finally {
@@ -62,7 +72,7 @@ export function TwoFactorGate({
     setBusy(true);
     setError(null);
     try {
-      await (enabled ? verifyTwoFactor(code) : enableTwoFactor(code));
+      await (signIn ? completeSignInTwoFactor(code) : enabled ? verifyTwoFactor(code) : enableTwoFactor(code));
       if (onVerified) onVerified();
       else router.refresh();
     } catch (cause) {

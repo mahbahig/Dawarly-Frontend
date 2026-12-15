@@ -3,8 +3,8 @@ import { seriousViolations } from "./a11y";
 import { setLanguage } from "./lang";
 
 // Profile and security against e2e/mock-api.mjs (sessions are the mock's sign-ins).
-let counter = 0;
-const newPhone = () => `0109${String((Date.now() + ++counter * 31) % 1e7).padStart(7, "0")}`;
+// Random per test (the clock alone let parallel projects pick the same number and share sessions).
+const newPhone = () => `0109${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
 
 async function signIn(page: Page, phone: string, next: string, password = "secret-pass") {
   await setLanguage(page, "en");

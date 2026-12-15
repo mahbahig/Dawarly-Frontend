@@ -19,11 +19,16 @@ describe("auth api", () => {
   it("loginWithPassword sends credentials so the API can set its cookies", async () => {
     const fetchMock = vi.fn(async () => json(200, { user, isNewUser: false }));
     vi.stubGlobal("fetch", fetchMock);
-    await expect(loginWithPassword("+201012345678", "secret-pass")).resolves.toEqual(user);
+    await expect(loginWithPassword("+201012345678", "secret-pass")).resolves.toEqual({ user, isNewUser: false });
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.test/v1/auth/login");
     expect(init.credentials).toBe("include");
     expect(JSON.parse(String(init.body))).toEqual({ phone: "+201012345678", password: "secret-pass" });
+  });
+
+  it("loginWithPassword passes on the second-step answer of an admin (no session yet)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json(200, { twoFactor: { setup: false } })));
+    await expect(loginWithPassword("+201012345678", "secret-pass")).resolves.toEqual({ twoFactor: { setup: false } });
   });
 
   it("setPasswordWithCode sends the phone, code and new password", async () => {
