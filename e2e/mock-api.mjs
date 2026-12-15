@@ -161,6 +161,10 @@ function cartView(phone) {
 // so tests running in parallel never see each other's offers.
 const OWNER_PERMISSIONS = ["branches.read", "members.manage", "members.read", "offers.read", "offers.write", "org.read", "orders.manage", "orders.read"];
 const members = new Map(); // owner phone -> members of their copy of "o1"
+const shopOrders = new Map(); // owner phone -> sub-orders of their copy of "o1" (F9), seeded by a test control
+const shopJobs = new Map(); // owner phone -> delivery jobs of those sub-orders
+let shopOrderSeq = 0;
+const SHOP_CLOSE_REASONS = ["out_of_stock", "damaged", "price_error", "other"];
 const BRANCHES = [{ id: uuid(60), name: "Main", area: "Sidi Gaber", isActive: true }];
 const shopOffers = new Map(); // phone -> offers
 let offerSeq = 0;
@@ -394,6 +398,40 @@ createServer(async (req, res) => {
     return send(res, 204);
   }
 
+  // A pending sub-order for one owner's copy of "o1" (F9), like a buyer's checkout would make.
+  if (route === "POST /__test/shop-orders") {
+    const list = shopOrders.get(body.phone) ?? [];
+    shopOrders.set(body.phone, list);
+    const n = ++shopOrderSeq;
+    const sub = {
+      id: uuid(12000 + n), orderId: uuid(11000 + n), branch: { id: BRANCHES[0].id, area: BRANCHES[0].area }, status: "pending_shop",
+      totals: { itemsPiastres: 84_000, commissionPiastres: 0 }, closed: null,
+      lines: [{ id: uuid(13000 + n), offerId: uuid(8001), partId: null, title: body.title ?? "Front brake pads", condition: "new", warrantyDays: 30, unitPricePiastres: 42_000, quantity: 2, totalPiastres: 84_000 }],
+      createdAt: new Date().toISOString(), confirmedAt: null,
+    };
+    list.unshift(sub);
+    return send(res, 201, { subOrder: sub });
+  }
+  // Move a sub-order's delivery along (a rider accepted, or a refused part is coming back).
+  if ((match = route.match(/^POST \/__test\/shop-orders\/([^/]+)\/job$/))) {
+    const jobs = shopJobs.get(body.phone) ?? [];
+    shopJobs.set(body.phone, jobs);
+    const sub = (shopOrders.get(body.phone) ?? []).find((s) => s.id === match[1]);
+    if (body.kind === "return" && sub) sub.status = "returned";
+    else if (sub && body.status === "assigned") sub.status = "dispatched";
+    const job = jobs.find((j) => j.subOrderId === match[1] && j.kind === body.kind);
+    const next = {
+      id: job?.id ?? uuid(14000 + ++shopOrderSeq), kind: body.kind, status: body.status, subOrderId: match[1],
+      rider: body.status === "searching" ? null : { id: uuid(15000), vehicleType: "motorcycle" },
+      itemsPiastres: sub?.totals.itemsPiastres ?? 0,
+      pickupCode: body.kind === "delivery" && body.status === "assigned" ? "731406" : null,
+      createdAt: new Date().toISOString(),
+    };
+    if (job) Object.assign(job, next);
+    else jobs.unshift(next);
+    return send(res, 204);
+  }
+
   // Cart, checkout and orders (B11).
   if (url.pathname.startsWith("/v1/me/cart") || url.pathname === "/v1/me/checkout" || url.pathname.startsWith("/v1/me/orders")) {
     if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
@@ -473,7 +511,44 @@ createServer(async (req, res) => {
     const [, , , orgId, area, offerId, sub, photoId] = url.pathname.split("/");
     if (orgId !== "o1" || !phone.endsWith("1111")) return send(res, 404, error("NOT_FOUND"));
     if (route === "GET /v1/orgs/o1/branches") return send(res, 200, { items: BRANCHES });
-    if (route === "GET /v1/orgs/o1/sub-orders") return send(res, 200, { items: [], nextCursor: null });
+    // Incoming orders (B11) and their deliveries (B13), per owner phone.
+    if (area === "sub-orders") {
+      const list = shopOrders.get(phone) ?? [];
+      const status = url.searchParams.get("status");
+      if (route === "GET /v1/orgs/o1/sub-orders") return send(res, 200, { items: list.filter((s) => !status || s.status === status), nextCursor: null });
+      const subOrder = list.find((s) => s.id === offerId);
+      if (!subOrder) return send(res, 404, error("NOT_FOUND"));
+      if (req.method === "GET" && !sub) return send(res, 200, { subOrder });
+      if (req.method === "POST" && sub === "confirm") {
+        if (subOrder.status === "confirmed") return send(res, 200, { subOrder }); // idempotent, like the API
+        if (subOrder.status !== "pending_shop") return send(res, 409, error("ORDER_STATUS_CONFLICT"));
+        Object.assign(subOrder, { status: "confirmed", confirmedAt: new Date().toISOString() });
+        const jobs = shopJobs.get(phone) ?? [];
+        shopJobs.set(phone, jobs);
+        jobs.unshift({ id: uuid(14000 + ++shopOrderSeq), kind: "delivery", status: "searching", subOrderId: subOrder.id, rider: null, itemsPiastres: subOrder.totals.itemsPiastres, pickupCode: null, createdAt: new Date().toISOString() });
+        return send(res, 200, { subOrder });
+      }
+      if (req.method === "POST" && (sub === "reject" || sub === "cancel")) {
+        if (!SHOP_CLOSE_REASONS.includes(body.reason)) return send(res, 400, error("VALIDATION_FAILED"));
+        if (subOrder.status !== (sub === "reject" ? "pending_shop" : "confirmed")) return send(res, 409, error("ORDER_STATUS_CONFLICT"));
+        Object.assign(subOrder, { status: sub === "reject" ? "rejected" : "cancelled", closed: { by: "shop", reason: body.reason, note: body.note ?? null, at: new Date().toISOString() } });
+        for (const job of shopJobs.get(phone) ?? []) if (job.subOrderId === subOrder.id && job.status === "searching") job.status = "cancelled";
+        return send(res, 200, { subOrder });
+      }
+      return send(res, 404, error("NOT_FOUND"));
+    }
+    if (area === "delivery-jobs") {
+      const jobs = shopJobs.get(phone) ?? [];
+      if (route === "GET /v1/orgs/o1/delivery-jobs") return send(res, 200, { items: jobs });
+      const job = jobs.find((j) => j.id === offerId);
+      if (!job) return send(res, 404, error("NOT_FOUND"));
+      if (req.method === "POST" && sub === "receive-return") {
+        if (job.kind !== "return" || job.status !== "assigned") return send(res, 409, error("JOB_STATUS_CONFLICT"));
+        job.status = "returned";
+        return send(res, 200, { job });
+      }
+      return send(res, 404, error("NOT_FOUND"));
+    }
     if (area === "members") {
       if (!members.has(phone)) members.set(phone, [{ id: uuid(6000 + members.size * 10), userId: user(phone).id, role: "owner", phone: user(phone).phone, displayName: null, createdAt: "2026-12-14T00:00:00.000Z" }]);
       const list = members.get(phone);

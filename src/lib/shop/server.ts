@@ -6,6 +6,7 @@ import { accessCookieHeader, getMyOrganizations } from "@/lib/auth/server";
 import type { MyOrganization } from "@/lib/auth/schemas";
 import { RunPageSchema, RunResponseSchema, SourceListSchema, SourceResponseSchema, type SyncRun, type SyncSource } from "./imports";
 import { MemberListSchema, type Member } from "./members";
+import { ShopJobListSchema, ShopSubOrderPageSchema, ShopSubOrderResponseSchema, type ShopJob, type ShopSubOrder } from "./orders";
 import { BranchListSchema, ShopOfferPageSchema, ShopOfferResponseSchema, type Branch, type ShopOffer, type ShopOfferPage } from "./schemas";
 
 // Server reads for the shop dashboard: per request, never cached (Invariant 3).
@@ -150,4 +151,23 @@ export async function getShopOverview(shop: MyOrganization) {
       lastRunAt: sources.map((s) => s.lastRunAt).filter((at): at is string => at !== null).sort().at(-1) ?? null,
     },
   };
+}
+
+// Orders (B11) and delivery jobs (B13).
+
+export async function getSubOrders(orgId: string, status?: ShopSubOrder["status"]): Promise<ShopSubOrder[]> {
+  return (
+    await apiRequest({ path: `/orgs/${encodeURIComponent(orgId)}/sub-orders`, query: { status, limit: 50 }, schema: ShopSubOrderPageSchema, cookieHeader: await header() })
+  ).items;
+}
+
+export async function getSubOrder(orgId: string, subOrderId: string): Promise<ShopSubOrder | null> {
+  return orNull(async () =>
+    (await apiRequest({ path: `/orgs/${encodeURIComponent(orgId)}/sub-orders/${encodeURIComponent(subOrderId)}`, schema: ShopSubOrderResponseSchema, cookieHeader: await header() }))
+      .subOrder,
+  );
+}
+
+export async function getJobs(orgId: string): Promise<ShopJob[]> {
+  return (await apiRequest({ path: `/orgs/${encodeURIComponent(orgId)}/delivery-jobs`, schema: ShopJobListSchema, cookieHeader: await header() })).items;
 }

@@ -2,7 +2,7 @@ import { Badge, type BadgeTone } from "@/components/ui";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import type { SubOrderStatus } from "@/lib/orders/schemas";
 
-const TONE: Record<SubOrderStatus, BadgeTone> = {
+export const ORDER_STATUS_TONE: Record<SubOrderStatus, BadgeTone> = {
   pending_shop: "warning",
   confirmed: "info",
   dispatched: "info",
@@ -14,7 +14,12 @@ const TONE: Record<SubOrderStatus, BadgeTone> = {
 };
 
 export function OrderStatusBadge({ status, t }: { status: SubOrderStatus; t: Messages }) {
-  return <Badge tone={TONE[status]}>{t.orders.status[status]}</Badge>;
+  return <Badge tone={ORDER_STATUS_TONE[status]}>{t.orders.status[status]}</Badge>;
+}
+
+/** The same states in the shop's words ("Waiting for you"). */
+export function ShopOrderStatusBadge({ status, t }: { status: SubOrderStatus; t: Messages }) {
+  return <Badge tone={ORDER_STATUS_TONE[status]}>{t.shopOrders.status[status]}</Badge>;
 }
 
 /** The happy path, in order; a closed sub-order shows its final state instead. */

@@ -71,6 +71,7 @@ async function Overview({ locale, t, params }: { locale: Locale; t: Messages; pa
             label={d.pendingOrders.label}
             value={shown(o.pendingOrders, locale)}
             hint={d.pendingOrders.hint}
+            href={`/shop/${shop.id}/orders`}
             icon={<ShoppingBag className="size-4" />}
             tone={o.pendingOrders.value > 0 ? "warning" : "neutral"}
           />

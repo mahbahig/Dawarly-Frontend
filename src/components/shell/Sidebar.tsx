@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ClipboardList,
   Boxes,
   Car,
   ChevronsUpDown,
@@ -42,6 +43,7 @@ const ICONS: Record<NavIcon, typeof Search> = {
   cart: ShoppingCart,
   orders: Package,
   overview: LayoutDashboard,
+  shopOrders: ClipboardList,
   offers: Tags,
   imports: FileSpreadsheet,
   staff: Users,
@@ -103,8 +105,8 @@ function Group({ label, children }: { label?: ReactNode; children: ReactNode }) 
 
 /**
  * The navigation, grouped. Only what this person can use is shown: the shop
- * group needs a membership, and its staff link needs members.read (the API
- * and each page check again). Used in the desktop sidebar and the mobile drawer.
+ * group needs a membership, its orders link orders.read and its staff link
+ * members.read (the API and each page check again). Used in the desktop sidebar and the mobile drawer.
  */
 export function SidebarNav({
   t,
@@ -133,6 +135,9 @@ export function SidebarNav({
   const shopItems: Item[] = shop
     ? [
         { key: "overview", href: `/shop/${shop.id}`, icon: "overview", match: "exact", hint: "overview" },
+        ...(shop.permissions.includes("orders.read")
+          ? [{ key: "shopOrders" as const, href: `/shop/${shop.id}/orders`, icon: "shopOrders" as const, match: "prefix" as const, hint: "shopOrders" as const }]
+          : []),
         { key: "offers", href: `/shop/${shop.id}/offers`, icon: "offers", match: "prefix", hint: "offers" },
         { key: "imports", href: `/shop/${shop.id}/imports`, icon: "imports", match: "prefix", hint: "imports" },
         ...(shop.permissions.includes("members.read") ? [{ key: "staff" as const, href: `/shop/${shop.id}/staff`, icon: "staff" as const, match: "prefix" as const, hint: "staff" as const }] : []),

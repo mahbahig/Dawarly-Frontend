@@ -3,7 +3,7 @@
 The resume point. Read this first in every session; update it last.
 
 **Current unit:** Platform transformation (Backend `spec/platform/`). Phases 1 (UI refactor) and 2 (system roles, Administrators page) done.
-**Next step:** finish the nShare redesign of the remaining pages, then Phase 3 continues with disputes (tickets done). F9 (shop orders) is paused in `git stash` ("F9 shop orders WIP").
+**Next step:** Phase 3 continues with disputes (tickets done); then F10 (shop data export), F11 (rider app), F12 (admin panel).
 
 ## Units
 
@@ -20,7 +20,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F6 | Search and part pages | Done | [F06](spec/implemented/F06-search-part-pages.md) | F5, Backend B10 |
 | F7 | Cart, checkout (COD), order tracking | Done (polling, not WebSocket) | [F07](spec/implemented/F07-cart-checkout.md) | F6, Backend B11 |
 | F8 | Shop dashboard: verification, offers, stock import | Done (document upload waits on the Backend) | [F08](spec/implemented/F08-shop-dashboard.md) | F4, Backend B8, B9 |
-| F9 | Shop orders and mechanic orders for customers | Not started | [F09](spec/planned/F09-shop-orders.md) | F8, Backend B11 |
+| F9 | Shop orders and mechanic orders for customers | Done (mechanic job pages wait on the shop ERP) | [F09](spec/implemented/F09-shop-orders.md) | F8, Backend B11 |
 | F10 | Shop data export | Not started | [F10](spec/planned/F10-data-export.md) | F8, Backend B14 |
 | F11 | Rider app (mobile web) | Not started | [F11](spec/planned/F11-rider-app.md) | F4, Backend B13 |
 | F12 | Admin panel | Not started | [F12](spec/planned/F12-admin.md) | F4, Backend B15 |
@@ -35,6 +35,13 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-16: F9 shop orders, UI refinement, deployment
+
+- F9: incoming orders list and order page (confirm, reject, cancel, pickup code, returns), sidebar link, chime and auto refresh; mock API and `e2e/shop-orders.spec.ts`. The paused stash was applied and merged.
+- UI refinement (Mahmoud's spec): exact colour system, radii 4-16, 24px titles, 64px solid header, compact KPI rows, no gradients or glows; the nShare sidebar is unchanged. Contrast deviations: secondary text #5F6F85 (not #64748B), blue text #0069D9, status text in deeper "ink" shades; white on the exact #017BF6 and #DC4545 button fills is excused in `e2e/a11y.ts` only.
+- Deployed: Vercel (testing-dawarly.vercel.app) and Railway (API, Postgres, Redis), branch `testing`.
+- Evidence: unit 234, Playwright 205 passed (7 skipped), lint and types clean.
 
 ### 2026-12-14: nShare design replication
 
