@@ -16,7 +16,8 @@ export interface ApiRequest<T> {
 }
 
 export function apiBaseUrl(): string {
-  const url = process.env.NEXT_PUBLIC_API_URL;
+  // On the server, call the API directly when it is forwarded for browsers (next.config.ts).
+  const url = (typeof window === "undefined" && process.env.API_ORIGIN) || process.env.NEXT_PUBLIC_API_URL;
   if (!url) throw new Error("NEXT_PUBLIC_API_URL is not set.");
   return url.replace(/\/+$/, "");
 }

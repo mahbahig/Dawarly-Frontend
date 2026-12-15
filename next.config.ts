@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
+/**
+ * Hosted on a different site from the API (Vercel and Railway): the browser
+ * calls /v1/* on this site and it is forwarded to the API, so the API's
+ * httpOnly cookies are first-party here (SameSite=Lax). NEXT_PUBLIC_API_URL is
+ * then this site's own origin. Unset locally: the browser calls the API directly.
+ */
+const apiOrigin = process.env.API_ORIGIN?.replace(/\/+$/, "");
 
 /**
  * Content Security Policy without nonces, so public pages stay static and
@@ -55,6 +62,9 @@ const nextConfig: NextConfig = {
       { source: "/sign-in", destination: "/login", permanent: true },
       { source: "/:locale(ar|en)/sign-in", destination: "/:locale/login", permanent: true },
     ];
+  },
+  async rewrites() {
+    return apiOrigin ? { beforeFiles: [{ source: "/v1/:path*", destination: `${apiOrigin}/v1/:path*` }], afterFiles: [], fallback: [] } : [];
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

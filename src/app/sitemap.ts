@@ -10,5 +10,5 @@ import { buildSitemap } from "@/lib/seo/sitemap";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  return buildSitemap(siteUrl(), process.env.NEXT_PUBLIC_API_URL);
+  return buildSitemap(siteUrl(), process.env.API_ORIGIN || process.env.NEXT_PUBLIC_API_URL);
 }

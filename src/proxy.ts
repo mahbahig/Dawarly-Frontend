@@ -82,9 +82,10 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // Everything except Next internals, API routes and files with an extension.
+      // Everything except Next internals, API routes, the forwarded Dawarly API
+      // (/v1, see next.config.ts) and files with an extension.
       // Prefetches too: every page URL needs the rewrite to reach its route.
-      source: "/((?!api|_next/static|_next/image|_next/data|.*\\..*).*)",
+      source: "/((?!api|v1/|_next/static|_next/image|_next/data|.*\\..*).*)",
     },
   ],
 };

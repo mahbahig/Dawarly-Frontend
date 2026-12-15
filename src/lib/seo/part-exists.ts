@@ -16,7 +16,7 @@ export async function partExists(partId: string, fetchImpl: typeof fetch = fetch
   const hit = known.get(partId);
   if (hit && now - hit.at < (hit.exists ? FOUND_TTL_MS : MISSING_TTL_MS)) return hit.exists;
 
-  const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
+  const base = (process.env.API_ORIGIN || process.env.NEXT_PUBLIC_API_URL)?.replace(/\/+$/, "");
   if (!base) return null;
   try {
     const response = await fetchImpl(`${base}/v1/catalog/parts/${encodeURIComponent(partId)}`, {
