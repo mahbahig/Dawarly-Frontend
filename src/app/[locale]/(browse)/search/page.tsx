@@ -82,11 +82,11 @@ async function SearchContent({
     <>
       <div className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h1 className="text-3xl font-extrabold">
+          <h1 className="text-3xl font-semibold">
             {filters.q ? fillTemplate(t.search.resultsFor, { q: filters.q }) : t.search.title}
           </h1>
           {/* On phones the filters come after the results. */}
-          <a href="#filters" className="inline-flex min-h-11 shrink-0 items-center px-2 text-brand underline-offset-2 hover:underline md:hidden">
+          <a href="#filters" className="inline-flex min-h-11 shrink-0 items-center px-2 text-brand-ink underline-offset-2 hover:underline md:hidden">
             {t.search.filters.title}
           </a>
         </div>
@@ -103,7 +103,7 @@ async function SearchContent({
       <div className="grid gap-6 md:grid-cols-[18rem_1fr]">
         <aside id="filters" className="order-last scroll-mt-4 md:order-none">
           <Card className="p-4">
-            <h2 className="mb-3 text-lg font-bold">{t.search.filters.title}</h2>
+            <h2 className="mb-3 text-lg font-semibold">{t.search.filters.title}</h2>
             <SearchFilterForm
               locale={locale}
               t={t}

@@ -97,7 +97,7 @@ export function TwoFactorGate({
         <ShieldCheck className="size-6" />
       </span>
       <div className="flex flex-col items-center gap-1">
-        <h2 className="text-xl font-bold">{c.title}</h2>
+        <h2 className="text-lg font-semibold">{c.title}</h2>
         <p className="text-base text-fg-muted">{enabled ? c.verifyIntro : c.setupIntro}</p>
       </div>
       {error && (
@@ -137,7 +137,7 @@ export function TwoFactorGate({
   // On admin pages: the card centred on the page, horizontally and in the remaining height.
   return (
     <div className="flex w-full flex-1 items-center justify-center py-6">
-      <div className="w-full max-w-md rounded-xl bg-surface p-8">{body}</div>
+      <div className="w-full max-w-md rounded-lg border border-border bg-surface p-8">{body}</div>
     </div>
   );
 }

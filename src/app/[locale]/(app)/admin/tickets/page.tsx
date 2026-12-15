@@ -63,7 +63,7 @@ async function InboxList({ locale, t, searchParams }: { locale: Locale; t: Messa
 
   return (
     <div className="flex flex-col gap-4">
-      <form method="get" action="/admin/tickets" aria-label={k.filters} className="grid items-end gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-5">
+      <form method="get" action="/admin/tickets" aria-label={k.filters} className="grid items-end gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
         <Select name="status" label={k.status} defaultValue={filters.status ?? ""} placeholder={k.any} options={STATUSES.map((v) => ({ value: v, label: s.statuses[v] }))} />
         <Select name="severity" label={k.severity} defaultValue={filters.severity ?? ""} placeholder={k.any} options={SEVERITIES.map((v) => ({ value: v, label: s.severities[v] }))} />
         <Select name="category" label={s.category} defaultValue={filters.category ?? ""} placeholder={k.any} options={CATEGORIES.map((v) => ({ value: v, label: s.categories[v] }))} />
@@ -77,7 +77,7 @@ async function InboxList({ locale, t, searchParams }: { locale: Locale; t: Messa
             { value: "none", label: k.assigneeNone },
           ]}
         />
-        <button type="submit" className="min-h-11 rounded-md border border-border bg-surface px-4 text-sm font-medium shadow-xs hover:bg-surface-muted">
+        <button type="submit" className="min-h-11 rounded-md border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-muted">
           {k.apply}
         </button>
       </form>
@@ -90,7 +90,7 @@ async function InboxList({ locale, t, searchParams }: { locale: Locale; t: Messa
           mobile={
             <ul className="flex flex-col gap-3" aria-label={k.title}>
               {page.items.map((item) => (
-                <li key={item.id} data-testid="inbox-item" className="relative flex flex-col gap-2 rounded-xl border border-border bg-surface p-4 shadow-xs">
+                <li key={item.id} data-testid="inbox-item" className="relative flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
                   <Link href={`/admin/tickets/${item.id}`} className="font-semibold after:absolute after:inset-0 after:content-['']">
                     {item.subject}
                   </Link>

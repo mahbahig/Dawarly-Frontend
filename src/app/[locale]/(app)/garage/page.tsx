@@ -46,9 +46,9 @@ async function GarageList({ locale, t }: { locale: Locale; t: Messages }) {
         const title = v.nickname ?? vehicleTitle(locale, v);
         return (
           <li key={v.id} data-testid="garage-vehicle">
-            <div className={`flex h-full flex-col gap-4 rounded-xl border bg-surface p-4 shadow-xs ${v.isActive ? "border-brand/40 ring-1 ring-brand/20" : "border-border"}`}>
+            <div className={`flex h-full flex-col gap-4 rounded-lg border bg-surface p-4 ${v.isActive ? "border-brand/40 ring-1 ring-brand/20" : "border-border"}`}>
               <div className="flex items-start justify-between gap-3">
-                <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-ink">
                   <Car className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">

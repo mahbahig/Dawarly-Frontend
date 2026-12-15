@@ -55,11 +55,11 @@ export function NotificationsMenu({ locale, t }: { locale: Locale; t: Messages["
               onClick();
             }}
             {...props}
-            className="relative inline-flex size-11 items-center justify-center rounded-full text-fg hover:bg-brand-subtle pointer-fine:size-10"
+            className="relative inline-flex size-11 items-center justify-center rounded-md text-fg hover:bg-surface-muted pointer-fine:size-10"
           >
             <Bell aria-hidden="true" className="size-5" />
             {unread > 0 && (
-              <span aria-hidden="true" data-testid="unread-count" className="absolute end-0.5 top-0.5 inline-flex min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-4.5 font-bold text-white ring-2 ring-content">
+              <span aria-hidden="true" data-testid="unread-count" className="absolute end-0.5 top-0.5 inline-flex min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-4.5 font-bold text-white ring-2 ring-surface">
                 {unread > 9 ? "9+" : formatNumber(unread, locale)}
               </span>
             )}

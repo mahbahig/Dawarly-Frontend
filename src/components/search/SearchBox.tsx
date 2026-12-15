@@ -51,7 +51,7 @@ export function SearchBox({
       </datalist>
       <button
         type="submit"
-        className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover"
+        className="btn-primary inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover"
       >
         {t.submit}
       </button>

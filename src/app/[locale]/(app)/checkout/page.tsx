@@ -22,7 +22,7 @@ export default async function CheckoutPage({ params }: PageProps<"/[locale]/chec
   const t = await getDictionary(locale);
   return (
     <>
-      <h1 className="text-3xl font-extrabold">{t.checkout.title}</h1>
+      <h1 className="text-3xl font-semibold">{t.checkout.title}</h1>
       <Suspense fallback={<Spinner label={t.common.loading} />}>
         <CheckoutContent locale={locale} t={t} />
       </Suspense>
@@ -39,7 +39,7 @@ async function CheckoutContent({ locale, t }: { locale: Locale; t: Messages }) {
         title={t.cart.empty}
         description={t.cart.emptyHint}
         action={
-          <Link href="/search" className="font-medium text-brand underline">
+          <Link href="/search" className="font-medium text-brand-ink underline">
             {t.cart.browse}
           </Link>
         }
@@ -51,7 +51,7 @@ async function CheckoutContent({ locale, t }: { locale: Locale; t: Messages }) {
   return (
     <>
       {!cart.canCheckout && (
-        <p className="text-danger">
+        <p className="text-danger-ink">
           {t.cart.needsAttention}{" "}
           <Link href="/cart" className="font-medium underline">
             {t.checkout.backToCart}

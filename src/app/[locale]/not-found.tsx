@@ -11,9 +11,9 @@ export default async function NotFound() {
 
   return (
     <main id="main" className="mx-auto flex w-full max-w-(--container-max) flex-1 flex-col items-center justify-center gap-4 px-4 py-16 text-center">
-      <h1 className="text-2xl font-bold">{t.notFound.title}</h1>
+      <h1 className="text-3xl font-semibold">{t.notFound.title}</h1>
       <p className="text-fg-muted">{t.notFound.description}</p>
-      <Link href="/" className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover">
+      <Link href="/" className="btn-primary inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover">
         {t.common.backHome}
       </Link>
     </main>

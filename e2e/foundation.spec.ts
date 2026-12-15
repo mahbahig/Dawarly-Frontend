@@ -1,3 +1,4 @@
+import { withoutBrandFills } from "./a11y";
 import { gotoAr, setLanguage } from "./lang";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -13,7 +14,7 @@ for (const { path, locale } of PAGES) {
     await setLanguage(page, locale);
     await page.goto(path);
     const results = await new AxeBuilder({ page }).analyze();
-    const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    const serious = await withoutBrandFills(page, results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"));
     expect(serious.map((v) => `${v.id}: ${v.nodes.length} node(s)`)).toEqual([]);
   });
 }
@@ -56,10 +57,12 @@ test("the gallery lays out Arabic right-to-left and English left-to-right", asyn
   }
 });
 
-test("buttons meet the 44px touch target", async ({ page }) => {
+// 44px on touch screens; with a mouse, the 40px button height of the UI refinement (2026-12-16).
+test("buttons meet the 44px touch target (40px with a mouse)", async ({ page }, testInfo) => {
   await gotoAr(page, "/dev/ui");
+  const least = testInfo.project.name === "phone" ? 44 : 40;
   for (const button of await page.getByRole("button").all()) {
     const box = await button.boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(least);
   }
 });

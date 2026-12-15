@@ -101,9 +101,9 @@ async function Offers({
             </label>
             <div className="relative min-w-0 flex-1">
               <Search aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-fg-subtle" />
-              <input id="offer-q" name="q" type="search" defaultValue={q} placeholder={o.search} maxLength={80} className="min-h-11 w-full min-w-0 rounded-md border border-border bg-surface ps-9 pe-3 shadow-xs hover:border-border-strong pointer-fine:min-h-10" />
+              <input id="offer-q" name="q" type="search" defaultValue={q} placeholder={o.search} maxLength={80} className="min-h-11 w-full min-w-0 rounded-md border border-border bg-surface ps-9 pe-3 hover:border-border-strong pointer-fine:min-h-10" />
             </div>
-            <button type="submit" className="min-h-11 rounded-md border border-border bg-surface px-4 text-sm font-medium shadow-xs hover:bg-surface-muted pointer-fine:min-h-10">
+            <button type="submit" className="min-h-11 rounded-md border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-muted pointer-fine:min-h-10">
               {o.searchSubmit}
             </button>
           </form>
@@ -116,7 +116,7 @@ async function Offers({
             mobile={
               <ul className="flex flex-col gap-3" aria-label={o.title}>
                 {page.items.map((offer) => (
-                  <li key={offer.id} data-testid="shop-offer" className="relative flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs">
+                  <li key={offer.id} data-testid="shop-offer" className="relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <Link href={`${base}/${offer.id}`} className="font-semibold text-fg after:absolute after:inset-0 after:content-['']">
@@ -169,7 +169,7 @@ async function Offers({
                   <Td className="text-end font-medium whitespace-nowrap">
                     <Money piastres={offer.pricePiastres} locale={locale} />
                   </Td>
-                  <Td className={`text-end tabular ${offer.quantity === 0 ? "font-semibold text-danger" : ""}`}>{formatNumber(offer.quantity, locale)}</Td>
+                  <Td className={`text-end tabular ${offer.quantity === 0 ? "font-semibold text-danger-ink" : ""}`}>{formatNumber(offer.quantity, locale)}</Td>
                   <Td>{visibility(offer)}</Td>
                   <Td className="w-8">
                     <ChevronRight aria-hidden="true" className="size-4 text-fg-subtle rtl:rotate-180" />

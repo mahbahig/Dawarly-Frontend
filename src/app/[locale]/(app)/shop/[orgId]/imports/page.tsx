@@ -36,9 +36,9 @@ async function Sources({ locale, t, params }: { locale: Locale; t: Messages; par
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="imports">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold">{i.title}</h1>
+        <h1 className="text-3xl font-semibold">{i.title}</h1>
         {can(shop, "offers.write") && (
-          <Link href={`/shop/${orgId}/imports/new`} className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover">
+          <Link href={`/shop/${orgId}/imports/new`} className="btn-primary inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover">
             {i.new}
           </Link>
         )}
@@ -51,7 +51,7 @@ async function Sources({ locale, t, params }: { locale: Locale; t: Messages; par
           {sources.map((source) => (
             <li key={source.id} data-testid="import-source">
               <Card className="flex flex-col gap-1">
-                <Link href={`/shop/${orgId}/imports/${source.id}`} className="font-bold text-brand hover:underline">
+                <Link href={`/shop/${orgId}/imports/${source.id}`} className="font-semibold text-brand-ink hover:underline">
                   {source.name}
                 </Link>
                 <p className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">

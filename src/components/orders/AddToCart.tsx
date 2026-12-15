@@ -85,7 +85,7 @@ export function AddToCart({
       </div>
       {state === "added" && (
         <Alert tone="success" title={text.added}>
-          <Link href="/cart" className="font-medium text-brand underline">
+          <Link href="/cart" className="font-medium text-brand-ink underline">
             {text.viewCart}
           </Link>
         </Alert>

@@ -15,7 +15,7 @@ import { ShellBreadcrumbs } from "./ShellBreadcrumbs";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { Sidebar } from "./Sidebar";
 import { SidebarContext } from "./SidebarContext";
-import { FollowSystemTheme, ThemeMenu } from "./ThemeMenu";
+import { FollowSystemTheme, ThemeMenu, ThemePicker } from "./ThemeMenu";
 import { UserMenu } from "./UserMenu";
 
 interface Session {
@@ -67,11 +67,15 @@ async function SessionHeader({ locale, t }: { locale: Locale; t: Messages }) {
   return (
     <>
       {/* Signed in, the language is chosen in the profile settings only; signed out, it stays reachable. */}
-      <MobileNav {...props} closeLabel={t.common.close} language={user ? undefined : language} />
+      <MobileNav
+        {...props}
+        closeLabel={t.common.close}
+        appearance={user ? undefined : <ThemePicker t={t.shell.theme} legend={t.shell.theme.label} compact />}
+      />
       <Link href={user ? "/dashboard" : "/"} aria-label={t.common.brand} className="rounded-md md:hidden">
         <BrandMark tone="auto" />
       </Link>
-      <div className="order-last w-full md:order-none md:w-auto md:max-w-[40%]">
+      <div className="hidden min-w-0 md:block md:max-w-[40%]">
         <ShellBreadcrumbs t={t.shell} signedIn={Boolean(user)} />
       </div>
       {user ? (
@@ -82,13 +86,14 @@ async function SessionHeader({ locale, t }: { locale: Locale; t: Messages }) {
           <div className="hidden min-w-0 flex-1 sm:flex">
             <HeaderSearch t={t.shell} />
           </div>
-          <Link href="/search" aria-label={t.shell.searchLabel} className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-fg hover:bg-brand-subtle sm:hidden">
+          <Link href="/search" aria-label={t.shell.searchLabel} className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-fg hover:bg-surface-muted sm:hidden">
             <Search aria-hidden="true" className="size-5" />
           </Link>
         </>
       )}
       <div className="ms-auto flex shrink-0 items-center gap-1 md:gap-2">
-        {!user && <span className="inline-flex">{language}</span>}
+        {/* Signed out on phones, appearance is in the menu; the header keeps search, language and sign in. */}
+        {!user && language}
         {user ? (
           <>
             <FollowSystemTheme />
@@ -97,7 +102,9 @@ async function SessionHeader({ locale, t }: { locale: Locale; t: Messages }) {
           </>
         ) : (
           <>
-            <ThemeMenu t={t.shell.theme} />
+            <span className="hidden sm:inline-flex">
+              <ThemeMenu t={t.shell.theme} />
+            </span>
             <ButtonLink href="/login" size="sm">
               {t.shell.user.signIn}
             </ButtonLink>
@@ -118,11 +125,10 @@ function SidebarPlaceholder() {
 }
 
 /**
- * The application frame, after nShare (docs/design-reference/NSHARE_DESIGN_SPEC.md §1):
- * the dark sidebar, then the content panel (24px radius, 16px from the edges)
- * holding the header row (breadcrumbs, the part search, language,
- * notifications, the account menu) and the page. The session-dependent parts
- * stream in; the frame itself is static.
+ * The application frame: nShare's dark sidebar (unchanged), then the content
+ * column: a 64px header bar (breadcrumbs; search, notifications, appearance,
+ * language and the account at the end) and the page, 32px from the sides.
+ * The session-dependent parts stream in; the frame itself is static.
  */
 export function AppShell({ locale, t, children }: { locale: Locale; t: Messages; children: ReactNode }) {
   return (
@@ -130,13 +136,14 @@ export function AppShell({ locale, t, children }: { locale: Locale; t: Messages;
       <Suspense fallback={<SidebarPlaceholder />}>
         <SessionSidebar locale={locale} t={t} />
       </Suspense>
-      <div className="m-2 flex min-w-0 flex-1 flex-col rounded-xl bg-content md:m-4">
-        <header className="flex flex-wrap items-center gap-3 px-3 pt-4 pb-5 md:flex-nowrap md:gap-6 md:px-6 md:pt-6">
-          <Suspense fallback={<div className="h-12 flex-1" />}>
+      <div className="flex min-w-0 flex-1 flex-col bg-content">
+        {/* The header bar: 64px, solid surface; breadcrumbs at the start, the controls at the end. */}
+        <header className="sticky top-0 z-(--z-topbar) flex h-(--topbar-height) shrink-0 items-center gap-2 border-b border-border bg-surface px-3 md:gap-4 md:px-8">
+          <Suspense fallback={<div className="h-10 flex-1" />}>
             <SessionHeader locale={locale} t={t} />
           </Suspense>
         </header>
-        <main id="main" className="flex w-full flex-1 flex-col gap-6 px-3 pb-6 md:px-6">
+        <main id="main" className="flex w-full flex-1 flex-col gap-6 px-4 py-6 md:px-8 md:py-7">
           {children}
         </main>
       </div>

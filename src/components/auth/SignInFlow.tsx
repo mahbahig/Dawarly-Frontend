@@ -23,7 +23,7 @@ type Step = "checking" | "login" | "setup-phone" | "setup-code" | "admin-2fa";
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 128;
 
-const linkButton = "rounded-sm font-medium text-brand underline-offset-4 hover:underline disabled:opacity-50";
+const linkButton = "rounded-sm font-medium text-brand-ink underline-offset-4 hover:underline disabled:opacity-50";
 
 /** Whole seconds until `until`, ticking once a second. Starts at `initial`. */
 function useCountdown(until: number | null, initial: number): number {
@@ -347,7 +347,7 @@ export function SignInFlow({
       {step === "setup-phone" && (
         <form key="setup-phone" noValidate onSubmit={onSetupPhone} className="flex flex-col gap-4" aria-label={setup.title}>
           <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-bold">{setup.title}</h2>
+            <h2 className="text-lg font-semibold">{setup.title}</h2>
             <p className="text-fg-muted">{setup.intro}</p>
           </div>
           {phoneInput}
@@ -363,7 +363,7 @@ export function SignInFlow({
       {step === "setup-code" && (
         <form key="setup-code" noValidate onSubmit={onSetupCode} className="flex flex-col gap-4" aria-label={setup.title}>
           <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-bold">{setup.title}</h2>
+            <h2 className="text-lg font-semibold">{setup.title}</h2>
             <p className="text-fg-muted">
               {text.codeSentTo}{" "}
               <span dir="ltr" className="font-medium text-fg">

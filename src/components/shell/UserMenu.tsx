@@ -67,7 +67,7 @@ export function UserMenu({
             <ChevronUp aria-hidden="true" className="sidebar-label size-4 shrink-0 text-shell-muted" />
           </button>
         ) : (
-          <button ref={ref} type="button" data-testid="user-menu" {...props} className="flex min-h-11 items-center gap-1.5 rounded-full ps-0.5 pe-2 hover:bg-brand-subtle pointer-fine:min-h-10">
+          <button ref={ref} type="button" data-testid="user-menu" {...props} className="flex min-h-11 items-center gap-1.5 rounded-md ps-0.5 pe-2 hover:bg-surface-muted pointer-fine:min-h-10">
             <Avatar name={user.displayName} phone={user.phone} size="sm" />
             {/* The spoken name includes the visible text (axe: label-content-name-mismatch). */}
             <span className="sr-only">{t.user.menu}</span>

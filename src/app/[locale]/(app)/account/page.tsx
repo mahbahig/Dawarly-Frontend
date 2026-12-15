@@ -72,7 +72,7 @@ async function Profile({ locale, t }: { locale: Locale; t: Messages }) {
                     {t.auth.verification[shop.verificationStatus]}
                   </Badge>
                 </div>
-                <Link href={`/shop/${shop.id}`} className="text-sm font-medium text-brand hover:underline">
+                <Link href={`/shop/${shop.id}`} className="text-sm font-medium text-brand-ink hover:underline">
                   {t.profile.openShop}
                 </Link>
               </li>

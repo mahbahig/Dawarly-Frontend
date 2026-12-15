@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TwoFactorGate } from "@/components/admin/TwoFactorGate";
-import { Badge, ButtonLink, DashboardHero, DataTable, EmptyState, HeroStat, PageHeader, Section, SectionTitle, Skeleton, StatCard, Td, Th, THead, Tr } from "@/components/ui";
+import { Badge, ButtonLink, DashboardHero, DataTable, EmptyState, PageHeader, Section, SectionTitle, Skeleton, StatCard, Td, Th, THead, Tr } from "@/components/ui";
 import { getAdminOverview, getAdmins, getAdminStatus, getSupportFigures, type Count } from "@/lib/admin/server";
 import { requireUser } from "@/lib/auth/server";
 import { fillTemplate, formatDateTime, formatNumber } from "@/lib/format";
@@ -60,18 +60,11 @@ async function ControlPlane({ locale, t }: { locale: Locale; t: Messages }) {
         eyebrow={superAdmin ? t.shell.user.superAdmin : t.shell.user.admin}
         title={c.title}
         description={c.intro}
-        aside={
-          <>
-            <HeroStat label={f.pendingShops.label} value={shown(o.pendingShops, locale)} />
-            <HeroStat label={f.waitingJobs.label} value={shown(o.waitingJobs, locale)} />
-            <HeroStat label={c.support.open} value={shown(support.open, locale)} href="/admin/tickets" />
-          </>
-        }
       />
 
       <section aria-labelledby="attention" className="flex flex-col gap-4">
         <SectionTitle id="attention" title={c.attention} />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="control-plane-figures">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="control-plane-figures">
           <StatCard label={f.pendingShops.label} hint={f.pendingShops.hint} value={shown(o.pendingShops, locale)} icon={<Building2 className="size-5" />} tone={o.pendingShops.value > 0 ? "warning" : "neutral"} />
           <StatCard label={f.waitingJobs.label} hint={f.waitingJobs.hint} value={shown(o.waitingJobs, locale)} icon={<Truck className="size-5" />} tone={o.waitingJobs.value > 0 ? "warning" : "neutral"} />
           <StatCard label={f.pendingAdjustments.label} hint={f.pendingAdjustments.hint} value={shown(o.pendingAdjustments, locale)} icon={<Scale className="size-5" />} />
@@ -165,12 +158,14 @@ async function ControlPlane({ locale, t }: { locale: Locale; t: Messages }) {
 function Figure({ label, hint, value, icon, warn = false }: { label: string; hint?: string; value: string; icon: React.ReactNode; warn?: boolean }) {
   return (
     <div className="flex flex-col gap-1">
-      <span aria-hidden="true" className={`mb-1 inline-flex size-10 items-center justify-center rounded-md ${warn ? "bg-warning-soft text-warning" : "bg-brand-soft text-brand-ink"}`}>
-        {icon}
+      <span className="flex items-center gap-2 text-base text-fg-muted">
+        <span aria-hidden="true" className={`inline-flex [&_svg]:size-4 ${warn ? "text-warning-ink" : "text-fg-subtle"}`}>
+          {icon}
+        </span>
+        {label}
       </span>
-      <span className="text-base font-semibold text-fg-muted">{label}</span>
-      <span className="font-display text-3xl font-extrabold text-fg tabular">{value}</span>
-      {hint && <span className="text-sm text-fg-muted">{hint}</span>}
+      <span className="text-kpi font-semibold text-fg tabular">{value}</span>
+      {hint && <span className="text-xs text-fg-muted">{hint}</span>}
     </div>
   );
 }

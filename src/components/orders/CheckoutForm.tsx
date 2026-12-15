@@ -97,7 +97,7 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
   return (
     <form onSubmit={(event) => void onSubmit(event)} noValidate className="grid gap-6 lg:grid-cols-[1fr_22rem]" aria-label={c.title}>
       <Card className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold">{c.deliveryTitle}</h2>
+        <h2 className="text-lg font-semibold">{c.deliveryTitle}</h2>
         <Input name="contactName" label={c.contactName} autoComplete="name" maxLength={80} required error={errors.contactName} />
         <Input
           name="contactPhone"
@@ -119,11 +119,11 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
       </Card>
 
       <Card className="flex h-fit flex-col gap-3">
-        <h2 className="text-xl font-bold">{c.summaryTitle}</h2>
+        <h2 className="text-lg font-semibold">{c.summaryTitle}</h2>
         {banner?.kind === "priceChanged" && <Alert tone="warning" title={fillTemplate(c.priceChanged, { total: formatMoney(banner.totalPiastres, locale) })} />}
         {banner?.kind === "cartChanged" && (
           <Alert tone="warning" title={c.cartChanged}>
-            <Link href="/cart" className="font-medium text-brand underline">
+            <Link href="/cart" className="font-medium text-brand-ink underline">
               {c.backToCart}
             </Link>
           </Alert>
@@ -146,8 +146,8 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
           <dd>
             <Money piastres={cart.totals.deliveryPiastres} locale={locale} />
           </dd>
-          <dt className="text-lg font-bold">{t.cart.total}</dt>
-          <dd className="text-lg font-bold" data-testid="checkout-total">
+          <dt className="text-lg font-semibold">{t.cart.total}</dt>
+          <dd className="text-lg font-semibold" data-testid="checkout-total">
             <Money piastres={cart.totals.totalPiastres} locale={locale} />
           </dd>
         </dl>

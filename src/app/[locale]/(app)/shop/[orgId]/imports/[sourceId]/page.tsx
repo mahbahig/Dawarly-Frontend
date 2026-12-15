@@ -44,13 +44,13 @@ async function Source({ locale, t, params }: { locale: Locale; t: Messages; para
     <ShopFrame t={t} shop={shop} shops={shops} section="imports">
       {live && <AutoRefresh seconds={3} />}
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-extrabold">{source.name}</h1>
+        <h1 className="text-3xl font-semibold">{source.name}</h1>
         <p className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
           <span>{i.kinds[source.kind]}</span>
           {!source.isActive && <Badge tone="warning">{i.inactive}</Badge>}
         </p>
         {source.sheetUrl && (
-          <a href={source.sheetUrl} dir="ltr" rel="noopener noreferrer" target="_blank" className="self-start break-all text-sm text-brand underline">
+          <a href={source.sheetUrl} dir="ltr" rel="noopener noreferrer" target="_blank" className="self-start break-all text-sm text-brand-ink underline">
             {source.sheetUrl}
           </a>
         )}
@@ -58,7 +58,7 @@ async function Source({ locale, t, params }: { locale: Locale; t: Messages; para
       {can(shop, "offers.write") && <ImportActions t={t} orgId={orgId} source={source} />}
 
       <section aria-labelledby="columns" className="flex flex-col gap-2">
-        <h2 id="columns" className="text-xl font-bold">
+        <h2 id="columns" className="text-lg font-semibold">
           {i.form.mappingTitle}
         </h2>
         <dl className="grid max-w-xl grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
@@ -72,7 +72,7 @@ async function Source({ locale, t, params }: { locale: Locale; t: Messages; para
       </section>
 
       <section aria-labelledby="runs" className="flex flex-col gap-3">
-        <h2 id="runs" className="text-xl font-bold">
+        <h2 id="runs" className="text-lg font-semibold">
           {i.source.runs}
         </h2>
         {runs.length === 0 ? (
@@ -91,7 +91,7 @@ async function Source({ locale, t, params }: { locale: Locale; t: Messages; para
                         {run.file?.name ? ` · ${run.file.name}` : ""}
                       </span>
                     </p>
-                    <Link href={`/shop/${orgId}/imports/runs/${run.id}`} className="text-sm font-medium text-brand underline">
+                    <Link href={`/shop/${orgId}/imports/runs/${run.id}`} className="text-sm font-medium text-brand-ink underline">
                       {i.source.view}
                     </Link>
                   </div>
@@ -101,7 +101,7 @@ async function Source({ locale, t, params }: { locale: Locale; t: Messages; para
                       {formatNumber(run.counts.errors, locale)}
                     </p>
                   )}
-                  {run.failure && <p className="text-sm text-danger">{failureText(run.failure.code, t)}</p>}
+                  {run.failure && <p className="text-sm text-danger-ink">{failureText(run.failure.code, t)}</p>}
                 </Card>
               </li>
             ))}

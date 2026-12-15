@@ -42,7 +42,7 @@ export function LanguageSwitch({ locale, label, switchLabel, className, tone = "
       }}
       className={cx(
         "inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors",
-        tone === "inverse" ? "text-white hover:bg-white/10" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
+        tone === "inverse" ? "text-white hover:bg-white/10" : "text-fg hover:bg-surface-muted",
         className,
       )}
     >

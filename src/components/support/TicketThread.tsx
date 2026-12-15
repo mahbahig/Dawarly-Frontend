@@ -52,12 +52,12 @@ export function TicketThread({ events, locale, t }: { events: ThreadEvent[]; loc
           <li key={e.id} className={cx("flex flex-col gap-1", e.mine ? "items-end" : "items-start")}>
             <div
               className={cx(
-                "max-w-[85%] rounded-xl border px-4 py-3 text-sm whitespace-pre-wrap shadow-xs",
+                "max-w-[85%] rounded-lg border px-4 py-3 text-sm whitespace-pre-wrap",
                 e.internal ? "border-warning/40 bg-warning-soft" : e.mine ? "border-brand/20 bg-brand-soft" : "border-border bg-surface",
               )}
             >
               {e.internal && (
-                <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-warning">
+                <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-warning-ink">
                   <Lock aria-hidden="true" className="size-3" />
                   {t.controlPlane.tickets.internalNote}
                 </p>

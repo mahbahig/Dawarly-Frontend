@@ -41,7 +41,7 @@ export function CartView({ locale, t, initial }: { locale: Locale; t: Messages; 
         title={t.cart.empty}
         description={t.cart.emptyHint}
         action={
-          <Link href="/search" className="font-medium text-brand underline">
+          <Link href="/search" className="font-medium text-brand-ink underline">
             {t.cart.browse}
           </Link>
         }
@@ -57,7 +57,7 @@ export function CartView({ locale, t, initial }: { locale: Locale; t: Messages; 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           {item.offer?.partId ? (
-            <Link href={`/parts/${item.offer.partId}`} className="font-medium text-brand hover:underline">
+            <Link href={`/parts/${item.offer.partId}`} className="font-medium text-brand-ink hover:underline">
               {item.title}
             </Link>
           ) : (
@@ -117,14 +117,14 @@ export function CartView({ locale, t, initial }: { locale: Locale; t: Messages; 
         {error && <Alert tone="danger" title={error} />}
         {needsAttention.length > 0 && (
           <Card className="border-warning">
-            <h2 className="font-bold">{t.cart.needsAttention}</h2>
+            <h2 className="font-semibold">{t.cart.needsAttention}</h2>
             <ul>{needsAttention.map(row)}</ul>
           </Card>
         )}
         {cart.groups.map((group) => (
           <Card key={group.branch?.id ?? group.offerIds.join()} data-testid="cart-group" className="flex flex-col gap-2">
             {group.shop && group.branch && (
-              <h2 className="font-bold">{fillTemplate(t.cart.fromShop, { shop: group.shop.name, area: group.branch.area })}</h2>
+              <h2 className="font-semibold">{fillTemplate(t.cart.fromShop, { shop: group.shop.name, area: group.branch.area })}</h2>
             )}
             <ul>{group.offerIds.map((id) => itemOf.get(id)).filter((item): item is CartItem => item !== undefined).map(row)}</ul>
             <dl className="grid grid-cols-[1fr_auto] [&>dd]:text-end gap-x-4 gap-y-1 border-t border-border pt-2 text-sm">
@@ -136,8 +136,8 @@ export function CartView({ locale, t, initial }: { locale: Locale; t: Messages; 
               <dd>
                 <Money piastres={group.deliveryFeePiastres} locale={locale} />
               </dd>
-              <dt className="font-bold">{t.cart.shopTotal}</dt>
-              <dd className="font-bold">
+              <dt className="font-semibold">{t.cart.shopTotal}</dt>
+              <dd className="font-semibold">
                 <Money piastres={group.totalPiastres} locale={locale} />
               </dd>
             </dl>
@@ -155,19 +155,19 @@ export function CartView({ locale, t, initial }: { locale: Locale; t: Messages; 
           <dd>
             <Money piastres={cart.totals.deliveryPiastres} locale={locale} />
           </dd>
-          <dt className="text-lg font-bold">{t.cart.total}</dt>
-          <dd className="text-lg font-bold" data-testid="cart-total">
+          <dt className="text-lg font-semibold">{t.cart.total}</dt>
+          <dd className="text-lg font-semibold" data-testid="cart-total">
             <Money piastres={cart.totals.totalPiastres} locale={locale} />
           </dd>
         </dl>
         <p className="text-sm text-fg-muted">{t.cart.cashNote}</p>
         {cart.totals.pickupPoints > 1 && <p className="text-sm text-fg-muted">{t.cart.splitNote}</p>}
         {cart.canCheckout ? (
-          <Link href="/checkout" className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-4 font-medium text-brand-fg">
+          <Link href="/checkout" className="btn-primary inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-4 font-medium text-brand-fg">
             {t.cart.checkout}
           </Link>
         ) : (
-          <p className="text-sm font-medium text-danger">{t.cart.needsAttention}</p>
+          <p className="text-sm font-medium text-danger-ink">{t.cart.needsAttention}</p>
         )}
       </Card>
     </div>

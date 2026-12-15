@@ -62,7 +62,7 @@ async function Ticket({ locale, t, params }: { locale: Locale; t: Messages; para
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_20rem]">
         <Section title={k.thread}>
           <div className="flex flex-col gap-4">
-            <div dir="auto" className="rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm whitespace-pre-wrap" data-testid="ticket-description">
+            <div dir="auto" className="rounded-lg border border-border bg-surface-muted px-4 py-3 text-sm whitespace-pre-wrap" data-testid="ticket-description">
               {ticket.description}
             </div>
             <TicketThread

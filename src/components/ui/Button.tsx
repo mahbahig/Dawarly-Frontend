@@ -9,26 +9,26 @@ export type ButtonSize = "sm" | "md" | "lg";
 // nShare's button variants (docs/design-reference/NSHARE_DESIGN_SPEC.md §5): primary, tonal (here
 // "secondary" and "subtle"), ghost, danger, and on-brand for the dark frame.
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-brand text-brand-fg hover:bg-brand-hover active:bg-brand-active",
-  secondary: "bg-surface-muted text-brand-ink hover:bg-brand-soft",
-  subtle: "bg-surface-muted text-brand-ink hover:bg-brand-soft",
+  primary: "btn-primary bg-brand text-brand-fg hover:bg-brand-hover active:bg-brand-active",
+  secondary: "border-border bg-surface text-fg hover:bg-surface-muted",
+  subtle: "border-border bg-surface text-fg hover:bg-surface-muted",
   ghost: "bg-transparent text-fg hover:bg-surface-muted",
-  danger: "bg-danger text-white hover:opacity-90",
+  danger: "btn-danger bg-danger text-white hover:bg-danger/90",
   "on-brand": "bg-shell-overlay text-shell-fg hover:bg-shell-hover",
 };
 
 // nShare: sm 32px, md 40px, lg 44px. Dawarly keeps md at 44px everywhere (ui-context: Touch targets, test/e2e foundation); sm is 32px only with a mouse.
 const SIZES: Record<ButtonSize, string> = {
-  sm: "min-h-11 gap-1.5 px-3.5 text-sm pointer-fine:min-h-8",
-  md: "min-h-11 gap-2 px-5 text-base",
-  lg: "min-h-11 gap-2 px-6 text-base",
+  sm: "min-h-11 gap-1.5 px-3 text-sm pointer-fine:min-h-8",
+  md: "min-h-11 gap-2 px-4 text-base pointer-fine:min-h-10",
+  lg: "min-h-11 gap-2 px-5 text-base",
 };
 
 /** The look of a button, for anything that should look like one (links included). */
 export function buttonClasses({ variant = "primary", size = "md", fullWidth = false, className }: { variant?: ButtonVariant; size?: ButtonSize; fullWidth?: boolean; className?: string } = {}) {
   return cx(
-    "inline-flex select-none items-center justify-center rounded-full border border-transparent font-semibold whitespace-nowrap",
-    "transition-[background-color,border-color,color,opacity,transform] duration-(--duration-fast) ease-standard active:scale-[0.98]",
+    "inline-flex select-none items-center justify-center rounded-md border border-transparent font-medium whitespace-nowrap",
+    "transition-[background-color,border-color,color,opacity] duration-(--duration-fast) ease-standard",
     "disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55",
     VARIANTS[variant],
     SIZES[size],

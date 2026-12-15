@@ -76,7 +76,7 @@ export function StaffManager({
           <li key={member.id} data-testid="member">
             <Card className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="font-bold">
+                <p className="font-semibold">
                   {member.displayName ?? <bdi dir="ltr">{member.phone}</bdi>} {member.userId === currentUserId && <Badge tone="brand">{s.you}</Badge>}
                 </p>
                 <p className="text-sm text-fg-muted">
@@ -131,7 +131,7 @@ export function StaffManager({
 
       {canManage && (
         <section aria-labelledby="add-member" className="flex max-w-xl flex-col gap-3">
-          <h2 id="add-member" className="text-xl font-bold">
+          <h2 id="add-member" className="text-lg font-semibold">
             {s.addTitle}
           </h2>
           <p className="text-sm text-fg-muted">{s.addHint}</p>

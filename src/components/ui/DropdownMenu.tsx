@@ -120,7 +120,7 @@ export function DropdownMenu({
               style={style}
               onKeyDown={onMenuKey}
               className={cx(
-                "fixed z-(--z-dropdown) min-w-56 animate-pop-in rounded-md bg-surface-raised p-2 text-base text-fg shadow-lg",
+                "fixed z-(--z-dropdown) min-w-56 rounded-lg border border-border bg-surface-raised p-1.5 text-base text-fg shadow-md",
                 className,
               )}
             >
@@ -136,8 +136,8 @@ export function DropdownMenu({
 const itemClasses = (tone: "default" | "danger") =>
   cx(
     "flex min-h-10 w-full items-center gap-3 rounded-sm px-2.5 text-start outline-none transition-colors",
-    "hover:bg-brand-subtle focus:bg-brand-subtle focus-visible:bg-brand-subtle",
-    tone === "danger" ? "text-danger" : "text-fg",
+    "hover:bg-surface-muted focus:bg-surface-muted focus-visible:bg-surface-muted",
+    tone === "danger" ? "text-danger-ink" : "text-fg",
   );
 
 export function DropdownItem({
@@ -161,7 +161,7 @@ export function DropdownItem({
     <>
       {icon && <span className="shrink-0 text-fg-subtle">{icon}</span>}
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {checked && <Check aria-hidden="true" className="size-4 shrink-0 text-brand" />}
+      {checked && <Check aria-hidden="true" className="size-4 shrink-0 text-brand-ink" />}
     </>
   );
   if (href) {

@@ -18,7 +18,7 @@ test.describe("search to part page", () => {
   test("English: search, filter by URL, open the part", async ({ page }) => {
     await gotoEn(page, "/");
     // The landing's categories section links to every part (the header has a search box now).
-    await page.getByRole("link", { name: "All parts" }).click();
+    await page.locator("#main").getByRole("link", { name: "All parts" }).click();
     await expect(page).toHaveURL(/\/search$/);
     await expect(page.getByText("Type a part name or number")).toBeVisible();
 

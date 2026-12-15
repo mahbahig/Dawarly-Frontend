@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { Suspense } from "react";
 import { ShopFrame, shopContext } from "@/components/shop/ShopFrame";
-import { Alert, ButtonLink, DashboardHero, HeroStat, Section, SectionTitle, Skeleton, StatCard } from "@/components/ui";
+import { Alert, ButtonLink, DashboardHero, Section, SectionTitle, Skeleton, StatCard } from "@/components/ui";
 import { fillTemplate, formatDateTime, formatNumber } from "@/lib/format";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -48,17 +48,10 @@ async function Overview({ locale, t, params }: { locale: Locale; t: Messages; pa
         description={d.intro}
         actions={
           canWrite ? (
-            <ButtonLink href={`/shop/${shop.id}/offers/new`} variant="on-brand" icon={<Plus aria-hidden="true" className="size-4" />}>
+            <ButtonLink href={`/shop/${shop.id}/offers/new`} icon={<Plus aria-hidden="true" className="size-4" />}>
               {d.newOffer}
             </ButtonLink>
           ) : undefined
-        }
-        aside={
-          <>
-            <HeroStat label={t.shell.context.verification} value={t.auth.verification[shop.verificationStatus]} />
-            {o.offers && <HeroStat label={d.activeOffers} value={shown(o.offers.total, locale)} href={`/shop/${shop.id}/offers`} />}
-            {o.pendingOrders && <HeroStat label={d.pendingOrders.label} value={shown(o.pendingOrders, locale)} />}
-          </>
         }
       />
 
@@ -69,7 +62,7 @@ async function Overview({ locale, t, params }: { locale: Locale; t: Messages; pa
       )}
 
       <SectionTitle title={t.controlPlane.attention} />
-      <div className="-mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" data-testid="shop-figures">
+      <div className="-mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="shop-figures">
         {o.offers && (
           <StatCard label={d.activeOffers} value={shown(o.offers.total, locale)} hint={fillTemplate(d.publicOffers, { count: n(o.offers.public) })} icon={<Tags className="size-4" />} />
         )}
@@ -96,7 +89,7 @@ async function Overview({ locale, t, params }: { locale: Locale; t: Messages; pa
           <StatCard label={d.needsPhotos.label} value={n(o.offers.needsPhotos)} hint={d.needsPhotos.hint} icon={<CameraOff className="size-4" />} tone="warning" />
         )}
         {o.staff !== null && (
-          <Section title={d.staff} actions={<Link href={`/shop/${shop.id}/staff`} className="text-sm font-medium text-brand hover:underline">{d.manageStaff}</Link>}>
+          <Section title={d.staff} actions={<Link href={`/shop/${shop.id}/staff`} className="text-sm font-medium text-brand-ink hover:underline">{d.manageStaff}</Link>}>
             <p className="flex items-center gap-2 font-semibold">
               <Users aria-hidden="true" className="size-4 text-fg-muted" />
               {fillTemplate(d.staffCount, { count: n(o.staff) })}
@@ -104,7 +97,7 @@ async function Overview({ locale, t, params }: { locale: Locale; t: Messages; pa
           </Section>
         )}
         {o.sources && (
-          <Section title={d.imports} actions={<Link href={`/shop/${shop.id}/imports`} className="text-sm font-medium text-brand hover:underline">{d.manageImports}</Link>}>
+          <Section title={d.imports} actions={<Link href={`/shop/${shop.id}/imports`} className="text-sm font-medium text-brand-ink hover:underline">{d.manageImports}</Link>}>
             <p className="flex items-center gap-2 font-semibold">
               <FileSpreadsheet aria-hidden="true" className="size-4 text-fg-muted" />
               {o.sources.count === 0 ? d.importsNone : fillTemplate(d.importsCount, { count: n(o.sources.count), active: n(o.sources.active) })}

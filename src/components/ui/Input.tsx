@@ -27,7 +27,7 @@ export function Input({ label, hint, error, id, className, required, end, ...res
       <label htmlFor={inputId} className={labelClasses}>
         {label}
         {required && (
-          <span aria-hidden="true" className="ms-1 text-danger">
+          <span aria-hidden="true" className="ms-1 text-danger-ink">
             *
           </span>
         )}
@@ -38,7 +38,7 @@ export function Input({ label, hint, error, id, className, required, end, ...res
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-          className={controlClasses(Boolean(error), cx("h-12", end ? "pe-13" : undefined))}
+          className={controlClasses(Boolean(error), cx("h-11", end ? "pe-12" : undefined))}
           {...rest}
         />
         {end && <div className="absolute inset-y-0 end-0 flex items-center">{end}</div>}

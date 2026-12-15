@@ -31,7 +31,7 @@ export function PartRequestForm({
 
   if (!signedIn) {
     return (
-      <Link href={signInHref} className="inline-flex min-h-11 items-center rounded-md border border-brand px-4 font-medium text-brand hover:bg-surface-muted">
+      <Link href={signInHref} className="inline-flex min-h-11 items-center rounded-md border border-brand px-4 font-medium text-brand-ink hover:bg-surface-muted">
         {text.signIn}
       </Link>
     );
@@ -59,7 +59,7 @@ export function PartRequestForm({
 
   return (
     <form onSubmit={submit} aria-labelledby={`${id}-title`} className="flex w-full max-w-xl flex-col gap-3 text-start">
-      <h2 id={`${id}-title`} className="text-lg font-bold">
+      <h2 id={`${id}-title`} className="text-lg font-semibold">
         {text.title}
       </h2>
       <p className="text-sm text-fg-muted">{text.intro}</p>

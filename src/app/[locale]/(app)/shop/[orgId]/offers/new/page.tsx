@@ -34,7 +34,7 @@ async function NewOffer({ locale, t, params }: { locale: Locale; t: Messages; pa
   const branches = await getBranches(orgId);
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="offers">
-      <h1 className="text-3xl font-extrabold">{t.shop.form.newTitle}</h1>
+      <h1 className="text-3xl font-semibold">{t.shop.form.newTitle}</h1>
       <OfferForm locale={locale} t={t} orgId={orgId} branches={branches} />
     </ShopFrame>
   );

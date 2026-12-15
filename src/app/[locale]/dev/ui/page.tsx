@@ -67,9 +67,9 @@ function Gallery({ locale, messages }: { locale: Locale; messages: Messages }) {
       dir={locale === "ar" ? "rtl" : "ltr"}
       aria-labelledby={`gallery-${locale}`}
       data-testid={`gallery-${locale}`}
-      className="flex flex-col gap-6 rounded-lg border border-border bg-bg p-4 md:p-6"
+      className="flex flex-col gap-6 rounded-lg border border-border bg-surface p-4 md:p-6"
     >
-      <h2 id={`gallery-${locale}`} className="text-2xl font-bold">
+      <h2 id={`gallery-${locale}`} className="text-2xl font-semibold">
         {t.heading}
       </h2>
 

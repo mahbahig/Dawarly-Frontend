@@ -111,7 +111,7 @@ export function ImportSourceForm({ locale, t, orgId, branches }: { locale: Local
       <RadioGroup name="defaultCondition" legend={f.defaultCondition} options={CONDITIONS.map((c) => ({ value: c, label: t.condition[c] }))} defaultValue="new" />
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-lg font-bold">{f.mappingTitle}</legend>
+        <legend className="text-lg font-semibold">{f.mappingTitle}</legend>
         <p className="text-sm text-fg-muted">{f.mappingIntro}</p>
         <label className="flex flex-col gap-1 text-sm font-medium">
           {f.readHeaders}

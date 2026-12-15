@@ -21,10 +21,10 @@ export function useToast() {
 
 const ICONS = { success: CheckCircle2, danger: XCircle, info: Info, warning: TriangleAlert } as const;
 const TONES: Record<ToastTone, string> = {
-  success: "text-success",
-  danger: "text-danger",
-  info: "text-info",
-  warning: "text-warning",
+  success: "text-success-ink",
+  danger: "text-danger-ink",
+  info: "text-info-ink",
+  warning: "text-warning-ink",
 };
 
 /**

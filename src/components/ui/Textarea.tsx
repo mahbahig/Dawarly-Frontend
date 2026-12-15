@@ -21,7 +21,7 @@ export function Textarea({
       <label htmlFor={fieldId} className={labelClasses}>
         {label}
         {required && (
-          <span aria-hidden="true" className="ms-1 text-danger">
+          <span aria-hidden="true" className="ms-1 text-danger-ink">
             *
           </span>
         )}
@@ -32,7 +32,7 @@ export function Textarea({
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        className={controlClasses(Boolean(error), "min-h-12 py-3")}
+        className={controlClasses(Boolean(error), "min-h-11 py-2.5")}
         {...rest}
       />
       {hint && (

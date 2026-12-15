@@ -23,14 +23,14 @@ export function EmptyState({ title, description, action, icon, variant = "card" 
     );
   }
   return (
-    <div className="flex flex-col items-center gap-2 rounded-lg bg-surface px-6 py-16 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-lg border border-border bg-surface px-6 py-12 text-center">
       {icon && (
-        <span aria-hidden="true" className="mb-3 inline-flex size-14 items-center justify-center rounded-lg bg-brand-soft text-brand-ink">
+        <span aria-hidden="true" className="mb-2 inline-flex size-10 items-center justify-center rounded-md bg-surface-muted text-fg-muted">
           {icon}
         </span>
       )}
-      <p className="font-display text-xl font-bold text-fg">{title}</p>
-      {description && <p className="max-w-md text-base text-fg-muted">{description}</p>}
+      <p className="text-lg font-semibold text-fg">{title}</p>
+      {description && <p className="max-w-md text-sm text-fg-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

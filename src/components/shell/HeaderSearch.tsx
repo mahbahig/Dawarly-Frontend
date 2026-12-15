@@ -1,14 +1,14 @@
 import { Search } from "lucide-react";
 import type { Messages } from "@/lib/i18n/messages/ar";
 
-/** The header's pill search (nShare): searches parts (GET /search); works without JavaScript. */
+/** The header's compact search: searches parts (GET /search); works without JavaScript. */
 export function HeaderSearch({ t }: { t: Messages["shell"] }) {
   return (
-    <form action="/search" method="get" role="search" className="relative min-w-0 flex-1 md:max-w-(--search-max-width)">
+    <form action="/search" method="get" role="search" className="relative min-w-0 flex-1 md:max-w-sm">
       <label htmlFor="shell-search" className="sr-only">
         {t.searchLabel}
       </label>
-      <Search aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-4 my-auto size-4.5 text-fg-muted" />
+      <Search aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-fg-subtle" />
       <input
         id="shell-search"
         name="q"
@@ -16,7 +16,7 @@ export function HeaderSearch({ t }: { t: Messages["shell"] }) {
         required
         maxLength={100}
         placeholder={t.searchPlaceholder}
-        className="h-12 w-full min-w-0 rounded-full border border-border bg-brand-subtle ps-11 pe-4 text-base text-fg placeholder:text-fg-muted hover:border-fg-muted focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus"
+        className="h-10 w-full min-w-0 rounded-md border border-border bg-surface-subtle ps-10 pe-3 text-sm text-fg placeholder:text-fg-subtle hover:border-border-strong focus-visible:border-brand focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand/20"
       />
     </form>
   );

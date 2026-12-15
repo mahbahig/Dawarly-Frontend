@@ -8,7 +8,7 @@ import { SidebarBody, type SidebarProps } from "./Sidebar";
  * Phones (nShare): the burger opens the full dark sidebar as a drawer from the
  * reading start, over a scrim; choosing a page closes it.
  */
-export function MobileNav({ closeLabel, language, ...props }: SidebarProps & { closeLabel: string; language?: ReactNode }) {
+export function MobileNav({ closeLabel, language, appearance, ...props }: SidebarProps & { closeLabel: string; language?: ReactNode; appearance?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -52,6 +52,7 @@ export function MobileNav({ closeLabel, language, ...props }: SidebarProps & { c
                 <>
                   {props.context}
                   {language && <div className="mt-3 [&_button]:text-shell-fg">{language}</div>}
+                  {appearance && <div className="mt-3 rounded-lg bg-surface p-3 text-fg">{appearance}</div>}
                 </>
               }
             />

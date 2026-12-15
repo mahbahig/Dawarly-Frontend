@@ -54,7 +54,7 @@ export function OtpInput({
       <label htmlFor={inputId} className={labelClasses}>
         {label}
         {required && (
-          <span aria-hidden="true" className="ms-1 text-danger">
+          <span aria-hidden="true" className="ms-1 text-danger-ink">
             *
           </span>
         )}

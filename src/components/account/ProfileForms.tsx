@@ -93,7 +93,7 @@ export function PreferencesForm({ t, locale }: { t: Messages; locale: Locale }) 
               onClick={() => void choose(option.value)}
               className={
                 "flex min-h-12 items-center justify-center rounded-lg border text-sm font-medium transition-colors disabled:opacity-60 " +
-                (locale === option.value ? "border-brand bg-brand-soft text-brand" : "border-border text-fg-muted hover:border-border-strong hover:text-fg")
+                (locale === option.value ? "border-brand bg-brand-soft text-brand-ink" : "border-border text-fg-muted hover:border-border-strong hover:text-fg")
               }
             >
               {option.label}

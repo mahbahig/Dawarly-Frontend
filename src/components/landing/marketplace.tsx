@@ -32,21 +32,21 @@ export function MarketHero({ locale, t }: Props) {
   const m = t.landing.market;
   const home = t.landing.home;
   return (
-    <section aria-labelledby="hero-title" className="px-2 pt-2 md:px-4 md:pt-4">
-      <div className="shell-hero relative overflow-hidden rounded-xl bg-shell text-shell-fg dark:ring-1 dark:ring-border">
-        <div className={`${container} relative flex flex-col items-center gap-6 py-14 text-center md:py-20`}>
-          <Logo tone="dark" priority className="h-20 md:h-28" />
-          <p className="eyebrow text-accent-bright">{m.eyebrow}</p>
-          <h1 id="hero-title" className="max-w-3xl text-3xl leading-tight font-extrabold md:text-5xl">
+    <section aria-labelledby="hero-title" className="shell-hero border-b border-border text-shell-fg">
+      <div>
+        <div className={`${container} relative flex flex-col items-center gap-5 py-12 text-center md:py-16`}>
+          <Logo tone="dark" priority className="h-14 md:h-20" />
+          <p className="text-sm font-medium text-shell-muted">{m.eyebrow}</p>
+          <h1 id="hero-title" className="max-w-3xl text-3xl font-semibold md:text-5xl">
             {m.title}
           </h1>
           <p className="max-w-2xl text-lg text-shell-muted">{m.subtitle}</p>
-          <form action="/search" method="get" role="search" className="flex w-full max-w-2xl flex-col gap-2 rounded-2xl bg-surface p-2 shadow-lg sm:flex-row sm:rounded-full">
+          <form action="/search" method="get" role="search" className="flex w-full max-w-2xl flex-col gap-2 rounded-lg bg-surface p-1.5 sm:flex-row">
             <label htmlFor="hero-q" className="sr-only">
               {home.searchLabel}
             </label>
             <div className="relative flex-1">
-              <Search aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-4 my-auto size-5 text-fg-subtle" />
+              <Search aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-5 text-fg-subtle" />
               <input
                 id="hero-q"
                 name="q"
@@ -54,10 +54,10 @@ export function MarketHero({ locale, t }: Props) {
                 required
                 maxLength={100}
                 placeholder={home.searchPlaceholder}
-                className="h-12 w-full rounded-full bg-transparent ps-12 pe-4 text-base text-fg placeholder:text-fg-subtle focus-visible:outline-2 focus-visible:outline-focus"
+                className="h-11 w-full rounded-md bg-transparent ps-11 pe-3 text-base text-fg placeholder:text-fg-subtle focus-visible:outline-2 focus-visible:outline-focus"
               />
             </div>
-            <button type="submit" className="h-12 rounded-full bg-brand px-8 font-semibold text-brand-fg transition-colors hover:bg-brand-hover">
+            <button type="submit" className="btn-primary h-11 rounded-md bg-brand px-6 font-medium text-brand-fg transition-colors hover:bg-brand-hover">
               {home.searchSubmit}
             </button>
           </form>
@@ -78,7 +78,7 @@ export function MarketHero({ locale, t }: Props) {
                 <li key={q}>
                   <Link
                     href={searchHref({ q, page: 1 })}
-                    className="inline-flex min-h-10 items-center rounded-full border border-shell-divider bg-shell-overlay px-4 text-sm text-shell-fg transition-colors hover:bg-shell-hover hover:text-white"
+                    className="inline-flex min-h-9 items-center rounded-md border border-shell-divider px-3 text-sm text-shell-fg transition-colors hover:bg-shell-hover"
                   >
                     {q}
                   </Link>
@@ -103,7 +103,7 @@ export async function CategoryGrid({ locale, t }: Props) {
       <div className={`${container} flex flex-col gap-8`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <h2 id="categories-title" className="text-2xl font-extrabold md:text-3xl">
+            <h2 id="categories-title" className="text-2xl font-semibold md:text-3xl">
               {m.categoriesTitle}
             </h2>
             <p className="text-fg-muted">{m.categoriesIntro}</p>
@@ -121,10 +121,10 @@ export async function CategoryGrid({ locale, t }: Props) {
               <li key={category.id}>
                 <Link
                   href={searchHref({ q: "", categoryId: category.id, page: 1 })}
-                  className="group flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-5 transition-colors hover:border-brand hover:bg-brand-subtle"
+                  className="group flex h-full flex-col gap-2.5 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-brand"
                 >
-                  <span aria-hidden="true" className="inline-flex size-12 items-center justify-center rounded-md bg-brand-soft text-brand-ink transition-colors group-hover:bg-brand group-hover:text-brand-fg">
-                    <Icon className="size-6" />
+                  <span aria-hidden="true" className="inline-flex size-10 items-center justify-center rounded-md bg-surface-muted text-fg-muted transition-colors group-hover:text-brand-ink">
+                    <Icon className="size-5" />
                   </span>
                   <span className="font-semibold text-fg">{nameIn(locale, category)}</span>
                   {examples.length > 0 && <span className="text-sm text-fg-muted">{examples.join(locale === "ar" ? "، " : ", ")}</span>}
@@ -151,11 +151,11 @@ export async function MakesStrip({ locale, t }: Props) {
     <section aria-labelledby="makes-title" className="border-y border-border bg-surface py-14 md:py-16">
       <div className={`${container} grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-center`}>
         <div className="flex flex-col gap-3">
-          <h2 id="makes-title" className="text-2xl font-extrabold md:text-3xl">
+          <h2 id="makes-title" className="text-2xl font-semibold md:text-3xl">
             {m.makesTitle}
           </h2>
           <p className="text-fg-muted">{m.makesIntro}</p>
-          <Link href="/garage" className="inline-flex min-h-11 w-fit items-center rounded-full bg-brand px-6 font-semibold text-brand-fg transition-colors hover:bg-brand-hover">
+          <Link href="/garage" className="btn-primary inline-flex min-h-11 w-fit items-center rounded-md bg-brand px-5 font-medium text-brand-fg transition-colors hover:bg-brand-hover">
             {m.addVehicle}
           </Link>
         </div>
@@ -168,7 +168,7 @@ export async function MakesStrip({ locale, t }: Props) {
               </h3>
               <ul className="flex flex-wrap gap-2">
                 {makes.map((make) => (
-                  <li key={make.id} className="inline-flex min-h-10 items-center rounded-full border border-border bg-surface-subtle px-4 text-sm font-medium text-fg">
+                  <li key={make.id} className="inline-flex min-h-9 items-center rounded-md border border-border bg-surface px-3 text-sm font-medium text-fg">
                     {nameIn(locale, make)}
                   </li>
                 ))}

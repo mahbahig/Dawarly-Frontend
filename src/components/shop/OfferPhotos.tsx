@@ -48,7 +48,7 @@ export function OfferPhotos({ locale, t, orgId, offer }: { locale: Locale; t: Me
 
   return (
     <section aria-labelledby={`${inputId}-title`} className="flex flex-col gap-3">
-      <h2 id={`${inputId}-title`} className="text-xl font-bold">
+      <h2 id={`${inputId}-title`} className="text-lg font-semibold">
         {p.title}
       </h2>
       <p className="text-sm text-fg-muted">{p.hint}</p>

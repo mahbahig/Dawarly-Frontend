@@ -24,7 +24,7 @@ export function LinkTabs({ tabs, label }: { tabs: TabLink[]; label: string }) {
         >
           {tab.label}
           {tab.count !== undefined && (
-            <span className={cx("rounded-full px-1.5 text-xs tabular", tab.active ? "bg-brand text-brand-fg" : "bg-surface-muted text-fg-muted")}>{tab.count}</span>
+            <span className={cx("rounded-full px-1.5 text-xs tabular", tab.active ? "bg-brand-soft text-brand-ink" : "bg-surface-muted text-fg-muted")}>{tab.count}</span>
           )}
         </Link>
       ))}

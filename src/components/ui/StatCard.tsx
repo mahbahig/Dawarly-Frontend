@@ -21,27 +21,22 @@ export function StatCard({
 }) {
   const body = (
     <>
-      {icon && (
-        <span
-          aria-hidden="true"
-          className={cx(
-            "mb-2 inline-flex size-10 items-center justify-center rounded-md",
-            tone === "warning" ? "bg-warning-soft text-warning" : tone === "success" ? "bg-success-soft text-success" : "bg-brand-soft text-brand-ink",
-          )}
-        >
-          {icon}
-        </span>
-      )}
-      <span className="text-base font-semibold text-fg-muted">{label}</span>
-      <span className="font-display text-3xl font-extrabold tracking-tight text-fg tabular">{value}</span>
-      {hint && <span className="text-sm text-fg-muted">{hint}</span>}
-      {href && <ArrowUpRight aria-hidden="true" className="flip-rtl absolute end-3 bottom-3 size-4 text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100" />}
+      <span className="flex items-center gap-2 text-base text-fg-muted">
+        {icon && (
+          <span aria-hidden="true" className={cx("inline-flex [&_svg]:size-4", tone === "warning" ? "text-warning-ink" : tone === "success" ? "text-success-ink" : "text-fg-subtle")}>
+            {icon}
+          </span>
+        )}
+        {label}
+      </span>
+      <span className="text-kpi font-semibold text-fg tabular">{value}</span>
+      {hint && <span className="text-xs text-fg-muted">{hint}</span>}
+      {href && <ArrowUpRight aria-hidden="true" className="flip-rtl absolute end-3 top-3 size-4 text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100" />}
     </>
   );
-  // nShare card: white, radius 16, padding 24, no border; linked cards take the tint on hover.
-  const classes = "group relative flex flex-col gap-1 rounded-lg bg-surface p-6";
+  const classes = "group relative flex flex-col gap-1 rounded-lg border border-border bg-surface px-4 py-3.5";
   return href ? (
-    <Link href={href} className={cx(classes, "transition-colors hover:bg-brand-subtle")}>
+    <Link href={href} className={cx(classes, "transition-colors hover:border-brand")}>
       {body}
     </Link>
   ) : (

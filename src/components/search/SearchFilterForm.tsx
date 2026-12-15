@@ -45,7 +45,7 @@ export function SearchFilterForm({
       <input type="hidden" name="q" value={filters.q} />
       <Select name="vehicle" label={f.vehicle} placeholder={f.anyVehicle} options={vehicleOptions} defaultValue={current} />
       {vehicles.length === 0 && (
-        <Link href={signedIn ? `/garage` : `/login?next=${encodeURIComponent(`/garage`)}`} className="-mt-2 text-sm text-brand underline-offset-2 hover:underline">
+        <Link href={signedIn ? `/garage` : `/login?next=${encodeURIComponent(`/garage`)}`} className="-mt-2 text-sm text-brand-ink underline-offset-2 hover:underline">
           {f.addVehicle}
         </Link>
       )}
@@ -71,10 +71,10 @@ export function SearchFilterForm({
         <PriceInput name="maxPrice" label={f.maxPrice} value={filters.maxPrice} />
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover">
+        <button type="submit" className="btn-primary inline-flex min-h-11 items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover">
           {f.apply}
         </button>
-        <Link href={searchHref({ q: filters.q, page: 1 })} className="inline-flex min-h-11 items-center px-2 text-brand underline-offset-2 hover:underline">
+        <Link href={searchHref({ q: filters.q, page: 1 })} className="inline-flex min-h-11 items-center px-2 text-brand-ink underline-offset-2 hover:underline">
           {f.clear}
         </Link>
       </div>

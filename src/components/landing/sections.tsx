@@ -52,7 +52,7 @@ export function Pillars({ t }: Props) {
           const Icon = icons[i];
           return (
             <div key={pillar.title} className="flex gap-4">
-              <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+              <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center rounded-md bg-surface-muted text-brand-ink">
                 <Icon className="size-5" />
               </span>
               <div>
@@ -74,8 +74,8 @@ export function HowItWorks({ t }: Props) {
         <Heading id="how-title" title={t.landing.buyers.title} center />
         <ol className="grid gap-6 md:grid-cols-3">
           {t.landing.buyers.steps.map((step, i) => (
-            <li key={step.title} className="relative flex flex-col gap-3 rounded-xl border border-border bg-surface p-6 shadow-xs">
-              <span className="inline-flex size-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-fg tabular">{i + 1}</span>
+            <li key={step.title} className="relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
+              <span className="inline-flex size-9 items-center justify-center rounded-md bg-surface-muted text-sm font-semibold text-fg tabular">{i + 1}</span>
               <h3 className="text-lg font-semibold">{step.title}</h3>
               <p className="text-fg-muted">{step.body}</p>
             </li>
@@ -101,7 +101,7 @@ export function TrustAndDelivery({ t }: Props) {
               const Icon = trustIcons[i];
               return (
                 <li key={item.title} className="flex gap-4">
-                  <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
+                  <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success-ink" />
                   <div>
                     <h3 className="font-semibold">{item.title}</h3>
                     <p className="mt-1 text-fg-muted">{item.body}</p>
@@ -111,7 +111,7 @@ export function TrustAndDelivery({ t }: Props) {
             })}
           </ul>
         </div>
-        <div className="flex flex-col gap-8 rounded-xl border border-border bg-surface p-6 shadow-xs md:p-8">
+        <div className="flex flex-col gap-8 rounded-lg border border-border bg-surface p-6 md:p-8">
           <Heading id="delivery-title" eyebrow={delivery.eyebrow} title={delivery.title} />
           <ol className="flex flex-col">
             {delivery.steps.map((step, i) => {
@@ -120,7 +120,7 @@ export function TrustAndDelivery({ t }: Props) {
               return (
                 <li key={step.title} className="flex gap-4">
                   <div className="flex flex-col items-center">
-                    <span aria-hidden="true" className="inline-flex size-9 items-center justify-center rounded-full bg-brand-soft text-brand">
+                    <span aria-hidden="true" className="inline-flex size-9 items-center justify-center rounded-md bg-surface-muted text-brand-ink">
                       <Icon className="size-4.5" />
                     </span>
                     {!last && <span aria-hidden="true" className="my-1 w-px flex-1 bg-border" />}
@@ -159,20 +159,20 @@ function SignUpSection({ id, locale, t, section, kind }: Props & { id: string; s
     <section id={id} aria-labelledby={`${id}-title`} className={kind === "shop" ? "border-t border-border bg-surface py-20" : "py-20"}>
       <div className={`${container} grid items-start gap-12 lg:grid-cols-2`}>
         <div className="flex flex-col gap-6">
-          <span aria-hidden="true" className="inline-flex size-12 items-center justify-center rounded-xl bg-accent-soft text-accent">
+          <span aria-hidden="true" className="inline-flex size-12 items-center justify-center rounded-md bg-surface-muted text-brand-ink">
             <Icon className="size-6" />
           </span>
           <Heading id={`${id}-title`} title={section.title} intro={section.intro} />
           <ul className="flex flex-col gap-3">
             {section.points.map((point) => (
               <li key={point} className="flex gap-3">
-                <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
+                <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success-ink" />
                 <span>{point}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-6 shadow-sm md:p-8">
+        <div className="rounded-lg border border-border bg-surface p-6 md:p-8">
           <h3 className="mb-5 text-xl font-semibold">{section.formTitle}</h3>
           <LeadForm
             kind={kind}
@@ -198,7 +198,7 @@ export function ForRiders(props: Props) {
 
 export function Pilot({ t }: Props) {
   return (
-    <section aria-labelledby="pilot-title" className="border-y border-border bg-brand-soft py-14">
+    <section aria-labelledby="pilot-title" className="border-y border-border bg-surface py-14">
       <div className={`${container} flex flex-col items-start justify-between gap-6 md:flex-row md:items-center`}>
         <div className="flex max-w-2xl flex-col gap-2">
           <h2 id="pilot-title" className="text-xl font-semibold text-fg md:text-2xl">
@@ -223,7 +223,7 @@ export function Faq({ t }: Props) {
     <section id="faq" aria-labelledby="faq-title" className="py-20">
       <div className={`${container} grid gap-10 lg:grid-cols-[1fr_1.6fr]`}>
         <Heading id="faq-title" title={t.landing.faq.title} />
-        <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+        <div className="divide-y divide-border rounded-lg border border-border bg-surface">
           {t.landing.faq.items.map((item) => (
             <details key={item.q} className="group px-5 py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">

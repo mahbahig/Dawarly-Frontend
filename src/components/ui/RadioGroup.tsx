@@ -26,7 +26,7 @@ export function RadioGroup({ legend, name, options, defaultValue, required, erro
       <legend className="mb-1 text-sm font-medium text-fg">
         {legend}
         {required && (
-          <span aria-hidden="true" className="ms-1 text-danger">
+          <span aria-hidden="true" className="ms-1 text-danger-ink">
             *
           </span>
         )}
@@ -51,7 +51,7 @@ export function RadioGroup({ legend, name, options, defaultValue, required, erro
         })}
       </div>
       {error && (
-        <p id={errorId} className="text-sm text-danger">
+        <p id={errorId} className="text-sm text-danger-ink">
           {error}
         </p>
       )}

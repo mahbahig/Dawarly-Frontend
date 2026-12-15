@@ -48,7 +48,7 @@ async function Ticket({ locale, t, params }: { locale: Locale; t: Messages; para
       />
       <Section title={t.controlPlane.tickets.thread}>
         <div className="flex flex-col gap-4">
-          <div dir="auto" className="rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-sm whitespace-pre-wrap" data-testid="ticket-description">
+          <div dir="auto" className="rounded-lg border border-brand/20 bg-brand-soft px-4 py-3 text-sm whitespace-pre-wrap" data-testid="ticket-description">
             {ticket.description}
           </div>
           <TicketThread

@@ -45,7 +45,7 @@ async function Security({ locale, t }: { locale: Locale; t: Messages }) {
         <ChangePasswordForm t={t} />
         <p className="mt-4 text-sm text-fg-muted">
           {t.security.forgot}{" "}
-          <Link href="/login" className="font-medium text-brand hover:underline">
+          <Link href="/login" className="font-medium text-brand-ink hover:underline">
             {t.security.resetLink}
           </Link>
         </p>

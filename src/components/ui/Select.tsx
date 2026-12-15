@@ -29,7 +29,7 @@ export function Select({ label, options, placeholder, hint, error, id, className
       <label htmlFor={selectId} className={labelClasses}>
         {label}
         {required && (
-          <span aria-hidden="true" className="ms-1 text-danger">
+          <span aria-hidden="true" className="ms-1 text-danger-ink">
             *
           </span>
         )}
@@ -39,7 +39,7 @@ export function Select({ label, options, placeholder, hint, error, id, className
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        className={controlClasses(Boolean(error), "ui-select h-12 cursor-pointer")}
+        className={controlClasses(Boolean(error), "ui-select h-11 cursor-pointer")}
         {...rest}
       >
         {placeholder !== undefined && <option value="">{placeholder}</option>}

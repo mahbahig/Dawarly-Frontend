@@ -82,7 +82,7 @@ export function ThemePicker({ t, legend, compact = false }: { t: Messages["shell
     return (
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold text-fg">{legend}</legend>
-        <div className="grid grid-cols-3 gap-1 rounded-full bg-surface-muted p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-md bg-surface-muted p-1">
           {(["light", "dark", "system"] as const).map((value) => {
             const Icon = ICONS[value];
             const selected = choice === value;
@@ -96,8 +96,8 @@ export function ThemePicker({ t, legend, compact = false }: { t: Messages["shell
                   listeners.forEach((listener) => listener());
                 }}
                 className={
-                  "inline-flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-colors " +
-                  (selected ? "bg-brand text-brand-fg" : "text-fg-muted hover:text-fg")
+                  "inline-flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-sm px-2 text-sm font-medium whitespace-nowrap transition-colors " +
+                  (selected ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg")
                 }
               >
                 <Icon aria-hidden="true" className="size-3.5 shrink-0" />
@@ -127,7 +127,7 @@ export function ThemePicker({ t, legend, compact = false }: { t: Messages["shell
               }}
               className={
                 "flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-lg border text-sm font-medium transition-colors " +
-                (selected ? "border-brand bg-brand-soft text-brand" : "border-border text-fg-muted hover:border-border-strong hover:text-fg")
+                (selected ? "border-brand bg-brand-soft text-brand-ink" : "border-border text-fg-muted hover:border-border-strong hover:text-fg")
               }
             >
               <Icon aria-hidden="true" className="size-5" />

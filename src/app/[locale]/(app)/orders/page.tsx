@@ -46,7 +46,7 @@ async function OrderList({ locale, t, searchParams }: { locale: Locale; t: Messa
   }
   return (
     <>
-      <ul aria-label={t.orders.title} className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface shadow-xs">
+      <ul aria-label={t.orders.title} className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
         {page.items.map((order) => (
           <li key={order.id} data-testid="order" className="group relative flex flex-wrap items-center gap-x-6 gap-y-3 p-4 transition-colors hover:bg-surface-muted md:px-5">
             <div className="min-w-0 flex-1">

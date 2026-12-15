@@ -47,12 +47,12 @@ async function Run({ locale, t, params }: { locale: Locale; t: Messages; params:
     <ShopFrame t={t} shop={shop} shops={shops} section="imports">
       {(run.status === "queued" || run.status === "running") && <AutoRefresh seconds={3} />}
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-extrabold">{r.title}</h1>
+        <h1 className="text-3xl font-semibold">{r.title}</h1>
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <RunStatusBadge status={run.status} t={t} />
           <span>{formatDateTime(run.createdAt, locale)}</span>
           {source && (
-            <Link href={`/shop/${orgId}/imports/${source.id}`} className="text-brand underline">
+            <Link href={`/shop/${orgId}/imports/${source.id}`} className="text-brand-ink underline">
               {source.name}
             </Link>
           )}
@@ -66,14 +66,14 @@ async function Run({ locale, t, params }: { locale: Locale; t: Messages; params:
           {COUNTS.map((key) => (
             <div key={key} className="flex flex-col">
               <dt className="text-sm text-fg-muted">{r.counts[key]}</dt>
-              <dd className="text-xl font-bold tabular-nums">{formatNumber(run.counts[key], locale)}</dd>
+              <dd className="text-kpi font-semibold tabular-nums">{formatNumber(run.counts[key], locale)}</dd>
             </div>
           ))}
         </dl>
       </Card>
 
       <section aria-labelledby="row-errors" className="flex flex-col gap-2">
-        <h2 id="row-errors" className="text-xl font-bold">
+        <h2 id="row-errors" className="text-lg font-semibold">
           {r.errorsTitle}
         </h2>
         {errors.length === 0 ? (

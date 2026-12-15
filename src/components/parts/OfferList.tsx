@@ -33,7 +33,7 @@ export function OfferList({
           <Card className="flex flex-col gap-3 p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <p className="font-bold">{offer.shop.name}</p>
+                <p className="font-semibold">{offer.shop.name}</p>
                 <p className="text-sm text-fg-muted">{offer.branch.area}</p>
               </div>
               <p className="text-xl">

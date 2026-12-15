@@ -27,7 +27,7 @@ export function Checkbox({ label, error, id, className, ...rest }: CheckboxProps
         <span>{label}</span>
       </label>
       {error && (
-        <p id={errorId} className="text-sm text-danger">
+        <p id={errorId} className="text-sm text-danger-ink">
           {error}
         </p>
       )}

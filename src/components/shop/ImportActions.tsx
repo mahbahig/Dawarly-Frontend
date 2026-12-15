@@ -48,7 +48,7 @@ export function ImportActions({ t, orgId, source }: { t: Messages; orgId: string
           <div className="flex flex-col gap-1">
             <label
               htmlFor={inputId}
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover"
+              className="btn-primary inline-flex min-h-11 cursor-pointer items-center rounded-md bg-brand px-4 font-medium text-brand-fg hover:bg-brand-hover"
             >
               {busy === "upload" ? s.uploading : s.upload}
             </label>

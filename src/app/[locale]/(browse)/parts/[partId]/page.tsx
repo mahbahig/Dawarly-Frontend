@@ -80,17 +80,17 @@ async function PartContent({ locale, t, params }: { locale: Locale; t: Messages;
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <nav aria-label={t.part.category} className="text-sm">
-          <Link href={searchHref({ q: "", categoryId: part.category.id, page: 1 })} className="text-brand underline-offset-2 hover:underline">
+          <Link href={searchHref({ q: "", categoryId: part.category.id, page: 1 })} className="text-brand-ink underline-offset-2 hover:underline">
             {nameIn(locale, part.category)}
           </Link>
         </nav>
-        <h1 className="text-3xl font-extrabold">{name}</h1>
+        <h1 className="text-3xl font-semibold">{name}</h1>
         {description && <p className="max-w-prose">{description}</p>}
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
         <section aria-labelledby="offers" className="flex flex-col gap-3 lg:order-last">
-          <h2 id="offers" className="text-xl font-bold">
+          <h2 id="offers" className="text-lg font-semibold">
             {t.part.offersTitle}
           </h2>
           <Suspense fallback={<Skeleton className="h-40" />}>
@@ -101,7 +101,7 @@ async function PartContent({ locale, t, params }: { locale: Locale; t: Messages;
         <div className="flex flex-col gap-6">
           {part.numbers.length > 0 && (
             <section aria-labelledby="numbers" className="flex flex-col gap-2">
-              <h2 id="numbers" className="text-xl font-bold">
+              <h2 id="numbers" className="text-lg font-semibold">
                 {t.part.numbers}
               </h2>
               <ul className="flex flex-col gap-1">
@@ -120,7 +120,7 @@ async function PartContent({ locale, t, params }: { locale: Locale; t: Messages;
 
           {attributes.length > 0 && (
             <section aria-labelledby="details" className="flex flex-col gap-2">
-              <h2 id="details" className="text-xl font-bold">
+              <h2 id="details" className="text-lg font-semibold">
                 {t.part.details}
               </h2>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
@@ -137,7 +137,7 @@ async function PartContent({ locale, t, params }: { locale: Locale; t: Messages;
           )}
 
           <section aria-labelledby="fits" className="flex flex-col gap-2">
-            <h2 id="fits" className="text-xl font-bold">
+            <h2 id="fits" className="text-lg font-semibold">
               {t.part.fitsTitle}
             </h2>
             {part.fitments.length === 0 ? (

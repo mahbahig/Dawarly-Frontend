@@ -37,9 +37,9 @@ export function Breadcrumbs({ items, label }: { items: Crumb[]; label: string })
 }
 
 /**
- * The top of every app page, as nShare's page header: an eyebrow (overline),
- * one h1 (32px extra-bold display), a one-line description, and the page's
- * main actions at the reading end. Breadcrumbs show in the shell's header row;
+ * The top of every app page: an optional context line, one h1 (24px
+ * semibold), a short description, and the page's main actions at the
+ * reading end. Breadcrumbs show in the shell's header row;
  * a page that passes `breadcrumbs` (detail pages) sets that trail.
  */
 export function PageHeader({
@@ -63,12 +63,12 @@ export function PageHeader({
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       {breadcrumbs && breadcrumbs.length > 0 && <RegisterCrumbs items={breadcrumbs} />}
       <div className="flex min-w-0 flex-col gap-1">
-        {eyebrow && <p className="eyebrow text-brand-ink">{eyebrow}</p>}
-        <h1 className="text-3xl font-extrabold text-fg">{title}</h1>
-        {description && <p className="max-w-3xl text-base text-fg-muted">{description}</p>}
+        {eyebrow && <p className="text-sm text-fg-muted">{eyebrow}</p>}
+        <h1 className="text-3xl font-semibold text-fg">{title}</h1>
+        {description && <p className="max-w-3xl text-sm text-fg-muted">{description}</p>}
         {meta && <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-fg-muted">{meta}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }

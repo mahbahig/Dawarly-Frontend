@@ -134,7 +134,7 @@ export function VehiclePicker({
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <p className="text-sm text-fg-muted">{fillTemplate(text.stepOf, { step: stepNumber, total: STEPS.length })}</p>
-        <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-lg font-bold outline-none">
+        <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
           {titles[step]}
         </h3>
         {summary && step !== "review" && <p className="text-sm text-fg-muted">{summary}</p>}

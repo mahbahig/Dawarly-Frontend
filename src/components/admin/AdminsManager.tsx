@@ -96,7 +96,7 @@ export function AdminsManager({ locale, t, admins, me }: { locale: Locale; t: Me
         mobile={
           <ul className="flex flex-col gap-3" aria-label={a.title}>
             {admins.map((admin) => (
-              <li key={admin.userId} data-testid="admin-row" className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs">
+              <li key={admin.userId} data-testid="admin-row" className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
                 <Person admin={admin} me={me} t={t} />
                 <div className="flex flex-wrap gap-2">
                   <RoleBadge admin={admin} t={t} />

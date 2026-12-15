@@ -69,7 +69,7 @@ async function OrderContent({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-extrabold">{fillTemplate(t.orders.order, { ref: orderRef(order.id) })}</h1>
+        <h1 className="text-3xl font-semibold">{fillTemplate(t.orders.order, { ref: orderRef(order.id) })}</h1>
         <p className="text-sm text-fg-muted">{fillTemplate(t.orders.placedOn, { date: formatDateTime(order.createdAt, locale) })}</p>
         {order.reference && <p className="text-sm">{fillTemplate(t.orders.reference, { reference: order.reference })}</p>}
       </div>
@@ -86,7 +86,7 @@ async function OrderContent({
           <li key={sub.id} data-testid="sub-order">
             <Card className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-bold">{fillTemplate(t.cart.fromShop, { shop: sub.shop.name, area: sub.branch.area })}</h2>
+                <h2 className="font-semibold">{fillTemplate(t.cart.fromShop, { shop: sub.shop.name, area: sub.branch.area })}</h2>
                 <OrderStatusBadge status={sub.status} t={t} />
               </div>
               <OrderSteps status={sub.status} t={t} />
@@ -95,7 +95,7 @@ async function OrderContent({
               {sub.delivery?.code && (
                 <div className="rounded-md border border-brand bg-surface-muted p-3" data-testid="delivery-code">
                   <p className="text-sm font-medium">{t.orders.deliveryCode}</p>
-                  <p dir="ltr" className="text-3xl font-bold tracking-[0.3em] tabular-nums">
+                  <p dir="ltr" className="text-3xl font-semibold tracking-[0.3em] tabular-nums">
                     {sub.delivery.code}
                   </p>
                   <p className="text-sm text-fg-muted">{t.orders.deliveryCodeHint}</p>
@@ -107,7 +107,7 @@ async function OrderContent({
                   <li key={line.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span className="flex flex-wrap items-center gap-2">
                       {line.partId ? (
-                        <Link href={`/parts/${line.partId}`} className="text-brand hover:underline">
+                        <Link href={`/parts/${line.partId}`} className="text-brand-ink hover:underline">
                           {line.title}
                         </Link>
                       ) : (
@@ -125,8 +125,8 @@ async function OrderContent({
                 <dd>
                   <Money piastres={sub.totals.deliveryFeePiastres} locale={locale} />
                 </dd>
-                <dt className="font-bold">{t.cart.shopTotal}</dt>
-                <dd className="font-bold">
+                <dt className="font-semibold">{t.cart.shopTotal}</dt>
+                <dd className="font-semibold">
                   <Money piastres={sub.totals.totalPiastres} locale={locale} />
                 </dd>
               </dl>
@@ -137,7 +137,7 @@ async function OrderContent({
       </ul>
 
       <Card className="flex flex-col gap-2">
-        <h2 className="font-bold">{t.orders.deliverTo}</h2>
+        <h2 className="font-semibold">{t.orders.deliverTo}</h2>
         <p>{order.delivery.contactName}</p>
         <p dir="ltr" className="self-start">
           {order.delivery.contactPhone}
@@ -147,8 +147,8 @@ async function OrderContent({
         </p>
         {order.delivery.landmark && <p className="text-sm text-fg-muted">{order.delivery.landmark}</p>}
         <dl className="grid grid-cols-[1fr_auto] [&>dd]:text-end gap-x-4 border-t border-border pt-2">
-          <dt className="text-lg font-bold">{t.orders.total}</dt>
-          <dd className="text-lg font-bold" data-testid="order-total">
+          <dt className="text-lg font-semibold">{t.orders.total}</dt>
+          <dd className="text-lg font-semibold" data-testid="order-total">
             <Money piastres={order.totals.totalPiastres} locale={locale} />
           </dd>
         </dl>
