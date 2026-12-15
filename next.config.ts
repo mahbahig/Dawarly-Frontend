@@ -57,8 +57,15 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   async redirects() {
+    // A Vercel production deployment also answers on its automatic address(es): send
+    // those to the configured site, where the API's cookies and origin checks apply.
+    const site = process.env.VERCEL_ENV === "production" && process.env.NEXT_PUBLIC_SITE_URL;
+    const toSite = site
+      ? [{ source: "/:path*", missing: [{ type: "host" as const, value: new URL(site).host }], destination: `${site}/:path*`, permanent: false }]
+      : [];
     // The sign-in page moved to /login; old links and bookmarks keep working (query kept).
     return [
+      ...toSite,
       { source: "/sign-in", destination: "/login", permanent: true },
       { source: "/:locale(ar|en)/sign-in", destination: "/:locale/login", permanent: true },
     ];
