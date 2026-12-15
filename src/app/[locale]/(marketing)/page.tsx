@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BuyerBenefits, Faq, ForRiders, ForShops, Hero, HowItWorks, Pillars, Pilot, SiteFooter, SiteHeader, TrustAndDelivery } from "@/components/landing/sections";
+import { Suspense } from "react";
+import { CategoryGrid, MakesStrip, MarketHero } from "@/components/landing/marketplace";
+import { Faq, ForRiders, ForShops, HowItWorks, Pillars, Pilot, SiteFooter, SiteHeader, TrustAndDelivery } from "@/components/landing/sections";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { LOCALES, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
   };
 }
 
-/** The landing page (F3): static, both languages prerendered. */
+/** The landing page (F3), a marketplace front: search first, live categories and makes, then how it works and joining. */
 export default async function LandingPage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -61,14 +63,20 @@ export default async function LandingPage({ params }: PageProps<"/[locale]">) {
     <>
       <SiteHeader locale={locale} t={t} />
       <main id="main" className="flex-1">
-        <Hero locale={locale} t={t} />
+        <MarketHero locale={locale} t={t} />
+        {/* Live catalog data (cached for hours); a section is left out if the API cannot answer. */}
+        <Suspense fallback={null}>
+          <CategoryGrid locale={locale} t={t} />
+        </Suspense>
         <Pillars locale={locale} t={t} />
+        <Suspense fallback={null}>
+          <MakesStrip locale={locale} t={t} />
+        </Suspense>
         <HowItWorks locale={locale} t={t} />
-        <BuyerBenefits locale={locale} t={t} />
         <TrustAndDelivery locale={locale} t={t} />
+        <Pilot locale={locale} t={t} />
         <ForShops locale={locale} t={t} />
         <ForRiders locale={locale} t={t} />
-        <Pilot locale={locale} t={t} />
         <Faq locale={locale} t={t} />
       </main>
       <SiteFooter t={t} />

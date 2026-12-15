@@ -17,7 +17,8 @@ async function axe(page: Page) {
 test.describe("search to part page", () => {
   test("English: search, filter by URL, open the part", async ({ page }) => {
     await gotoEn(page, "/");
-    await page.getByRole("banner").getByRole("link", { name: "Search", exact: true }).click();
+    // The landing's categories section links to every part (the header has a search box now).
+    await page.getByRole("link", { name: "All parts" }).click();
     await expect(page).toHaveURL(/\/search$/);
     await expect(page.getByText("Type a part name or number")).toBeVisible();
 

@@ -24,6 +24,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { DropdownItem, DropdownMenu, Tooltip } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import type { Messages } from "@/lib/i18n/messages/ar";
@@ -212,14 +213,6 @@ export interface SidebarProps {
 }
 
 /** The brand mark: a rounded tile with the first letter (Dawarly has no separate logo file yet). */
-export function BrandMark({ brand, className }: { brand: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cx("inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-accent-bright font-display text-lg font-extrabold text-shell", className)}>
-      {brand.slice(0, 1)}
-    </span>
-  );
-}
-
 /**
  * The sidebar's contents (nShare): logo and tagline, navigation, then the
  * context card and the profile button. Used by the desktop sidebar and the
@@ -232,7 +225,7 @@ export function SidebarBody({ t, brand, shops, signedIn, adminRole = null, conte
         // Rail (nShare): the mark centred at the top, the toggle centred under it.
         <div className="flex shrink-0 flex-col items-center gap-3 pt-7 pb-4">
           <Link href={signedIn ? "/dashboard" : "/"} onClick={onNavigate} aria-label={brand} className="rounded-md">
-            <BrandMark brand={brand} />
+            <BrandMark />
           </Link>
           {toggle}
         </div>
@@ -241,8 +234,8 @@ export function SidebarBody({ t, brand, shops, signedIn, adminRole = null, conte
         <div className="flex shrink-0 items-start justify-between gap-3 ps-6 pe-4 pt-8 pb-5">
           <div className="flex min-w-0 flex-col gap-1.5">
             {/* The logo leads to the person's home ("/" redirects signed-in visitors there too). */}
-            <Link href={signedIn ? "/dashboard" : "/"} onClick={onNavigate} className="flex h-10 items-center gap-2.5 rounded-md font-display text-2xl font-extrabold tracking-tight text-shell-fg">
-              <BrandMark brand={brand} />
+            <Link href={signedIn ? "/dashboard" : "/"} onClick={onNavigate} className="flex h-10 items-center gap-2 rounded-md font-display text-2xl font-extrabold tracking-tight text-shell-fg italic">
+              <BrandMark />
               <span className="truncate">{brand}</span>
             </Link>
             <span className="text-[10px] leading-3 font-semibold tracking-[0.24em] text-shell-muted uppercase">{t.tagline}</span>

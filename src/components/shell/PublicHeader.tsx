@@ -7,6 +7,7 @@ import { getCurrentUser, getMyOrganizations } from "@/lib/auth/server";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { ActiveVehicle } from "./ActiveVehicle";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { ThemeMenu } from "./ThemeMenu";
 import { UserMenu } from "./UserMenu";
 
@@ -32,19 +33,34 @@ export function PublicHeader({ locale, t, links }: { locale: Locale; t: Messages
   return (
     <header className="sticky top-0 z-(--z-topbar) border-b border-border bg-surface">
       <div className="mx-auto flex h-(--topbar-height) w-full max-w-(--container-wide) items-center gap-2 px-4 md:px-8">
-        <Link href="/" className="me-2 flex items-center gap-2 text-lg font-bold text-brand">
-          <span aria-hidden="true" className="inline-flex size-8 items-center justify-center rounded-md bg-brand text-sm font-bold text-brand-fg">
-            {t.common.brand.slice(0, 1)}
+        <Link href="/" aria-label={t.common.brand} className="me-1 flex shrink-0 items-center gap-2 rounded-md font-display text-xl font-extrabold tracking-tight text-fg italic sm:me-2">
+          <BrandMark tone="auto" className="h-8" />
+          {/* Phones: the mark alone, so the header's actions fit (the hero shows the full logo). */}
+          <span aria-hidden="true" className="hidden sm:inline">
+            {t.common.brand}
           </span>
-          {t.common.brand}
         </Link>
-        <nav aria-label={t.shell.navLabel} className="hidden items-center gap-1 md:flex">
-          <Link href="/search" className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium text-fg-muted hover:bg-surface-muted hover:text-fg">
-            <Search aria-hidden="true" className="size-4" />
-            {t.search.navLabel}
-          </Link>
+        {/* The marketplace search, on every public page (GET /search: works without JavaScript). */}
+        <form action="/search" method="get" role="search" className="mx-2 hidden max-w-xl flex-1 md:block">
+          <label htmlFor="header-q" className="sr-only">
+            {t.landing.home.searchLabel}
+          </label>
+          <div className="relative">
+            <Search aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4.5 text-fg-subtle" />
+            <input
+              id="header-q"
+              name="q"
+              type="search"
+              required
+              maxLength={100}
+              placeholder={t.landing.home.searchPlaceholder}
+              className="h-11 w-full rounded-full border border-border bg-surface-subtle ps-10 pe-4 text-sm text-fg placeholder:text-fg-subtle focus-visible:border-brand focus-visible:bg-surface focus-visible:outline-none"
+            />
+          </div>
+        </form>
+        <nav aria-label={t.shell.navLabel} className="hidden items-center gap-1 xl:flex">
           {(links ?? [{ href: "/#shops", label: t.landing.nav.shops }]).map((link) => (
-            <Link key={link.href} href={link.href} className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-fg-muted hover:bg-surface-muted hover:text-fg">
+            <Link key={link.href} href={link.href} className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-fg-muted hover:bg-surface-muted hover:text-fg">
               {link.label}
             </Link>
           ))}

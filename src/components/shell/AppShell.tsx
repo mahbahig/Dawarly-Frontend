@@ -12,7 +12,8 @@ import { MobileNav } from "./MobileNav";
 import type { AdminRole, NavShop } from "./nav";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { ShellBreadcrumbs } from "./ShellBreadcrumbs";
-import { BrandMark, Sidebar } from "./Sidebar";
+import { BrandMark } from "@/components/brand/BrandMark";
+import { Sidebar } from "./Sidebar";
 import { SidebarContext } from "./SidebarContext";
 import { FollowSystemTheme, ThemeMenu } from "./ThemeMenu";
 import { UserMenu } from "./UserMenu";
@@ -68,7 +69,7 @@ async function SessionHeader({ locale, t }: { locale: Locale; t: Messages }) {
       {/* Signed in, the language is chosen in the profile settings only; signed out, it stays reachable. */}
       <MobileNav {...props} closeLabel={t.common.close} language={user ? undefined : language} />
       <Link href={user ? "/dashboard" : "/"} aria-label={t.common.brand} className="rounded-md md:hidden">
-        <BrandMark brand={t.common.brand} />
+        <BrandMark tone="auto" />
       </Link>
       <div className="order-last w-full md:order-none md:w-auto md:max-w-[40%]">
         <ShellBreadcrumbs t={t.shell} signedIn={Boolean(user)} />

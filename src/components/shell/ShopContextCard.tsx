@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { activeShop, type NavShop } from "./nav";
 
-const DOT = { pending: "bg-accent-bright", verified: "bg-success", rejected: "bg-danger", suspended: "bg-danger" } as const;
+const DOT = { pending: "bg-warning", verified: "bg-success", rejected: "bg-danger", suspended: "bg-danger" } as const;
 
 /** The sidebar card for shop members: the shop being viewed and its verification (nShare's storage card). */
 export function ShopContextCard({ t, shops, verification }: { t: Messages["shell"]; shops: NavShop[]; verification: Messages["auth"]["verification"] }) {

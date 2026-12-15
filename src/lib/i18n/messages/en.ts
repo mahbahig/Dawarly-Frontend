@@ -25,6 +25,22 @@ export const en: Messages = {
     tagline: "Car and motorcycle spare parts from trusted shops in Alexandria.",
   },
   landing: {
+    market: {
+      eyebrow: "Alexandria's spare-parts marketplace",
+      title: "Every part for your car or motorcycle, from verified shops",
+      subtitle: "Search by name or part number, compare prices and conditions, and a Dawarly rider brings it to your door. Pay on delivery.",
+      popular: "Popular searches",
+      categoriesTitle: "Shop by category",
+      categoriesIntro: "Browse parts by what they do.",
+      allParts: "All parts",
+      makesTitle: "Parts for the vehicles on Alexandria's streets",
+      makesIntro: "Save your vehicle and see only the parts that fit it.",
+      cars: "Cars",
+      motorcycles: "Motorcycles",
+      addVehicle: "Add your vehicle",
+      sellTitle: "Sell on Dawarly",
+      sellBody: "Shops reach buyers across Alexandria; riders earn on every delivery.",
+    },
     home: {
       searchLabel: "Find a part",
       searchPlaceholder: "Part name or number, e.g. Corolla brake pads",

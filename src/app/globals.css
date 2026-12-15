@@ -18,57 +18,59 @@
 @theme {
   /*
    * Colour roles follow nShare (docs/design-reference/NSHARE_DESIGN_SPEC.md),
-   * filled with Dawarly's palette: a deep navy frame (nShare's near-black
-   * brand), harbour blue for actions (nShare's primary), amber where nShare
-   * puts its bright colour on the dark frame.
+   * filled with the Dawarly brand palette (2026-12-16): Midnight Navy #020D1E
+   * frame, Electric Blue #017BF6 primary, Industrial Silver #B8C0D0, Cool
+   * White #F4F7FC. Light mode uses #0063D1 for buttons and blue text: white on
+   * #017BF6 is 4.1:1 and blue text on the soft blue needs a deeper blue for
+   * AA; #017BF6 itself is in the logo and highlights.
    */
   --color-*: initial;
-  /* Primary (buttons, checked controls, meters): harbour blue. */
-  --color-brand: #14598a;
-  --color-brand-hover: #104a73;
-  --color-brand-active: #0d3f62;
+  /* Primary (buttons, checked controls, meters): electric blue. */
+  --color-brand: #0063d1;
+  --color-brand-hover: #0057b8;
+  --color-brand-active: #004c9f;
   --color-brand-fg: #ffffff;
   /* Ink: links, active navigation text, eyebrows, active tabs. */
-  --color-brand-ink: #0f4c75;
-  --color-brand-soft: #e3eef6;
-  --color-brand-subtle: #f1f6fa;
-  /* Amber 5:1 on white (text and filled buttons with white text). */
-  --color-accent: #b45309;
+  --color-brand-ink: #0057b8;
+  --color-brand-soft: #e1eefe;
+  --color-brand-subtle: #eff6ff;
+  /* Accent: the brand blue (the palette has no second hue). */
+  --color-accent: #0063d1;
   --color-accent-fg: #ffffff;
-  /* Amber on the always-dark frame (sidebar, dashboard hero, sign-in): nShare's bright-on-dark role. */
-  --color-accent-bright: #f0a55c;
-  --color-accent-soft: #fbeee2;
+  /* Bright blue on the always-dark frame (sidebar, dashboard hero, sign-in): nShare's bright-on-dark role. */
+  --color-accent-bright: #4da3ff;
+  --color-accent-soft: #e1eefe;
 
   /* The dark frame: sidebar, dashboard hero, sign-in panel. Dark in both themes. */
-  --color-shell: #0b2536;
-  --color-shell-fg: #ffffff;
-  --color-shell-muted: #9fb2c2;
+  --color-shell: #020d1e;
+  --color-shell-fg: #f4f7fc;
+  --color-shell-muted: #b8c0d0;
   --color-shell-hover: rgb(255 255 255 / 0.06);
   --color-shell-overlay: rgb(255 255 255 / 0.08);
   --color-shell-divider: rgb(255 255 255 / 0.09);
-  --color-shell-track: #1d3a4e;
+  --color-shell-track: #0b1728;
   /* The sidebar's scrollbar thumb (nShare: text at 30% on the dark frame). */
   --color-shell-bar: rgb(255 255 255 / 0.22);
 
   /* Surfaces, from the page up: app background, the content panel, cards. */
-  --color-bg: #e8edf1;
-  --color-content: #f3f6f8;
+  --color-bg: #e6ecf5;
+  --color-content: #f4f7fc;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f8fafb;
-  --color-surface-muted: #eaf0f4;
+  --color-surface-subtle: #f8fafd;
+  --color-surface-muted: #eaf0f8;
   --color-surface-raised: #ffffff;
-  --color-sidebar: #0b2536;
-  --color-overlay: rgb(9 17 26 / 0.45);
+  --color-sidebar: #020d1e;
+  --color-overlay: rgb(2 13 30 / 0.5);
 
-  --color-border: #dde4ea;
-  --color-border-strong: #b9c4ce;
+  --color-border: #d8e0e8;
+  --color-border-strong: #b8c0d0;
   /* Form controls: nShare's darker control border. */
-  --color-border-control: #8592a0;
+  --color-border-control: #7d8aa0;
 
-  --color-fg: #0f1b26;
-  --color-fg-muted: #4f5d6b;
-  --color-fg-subtle: #66737f;
-  --color-fg-disabled: #a3adb7;
+  --color-fg: #101828;
+  --color-fg-muted: #55657b;
+  --color-fg-subtle: #5b6b82;
+  --color-fg-disabled: #a3adbd;
 
   --color-success: #137a43;
   --color-success-soft: #e6f4ec;
@@ -76,10 +78,10 @@
   --color-warning-soft: #fcf2df;
   --color-danger: #c42b2f;
   --color-danger-soft: #fdecec;
-  --color-info: #0f4c75;
-  --color-info-soft: #e3eef6;
+  --color-info: #0057b8;
+  --color-info-soft: #e1eefe;
 
-  --color-focus: #14598a;
+  --color-focus: #0063d1;
   --color-white: #ffffff;
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -221,37 +223,37 @@
 
 /* Dark (nShare's dark relationships): the app background is darker than the content panel, cards one step lighter. */
 :root[data-theme="dark"] {
-  --color-brand: #6fb2e0;
-  --color-brand-hover: #8cc4ea;
-  --color-brand-active: #a5d1ef;
-  --color-brand-fg: #06121c;
-  --color-brand-ink: #8cc4ea;
-  --color-brand-soft: #15314a;
-  --color-brand-subtle: #10202d;
-  --color-accent: #f0a55c;
-  --color-accent-fg: #1a1206;
-  --color-accent-soft: #3a2a19;
+  --color-brand: #3b93ff;
+  --color-brand-hover: #5aa5ff;
+  --color-brand-active: #7ab6ff;
+  --color-brand-fg: #020d1e;
+  --color-brand-ink: #5aa5ff;
+  --color-brand-soft: #0f2a4d;
+  --color-brand-subtle: #0a1c35;
+  --color-accent: #3b93ff;
+  --color-accent-fg: #020d1e;
+  --color-accent-soft: #0f2a4d;
 
-  --color-shell: #0b1a26;
-  --color-shell-track: #1c2c3a;
+  --color-shell: #020d1e;
+  --color-shell-track: #13223a;
 
-  --color-bg: #070d12;
-  --color-content: #0c141b;
-  --color-surface: #111b24;
-  --color-surface-subtle: #0f1820;
-  --color-surface-muted: #1a2632;
-  --color-surface-raised: #16222d;
-  --color-sidebar: #0b1a26;
+  --color-bg: #020d1e;
+  --color-content: #06111f;
+  --color-surface: #0b1728;
+  --color-surface-subtle: #091526;
+  --color-surface-muted: #13223a;
+  --color-surface-raised: #102038;
+  --color-sidebar: #020d1e;
   --color-overlay: rgb(0 0 0 / 0.7);
 
-  --color-border: #223140;
-  --color-border-strong: #31455a;
-  --color-border-control: #6f7f8f;
+  --color-border: #263448;
+  --color-border-strong: #34465e;
+  --color-border-control: #75869e;
 
-  --color-fg: #e5ecf2;
-  --color-fg-muted: #a5b3c0;
-  --color-fg-subtle: #8796a5;
-  --color-fg-disabled: #5d6b78;
+  --color-fg: #f4f7fc;
+  --color-fg-muted: #b8c0d0;
+  --color-fg-subtle: #96a2b6;
+  --color-fg-disabled: #5a6a82;
 
   --color-success: #4fc483;
   --color-success-soft: #12301f;
@@ -259,10 +261,10 @@
   --color-warning-soft: #33270f;
   --color-danger: #f2786e;
   --color-danger-soft: #3b1a19;
-  --color-info: #8cc4ea;
-  --color-info-soft: #15314a;
+  --color-info: #5aa5ff;
+  --color-info-soft: #0f2a4d;
 
-  --color-focus: #8cc4ea;
+  --color-focus: #5aa5ff;
 
   --elevation-md: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
   --elevation-lg: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
@@ -751,7 +753,7 @@
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(60% 120% at 100% 100%, rgb(240 165 92 / 0.14), transparent 60%),
+      radial-gradient(60% 120% at 100% 100%, rgb(1 123 246 / 0.22), transparent 60%),
       linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
       linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
       var(--color-shell);
@@ -760,7 +762,7 @@
 
   [dir="rtl"] .shell-hero {
     background:
-      radial-gradient(60% 120% at 0% 100%, rgb(240 165 92 / 0.14), transparent 60%),
+      radial-gradient(60% 120% at 0% 100%, rgb(1 123 246 / 0.22), transparent 60%),
       linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
       linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
       var(--color-shell);
