@@ -528,6 +528,8 @@ export const en: Messages = {
         archived: "The offer is archived",
         out_of_stock: "Quantity is zero",
         needs_catalog_match: "Match the offer to a catalog part",
+        hidden: "Your shop chose not to show it on Dawarly (change it in Dawarly for shops)",
+        below_minimum: "Stock is below the minimum your shop set for showing it",
         needs_photos: "Used and refurbished parts need a photo",
         branch_inactive: "The branch is not active",
       },

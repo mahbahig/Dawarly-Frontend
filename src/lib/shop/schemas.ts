@@ -5,7 +5,7 @@ export const CONDITIONS = ["new", "used", "refurbished"] as const;
 export type OfferCondition = (typeof CONDITIONS)[number];
 
 /** Why an offer is not shown to buyers; the API decides (Backend offer-listing.ts). */
-export const LISTING_BLOCKERS = ["shop_not_verified", "archived", "out_of_stock", "needs_catalog_match", "needs_photos", "branch_inactive"] as const;
+export const LISTING_BLOCKERS = ["shop_not_verified", "archived", "out_of_stock", "needs_catalog_match", "needs_photos", "branch_inactive", "hidden", "below_minimum"] as const;
 
 export const ShopOfferSchema = z.object({
   id: z.string(),
