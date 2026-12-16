@@ -16,7 +16,7 @@ test.describe("SEO", () => {
     const body = await res.text();
     expect(body).toMatch(/User-Agent: \*/i);
     expect(body).toContain("Allow: /");
-    for (const area of ["/account", "/admin", "/cart", "/checkout", "/dashboard", "/disputes", "/garage", "/home", "/orders", "/shop", "/support", "/login"]) expect(body).toContain(`Disallow: ${area}`);
+    for (const area of ["/account", "/admin", "/cart", "/checkout", "/dashboard", "/disputes", "/garage", "/home", "/orders", "/rider", "/shop", "/support", "/login"]) expect(body).toContain(`Disallow: ${area}`);
     expect(body).not.toContain("Disallow: /search");
     expect(body).not.toContain("Disallow: /parts");
     expect(body).toMatch(/Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);

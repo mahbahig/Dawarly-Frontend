@@ -67,7 +67,9 @@ async function Home({ locale, t }: { locale: Locale; t: Messages }) {
       {activeJobs !== null && (
         <Section title={d.rider.title} description={d.rider.intro}>
           <p className="font-semibold">{activeJobs.length > 0 ? fillTemplate(d.rider.active, { count: n(activeJobs.length) }) : d.rider.none}</p>
-          <p className="mt-2 text-sm text-fg-muted">{d.rider.appSoon}</p>
+          <ButtonLink href="/rider" className="mt-3 self-start">
+            {d.rider.open}
+          </ButtonLink>
         </Section>
       )}
 

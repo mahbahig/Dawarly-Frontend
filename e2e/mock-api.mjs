@@ -206,6 +206,48 @@ const MANAGER_PERMISSIONS = OWNER_PERMISSIONS.filter((p) => p !== "exports.run" 
 const shopRoles = new Map(); // phone -> "manager" when a test says so; 1111 phones are owners otherwise
 const permissionsOf = (phone) => (shopRoles.get(phone) === "manager" ? MANAGER_PERMISSIONS : OWNER_PERMISSIONS);
 const shopExports = new Map(); // owner phone -> exports (B14), newest first
+// Riders (F11): state per rider phone. Handover codes are fixed in the mock.
+const riders = new Map();
+const RIDER_PICKUP_CODE = "123456";
+const RIDER_DELIVERY_CODE = "654321";
+let riderSeq = 0;
+const riderOf = (phone) => {
+  if (!riders.has(phone)) riders.set(phone, { online: false, location: null, offers: [], jobs: [], settlements: [] });
+  return riders.get(phone);
+};
+const ACTIVE = ["assigned", "picked_up"];
+function riderPublic(job) {
+  // What any offered rider may see: no buyer details, no shop address.
+  return { id: job.id, kind: job.kind, status: job.status, shop: job.shop, pickup: job.pickup, money: job.money,
+    dropoff: { area: job.kind === "return" ? job.pickup.area : job.dropoff.area } };
+}
+function riderView(job) {
+  const pub = riderPublic(job);
+  return {
+    ...pub,
+    pickup: { ...pub.pickup, address: job.pickupAddress, phone: job.pickupPhone },
+    // The buyer's details only while this rider holds the job (as the database does).
+    buyer: job.kind === "delivery" && ACTIVE.includes(job.status) ? job.buyer : null,
+    assignedAt: job.assignedAt, pickedUpAt: job.pickedUpAt, finishedAt: job.finishedAt,
+  };
+}
+function riderWallet(r) {
+  const today = new Date().toISOString().slice(0, 10);
+  const done = r.jobs.filter((j) => j.finishedAt?.startsWith(today));
+  const delivered = r.jobs.filter((j) => j.kind === "delivery" && j.status === "delivered");
+  const picked = r.jobs.filter((j) => j.kind === "delivery" && ["picked_up", "delivered", "refused"].includes(j.status));
+  return {
+    cashHeldPiastres: delivered.reduce((s, j) => s + j.money.cashToCollectPiastres, 0),
+    owedToYouPiastres: picked.reduce((s, j) => s + j.money.cashToPayPiastres, 0) + delivered.reduce((s, j) => s + j.money.riderFeePiastres, 0),
+    cashLimitPiastres: 300000,
+    today: {
+      delivered: done.filter((j) => j.kind === "delivery" && j.status === "delivered").length,
+      returned: done.filter((j) => j.kind === "return" && j.status === "returned").length,
+      feesPiastres: done.filter((j) => j.kind === "delivery" && j.status === "delivered").reduce((s, j) => s + j.money.riderFeePiastres, 0),
+    },
+    settlements: r.settlements,
+  };
+}
 const failNextExport = new Set(); // phones whose next export fails (too many rows)
 let exportSeq = 0;
 function exportView(e) {
@@ -477,6 +519,38 @@ createServer(async (req, res) => {
       createdAt: new Date().toISOString(),
     });
     return send(res, 201, { order: { id, subOrderId: uuid(9500 + orderSeq * 10) } });
+  }
+  // Riders (F11): offer a job to a rider phone; settle with them.
+  if (route === "POST /__test/rider/offer") {
+    const r = riderOf(body.phone);
+    const n = ++riderSeq;
+    const items = body.itemsPiastres ?? 84000;
+    const job = {
+      id: uuid(45000 + n), kind: "delivery", status: "searching",
+      shop: { name: "El Nour Parts" },
+      pickup: { area: "Smouha", location: { latitude: 31.2156, longitude: 29.9553 } },
+      dropoff: { area: "Sidi Gaber" },
+      money: { cashToPayPiastres: items, cashToCollectPiastres: items + 3000, riderFeePiastres: 2500 },
+      pickupAddress: "14 Fawzi Moaz St, Smouha", pickupPhone: "+2035551234",
+      buyer: { name: "Mona Adel", phone: "+201012345678", addressLine: "14 Victor Emmanuel St, flat 3", landmark: "Next to the pharmacy", notes: "Call when downstairs" },
+      assignedAt: null, pickedUpAt: null, finishedAt: null, failed: { pickup: 0, delivery: 0 },
+    };
+    const offer = { id: uuid(44000 + n), wave: 1, expiresAt: new Date(Date.now() + (body.seconds ?? 60) * 1000).toISOString(), job };
+    r.offers.push(offer);
+    return send(res, 201, { offerId: offer.id, jobId: job.id });
+  }
+  if (route === "POST /__test/rider/state") {
+    const r = riderOf(body.phone);
+    return send(res, 200, { online: r.online, location: r.location });
+  }
+  if (route === "POST /__test/rider/take") {
+    // Another rider wins: the offer stays on screen but accepting fails.
+    for (const o of riderOf(body.phone).offers) o.taken = true;
+    return send(res, 204);
+  }
+  if (route === "POST /__test/rider/settlement") {
+    riderOf(body.phone).settlements.unshift({ id: uuid(47000 + ++riderSeq), status: body.status ?? "approved", cashHandedOverPiastres: body.cash ?? 87000, paidPiastres: body.paid ?? 86500, createdAt: new Date().toISOString(), decidedAt: new Date().toISOString() });
+    return send(res, 204);
   }
   // Shop roles and exports (B14) for tests.
   if (route === "POST /__test/shop-role") {
@@ -806,10 +880,65 @@ createServer(async (req, res) => {
     }
   }
 
-  // Riders (B13): nobody is a rider in the mock.
+  // Riders (B13, F11): phones ending 3333 are active riders; nobody else is.
   if (url.pathname.startsWith("/v1/rider/")) {
     if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
-    return send(res, 403, error("NOT_A_RIDER"));
+    if (!phone.endsWith("3333")) return send(res, 403, error("NOT_A_RIDER"));
+    const r = riderOf(phone);
+    const live = () => r.offers.filter((o) => Date.parse(o.expiresAt) > Date.now());
+    const sub = url.pathname.slice("/v1/rider/".length);
+    if (route === "GET /v1/rider/availability") return send(res, 200, { online: r.online });
+    if (route === "PUT /v1/rider/availability") {
+      r.online = Boolean(body.online);
+      if (!r.online) r.location = null;
+      return send(res, 200, { online: r.online });
+    }
+    if (route === "PUT /v1/rider/location") {
+      if (!r.online) return send(res, 409, error("RIDER_OFFLINE"));
+      r.location = { latitude: body.latitude, longitude: body.longitude };
+      return send(res, 204);
+    }
+    if (route === "GET /v1/rider/offers") return send(res, 200, { items: live().map(({ job, ...o }) => ({ ...o, job: riderPublic(job) })) });
+    if (sub === "offers/stream") return send(res, 404, error("NOT_FOUND"));
+    const offerMatch = sub.match(/^offers\/([^/]+)\/(accept|decline)$/);
+    if (offerMatch && req.method === "POST") {
+      const offer = r.offers.find((o) => o.id === offerMatch[1]);
+      r.offers = r.offers.filter((o) => o.id !== offerMatch[1]);
+      if (offerMatch[2] === "decline") return send(res, 204);
+      if (!offer) return send(res, 409, error("JOB_TAKEN"));
+      if (Date.parse(offer.expiresAt) <= Date.now()) return send(res, 409, error("JOB_OFFER_EXPIRED"));
+      if (r.jobs.some((j) => ["assigned", "picked_up"].includes(j.status))) return send(res, 409, error("RIDER_BUSY"));
+      if (offer.taken) return send(res, 409, error("JOB_TAKEN"));
+      Object.assign(offer.job, { status: "assigned", assignedAt: new Date().toISOString() });
+      r.jobs.unshift(offer.job);
+      return send(res, 200, { job: riderView(offer.job) });
+    }
+    if (route === "GET /v1/rider/jobs") return send(res, 200, { items: r.jobs.map(riderView) });
+    if (route === "GET /v1/rider/wallet") return send(res, 200, { wallet: riderWallet(r) });
+    const jobMatch = sub.match(/^jobs\/([^/]+)(?:\/(pickup|deliver|refused))?$/);
+    const job = jobMatch && r.jobs.find((j) => j.id === jobMatch[1]);
+    if (!job) return send(res, 404, error("NOT_FOUND"));
+    if (!jobMatch[2]) return send(res, 200, { job: riderView(job) });
+    const step = jobMatch[2];
+    const want = step === "pickup" ? "assigned" : "picked_up";
+    if (job.kind !== "delivery" || job.status !== want) return send(res, 409, error("JOB_STATUS_CONFLICT"));
+    const kind = step === "pickup" ? "pickup" : "delivery";
+    if (job.failed[kind] >= 5) return send(res, 423, error("HANDOVER_CODE_LOCKED"));
+    const code = String(body.code ?? "").replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+    if (code !== (kind === "pickup" ? RIDER_PICKUP_CODE : RIDER_DELIVERY_CODE)) {
+      job.failed[kind] += 1;
+      if (job.failed[kind] >= 5) return send(res, 423, error("HANDOVER_CODE_LOCKED"));
+      return send(res, 422, { ...error("HANDOVER_CODE_INVALID"), details: [{ path: "code", issue: "wrong code", attemptsLeft: 5 - job.failed[kind] }] });
+    }
+    const now = new Date().toISOString();
+    if (step === "pickup") Object.assign(job, { status: "picked_up", pickedUpAt: now });
+    else if (step === "deliver") Object.assign(job, { status: "delivered", finishedAt: now });
+    else {
+      if (String(body.reason ?? "").trim().length < 3) return send(res, 400, error("VALIDATION_FAILED"));
+      Object.assign(job, { status: "refused", finishedAt: now });
+      r.jobs.unshift({ ...job, id: uuid(46000 + ++riderSeq), kind: "return", status: "assigned", assignedAt: now, pickedUpAt: null, finishedAt: null, failed: { pickup: 0, delivery: 0 } });
+    }
+    return send(res, 200, { job: riderView(job) });
   }
 
   // Support tickets (platform Phase 3): the creator's side. Shop phones (ending 1111) are refused, as the API does.

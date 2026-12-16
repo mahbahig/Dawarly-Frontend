@@ -3,7 +3,7 @@
 The resume point. Read this first in every session; update it last.
 
 **Current unit:** Platform transformation (Backend `spec/platform/`). Phases 1 (UI refactor) and 2 (system roles, Administrators page) done.
-**Next step:** F11 (rider app), then F12 (admin panel). Phase 3 tickets and disputes and F10 are done.
+**Next step:** F12 (admin panel). Phase 3 tickets and disputes, F10 and F11 are done.
 
 ## Units
 
@@ -22,7 +22,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F8 | Shop dashboard: verification, offers, stock import | Done (document upload waits on the Backend) | [F08](spec/implemented/F08-shop-dashboard.md) | F4, Backend B8, B9 |
 | F9 | Shop orders and mechanic orders for customers | Done (mechanic job pages wait on the shop ERP) | [F09](spec/implemented/F09-shop-orders.md) | F8, Backend B11 |
 | F10 | Shop data export | Done (offers and orders; more datasets wait on the Backend) | [F10](spec/implemented/F10-data-export.md) | F8, Backend B14 |
-| F11 | Rider app (mobile web) | Not started | [F11](spec/planned/F11-rider-app.md) | F4, Backend B13 |
+| F11 | Rider app (mobile web) | Done (pickup photos wait on the Backend; real-device check pending) | [F11](spec/implemented/F11-rider-app.md) | F4, Backend B13 |
 | F12 | Admin panel | Not started | [F12](spec/planned/F12-admin.md) | F4, Backend B15 |
 | F13 | Launch readiness: performance, accessibility, security checks | Not started | [F13](spec/planned/F13-launch-readiness.md) | all |
 
@@ -35,6 +35,13 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-16: F11 rider app
+
+- `(rider)` route group with its own frame (dark bar, Work and Wallet tabs); `/rider` work: online/offline with the location explanation, offers as tickets with a draining countdown (server-sent events plus 4-second polling), the active job one step at a time (shop, buyer, return) with handover codes and refusal; `/rider/wallet`. Backend: `GET /v1/rider/availability` and `GET /v1/rider/wallet` (Backend 9fbdd80). Spec `spec/implemented/F11-rider-app.md`.
+- Found by checking in the browser: the site-wide `Permissions-Policy` blocked geolocation; now `geolocation=(self)`.
+- `Button` size `xl` (56 px) for the rider app. Rider e2e phones carry the worker index, so parallel workers never share a rider.
+- Evidence: see the F11 spec; `e2e/rider.spec.ts` 56/56 over 4 repeats; screenshots checked (390 en light, 390 ar dark).
 
 ### 2026-12-16: F10 shop data export
 

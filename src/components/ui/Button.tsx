@@ -4,7 +4,7 @@ import { cx } from "@/lib/cx";
 import { Spinner } from "./Spinner";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "subtle" | "on-brand";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "sm" | "md" | "lg" | "xl";
 
 // nShare's button variants (docs/design-reference/NSHARE_DESIGN_SPEC.md §5): primary, tonal (here
 // "secondary" and "subtle"), ghost, danger, and on-brand for the dark frame.
@@ -22,6 +22,8 @@ const SIZES: Record<ButtonSize, string> = {
   sm: "min-h-11 gap-1.5 px-3 text-sm pointer-fine:min-h-8",
   md: "min-h-11 gap-2 px-4 text-base pointer-fine:min-h-10",
   lg: "min-h-11 gap-2 px-5 text-base",
+  // The rider app (ui-context: 48px targets, readable in the street).
+  xl: "min-h-14 gap-2 px-6 text-lg font-semibold",
 };
 
 /** The look of a button, for anything that should look like one (links included). */

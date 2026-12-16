@@ -38,8 +38,11 @@ export const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    // Camera and geolocation are needed later by the rider app (F11) on its own routes.
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    // The rider app (F11) asks for the rider's position while they are online.
+    // This site only (self), and the browser still asks the person first. Not
+    // limited to /rider: the policy belongs to the page first loaded, and
+    // riders reach /rider by in-app navigation from sign-in or home.
+    value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=()",
   },
 ];
 
