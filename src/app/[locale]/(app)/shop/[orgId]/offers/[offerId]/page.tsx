@@ -39,7 +39,7 @@ async function OfferContent({ locale, t, params }: { locale: Locale; t: Messages
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="offers">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold">{offer.title}</h1>
+        <h1 className="text-3xl font-bold">{offer.title}</h1>
         <p>{offer.listing.isPublic ? <Badge tone="success">{o.public}</Badge> : <Badge tone="warning">{o.hidden}</Badge>}</p>
         {!offer.listing.isPublic && (
           <Alert tone="warning" title={o.whyHidden}>

@@ -123,7 +123,7 @@ export function ImportSourceForm({ locale, t, orgId, branches }: { locale: Local
             <option key={h} value={h} />
           ))}
         </datalist>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {MAPPING_FIELDS.map((field) => (
             <Input
               key={field}

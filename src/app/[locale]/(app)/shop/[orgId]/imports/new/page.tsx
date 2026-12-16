@@ -33,7 +33,7 @@ async function NewImport({ locale, t, params }: { locale: Locale; t: Messages; p
   if (!can(shop, "offers.write")) notFound();
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="imports">
-      <h1 className="text-3xl font-semibold">{t.imports.newTitle}</h1>
+      <h1 className="text-3xl font-bold">{t.imports.newTitle}</h1>
       <ImportSourceForm locale={locale} t={t} orgId={orgId} branches={await getBranches(orgId)} />
     </ShopFrame>
   );

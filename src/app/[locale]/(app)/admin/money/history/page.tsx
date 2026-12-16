@@ -29,7 +29,7 @@ export default async function MoneyHistoryPage({ searchParams }: PageProps<"/[lo
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.admin} title={t.adminMoney.title} description={t.adminMoney.intro} />
+      <PageHeader title={t.adminMoney.title} description={t.adminMoney.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <HistoryView locale={locale} t={t} searchParams={searchParams} />
       </Suspense>
@@ -68,7 +68,7 @@ async function HistoryView({ locale, t, searchParams }: { locale: Locale; t: Mes
       {settlements.items.length === 0 && adjustments.items.length === 0 ? (
         <EmptyState icon={<History className="size-5" />} title={m.history.empty} />
       ) : (
-        <div className="grid items-start gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
           <Section title={m.approvals.settlements}>
             {settlements.items.length === 0 ? (
               <p className="text-sm text-fg-muted">{m.history.empty}</p>

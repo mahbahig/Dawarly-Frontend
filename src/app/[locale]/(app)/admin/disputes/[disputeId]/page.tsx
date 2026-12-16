@@ -82,7 +82,7 @@ async function Detail({ locale, t, params }: { locale: Locale; t: Messages; para
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.shell.groups.admin}
+       
         title={`${d.kinds[dispute.kind]} · ${dispute.shopName}`}
         breadcrumbs={[{ label: s.title, href: "/admin/disputes" }, { label: dispute.reference }]}
         description={
@@ -106,7 +106,7 @@ async function Detail({ locale, t, params }: { locale: Locale; t: Messages; para
         </Alert>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           <Section title={d.thread}>
             <div className="flex flex-col gap-5">

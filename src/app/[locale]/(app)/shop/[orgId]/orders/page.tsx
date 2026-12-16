@@ -63,7 +63,7 @@ async function Orders({
     <ShopFrame t={t} shop={shop} shops={shops} section="orders">
       <AutoRefresh seconds={15} />
       <NewOrderChime pending={pending.length} />
-      <PageHeader eyebrow={shop.name} title={o.title} description={o.autoUpdate} />
+      <PageHeader title={o.title} description={o.autoUpdate} />
       {pending.length > 0 && (
         <Alert tone="warning" title={fillTemplate(o.newOrders, { count: formatNumber(pending.length, locale) })} />
       )}

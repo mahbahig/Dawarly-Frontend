@@ -26,7 +26,7 @@ export default async function SupportPage({ params, searchParams }: PageProps<"/
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.account} title={t.support.title} description={t.support.intro} />
+      <PageHeader title={t.support.title} description={t.support.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Support locale={locale} t={t} searchParams={searchParams} />
       </Suspense>
@@ -44,7 +44,7 @@ async function Support({ locale, t, searchParams }: { locale: Locale; t: Message
   const eligible = admin !== null || shops.length === 0;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
       <Section title={s.mine}>
         {page.items.length === 0 ? (
           <EmptyState icon={<LifeBuoy className="size-5" />} title={s.empty} />

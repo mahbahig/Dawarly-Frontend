@@ -48,7 +48,7 @@ async function Ticket({ locale, t, params }: { locale: Locale; t: Messages; para
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.admin}
+      <PageHeader
         title={ticket.subject}
         breadcrumbs={[{ label: k.title, href: "/admin/tickets" }, { label: ticket.reference }]}
         description={`${ticket.reference} · ${s.categories[ticket.category]} · ${formatDateTime(ticket.createdAt, locale)}`}
@@ -59,7 +59,7 @@ async function Ticket({ locale, t, params }: { locale: Locale; t: Messages; para
           </div>
         }
       />
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_20rem]">
         <Section title={k.thread}>
           <div className="flex flex-col gap-4">
             <div dir="auto" className="rounded-lg border border-border bg-surface-muted px-4 py-3 text-sm whitespace-pre-wrap" data-testid="ticket-description">

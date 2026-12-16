@@ -29,7 +29,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/[locale]/a
   const l = t.adminRecords.leads;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.admin} title={l.title} description={l.intro} />
+      <PageHeader title={l.title} description={l.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Leads locale={locale} t={t} searchParams={searchParams} />
       </Suspense>

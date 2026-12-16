@@ -52,7 +52,7 @@ async function Shop({ locale, t, params }: { locale: Locale; t: Messages; params
           </ButtonLink>
         }
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
           <Section title={d.branchesTitle}>
             {shop.branches.length === 0 ? (

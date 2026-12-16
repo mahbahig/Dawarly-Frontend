@@ -21,7 +21,7 @@ export default async function CartPage({ params }: PageProps<"/[locale]/cart">) 
   const t = await getDictionary(locale);
   return (
     <>
-      <PageHeader eyebrow={t.shell.groups.shopping} title={t.cart.title} description={t.cart.intro} />
+      <PageHeader title={t.cart.title} description={t.cart.intro} />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <CartContent locale={locale} t={t} />
       </Suspense>

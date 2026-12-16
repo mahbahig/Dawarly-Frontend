@@ -56,8 +56,8 @@ async function Exports({ locale, t, params }: { locale: Locale; t: Messages; par
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="exports">
       {busy && <AutoRefresh seconds={5} />}
-      <PageHeader eyebrow={shop.name} title={x.title} description={x.intro} />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+      <PageHeader title={x.title} description={x.intro} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
         <Section title={x.newTitle}>
           <ExportForm orgId={orgId} t={t} />
         </Section>

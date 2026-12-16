@@ -82,7 +82,7 @@ async function SearchContent({
     <>
       <div className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h1 className="text-3xl font-semibold">
+          <h1 className="text-3xl font-bold">
             {filters.q ? fillTemplate(t.search.resultsFor, { q: filters.q }) : t.search.title}
           </h1>
           {/* On phones the filters come after the results. */}
@@ -100,7 +100,7 @@ async function SearchContent({
           vehicleNote={boxVehicle?.note}
         />
       </div>
-      <div className="grid gap-6 md:grid-cols-[18rem_1fr]">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[18rem_1fr]">
         <aside id="filters" className="order-last scroll-mt-4 md:order-none">
           <Card className="p-4">
             <h2 className="mb-3 text-lg font-semibold">{t.search.filters.title}</h2>

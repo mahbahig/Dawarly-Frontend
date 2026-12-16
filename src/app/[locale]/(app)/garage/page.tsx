@@ -24,7 +24,7 @@ export default async function GaragePage({ params }: PageProps<"/[locale]/garage
   const t = await getDictionary(locale);
   return (
     <>
-      <PageHeader eyebrow={t.shell.groups.shopping} title={t.garage.title} description={t.garage.intro} />
+      <PageHeader title={t.garage.title} description={t.garage.intro} />
       <Suspense fallback={<Skeleton className="h-40" />}>
         <GarageList locale={locale} t={t} />
       </Suspense>
@@ -41,7 +41,7 @@ async function GarageList({ locale, t }: { locale: Locale; t: Messages }) {
   if (vehicles.length === 0) return <EmptyState icon={<Car className="size-5" />} title={t.garage.empty} description={t.garage.emptyHint} />;
 
   return (
-    <ul aria-label={t.garage.title} className="grid gap-3 md:grid-cols-2">
+    <ul aria-label={t.garage.title} className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {vehicles.map((v) => {
         const title = v.nickname ?? vehicleTitle(locale, v);
         return (

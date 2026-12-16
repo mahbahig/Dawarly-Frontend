@@ -40,7 +40,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/[locale]/a
   const a = t.adminRecords.audit;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.admin} title={a.title} description={a.intro} />
+      <PageHeader title={a.title} description={a.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Audit locale={locale} t={t} searchParams={searchParams} />
       </Suspense>
@@ -87,7 +87,7 @@ async function Audit({ locale, t, searchParams }: { locale: Locale; t: Messages;
 
   return (
     <div className="flex flex-col gap-4">
-      <form method="get" action="/admin/audit" className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1.5fr_1fr_1fr_auto]" aria-label={a.filters.title}>
+      <form method="get" action="/admin/audit" className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1.5fr_1fr_1fr_auto]" aria-label={a.filters.title}>
         <Select name="action" label={a.filters.action} placeholder={a.anyAction} defaultValue={filter.action ?? ""} options={options} />
         <Input name="target" label={a.filters.target} defaultValue={filter.targetId ?? ""} dir="ltr" />
         <Input name="from" type="date" label={a.filters.from} defaultValue={filter.from ?? ""} />
@@ -137,7 +137,7 @@ function AuditRow({
   const extra = { before: event.before, after: event.after, metadata: event.metadata };
   const hasDetails = Object.values(extra).some((v) => v !== null && v !== undefined && !(typeof v === "object" && Object.keys(v as object).length === 0));
   return (
-    <li data-testid="audit-event" className="grid gap-2 px-4 py-3 md:grid-cols-[11rem_1fr_auto] md:items-start md:gap-4">
+    <li data-testid="audit-event" className="grid grid-cols-1 gap-2 px-4 py-3 md:grid-cols-[11rem_1fr_auto] md:items-start md:gap-4">
       <time dateTime={event.occurredAt} className="text-sm text-fg-muted tabular-nums">
         {formatDateTime(event.occurredAt, locale)}
       </time>

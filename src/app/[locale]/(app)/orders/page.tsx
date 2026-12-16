@@ -25,7 +25,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/[
   const t = await getDictionary(locale);
   return (
     <>
-      <PageHeader eyebrow={t.shell.groups.shopping} title={t.orders.title} description={t.orders.intro} />
+      <PageHeader title={t.orders.title} description={t.orders.intro} />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <OrderList locale={locale} t={t} searchParams={searchParams} />
       </Suspense>

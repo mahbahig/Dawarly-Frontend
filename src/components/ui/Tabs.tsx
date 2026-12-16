@@ -18,13 +18,13 @@ export function LinkTabs({ tabs, label }: { tabs: TabLink[]; label: string }) {
           href={tab.href}
           aria-current={tab.active ? "page" : undefined}
           className={cx(
-            "inline-flex min-h-11 items-center gap-2 border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors",
-            tab.active ? "border-brand text-fg" : "border-transparent text-fg-muted hover:border-border-strong hover:text-fg",
+            "inline-flex min-h-11 items-center gap-2 border-b-3 px-3 text-sm font-medium whitespace-nowrap transition-colors",
+            tab.active ? "border-brand font-semibold text-fg" : "border-transparent text-fg-muted hover:border-border-strong hover:text-fg",
           )}
         >
           {tab.label}
           {tab.count !== undefined && (
-            <span className={cx("rounded-full px-1.5 text-xs tabular", tab.active ? "bg-brand-soft text-brand-ink" : "bg-surface-muted text-fg-muted")}>{tab.count}</span>
+            <span className={cx("rounded-full px-1.5 text-xs tabular", tab.active ? "bg-brand font-semibold text-brand-fg" : "bg-surface-muted text-fg-muted")}>{tab.count}</span>
           )}
         </Link>
       ))}

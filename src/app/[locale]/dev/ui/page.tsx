@@ -86,7 +86,7 @@ function Gallery({ locale, messages }: { locale: Locale; messages: Messages }) {
         <Button size="lg">{t.primary}</Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Input label={t.partName} name={`part-${locale}`} />
         <Input label={t.phone} hint={t.phoneHint} type="tel" inputMode="numeric" required name={`phone-${locale}`} />
         <Input label={t.phone} error={t.phoneError} type="tel" name={`phone-error-${locale}`} />
@@ -105,7 +105,7 @@ function Gallery({ locale, messages }: { locale: Locale; messages: Messages }) {
         </p>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Alert title={t.alertTitle}>{t.alertBody}</Alert>
         <Alert tone="danger" title={t.errorTitle} />
       </div>

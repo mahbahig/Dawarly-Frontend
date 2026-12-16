@@ -72,7 +72,7 @@ async function OrderContent({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold">{fillTemplate(t.orders.order, { ref: orderRef(order.id) })}</h1>
+        <h1 className="text-3xl font-bold">{fillTemplate(t.orders.order, { ref: orderRef(order.id) })}</h1>
         <p className="text-sm text-fg-muted">{fillTemplate(t.orders.placedOn, { date: formatDateTime(order.createdAt, locale) })}</p>
         {order.reference && <p className="text-sm">{fillTemplate(t.orders.reference, { reference: order.reference })}</p>}
       </div>
@@ -98,7 +98,7 @@ async function OrderContent({
               {sub.delivery?.code && (
                 <div className="rounded-md border border-brand bg-surface-muted p-3" data-testid="delivery-code">
                   <p className="text-sm font-medium">{t.orders.deliveryCode}</p>
-                  <p dir="ltr" className="text-3xl font-semibold tracking-[0.3em] tabular-nums">
+                  <p dir="ltr" className="text-3xl font-bold tracking-[0.3em] tabular-nums">
                     {sub.delivery.code}
                   </p>
                   <p className="text-sm text-fg-muted">{t.orders.deliveryCodeHint}</p>

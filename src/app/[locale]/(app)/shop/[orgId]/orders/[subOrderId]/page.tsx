@@ -72,7 +72,7 @@ async function ShopOrder({ locale, t, params }: { locale: Locale; t: Messages; p
         </Alert>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
           <Section title={o.linesTitle}>
             <ul className="flex flex-col divide-y divide-border" data-testid="shop-order-lines">

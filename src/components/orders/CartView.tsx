@@ -112,7 +112,7 @@ export function CartView({ locale, t, initial }: { locale: Locale; t: Messages; 
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="flex flex-col gap-4">
         {error && <Alert tone="danger" title={error} />}
         {needsAttention.length > 0 && (

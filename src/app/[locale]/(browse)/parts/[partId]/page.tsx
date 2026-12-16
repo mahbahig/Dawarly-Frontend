@@ -84,11 +84,11 @@ async function PartContent({ locale, t, params }: { locale: Locale; t: Messages;
             {nameIn(locale, part.category)}
           </Link>
         </nav>
-        <h1 className="text-3xl font-semibold">{name}</h1>
-        {description && <p className="max-w-prose">{description}</p>}
+        <h1 className="text-4xl font-bold">{name}</h1>
+        {description && <p className="max-w-prose text-lg text-fg-muted">{description}</p>}
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_24rem]">
         <section aria-labelledby="offers" className="flex flex-col gap-3 lg:order-last">
           <h2 id="offers" className="text-lg font-semibold">
             {t.part.offersTitle}
@@ -104,10 +104,10 @@ async function PartContent({ locale, t, params }: { locale: Locale; t: Messages;
               <h2 id="numbers" className="text-lg font-semibold">
                 {t.part.numbers}
               </h2>
-              <ul className="flex flex-col gap-1">
+              <ul className="flex flex-col gap-2">
                 {part.numbers.map((n) => (
                   <li key={`${n.brand.id}-${n.number}`} className="flex flex-wrap items-center gap-2">
-                    <bdi dir="ltr" className="font-mono">
+                    <bdi dir="ltr" className="part-tag">
                       {n.number}
                     </bdi>
                     <span className="text-sm text-fg-muted">{nameIn(locale, n.brand)}</span>
@@ -123,11 +123,11 @@ async function PartContent({ locale, t, params }: { locale: Locale; t: Messages;
               <h2 id="details" className="text-lg font-semibold">
                 {t.part.details}
               </h2>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+              <dl className="grid max-w-md grid-cols-[auto_1fr] border-t border-border">
                 {attributes.map(([key, value]) => (
-                  <div key={key} className="contents">
-                    <dt className="text-fg-muted">{key}</dt>
-                    <dd>
+                  <div key={key} className="col-span-2 grid grid-cols-subgrid border-b border-border py-2">
+                    <dt className="pe-6 text-fg-muted">{key}</dt>
+                    <dd className="font-medium">
                       <bdi>{String(value)}</bdi>
                     </dd>
                   </div>

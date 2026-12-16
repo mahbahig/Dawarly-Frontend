@@ -13,7 +13,7 @@ export function DashboardHero({ eyebrow, title, description, aside, actions }: {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           {eyebrow && <p className="text-sm text-fg-muted">{eyebrow}</p>}
-          <h1 className="text-3xl font-semibold text-fg">{title}</h1>
+          <h1 className="text-3xl font-bold text-fg">{title}</h1>
           {description && <p className="max-w-2xl text-sm text-fg-muted">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -35,7 +35,7 @@ export function HeroStat({ label, value, href, testId }: { label: string; value:
   );
   const classes = "flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-surface px-4 py-3.5";
   return href ? (
-    <Link href={href} className={cx(classes, "transition-colors hover:border-brand")}>
+    <Link href={href} className={cx(classes, "transition-colors hover:border-fg-subtle")}>
       {body}
     </Link>
   ) : (

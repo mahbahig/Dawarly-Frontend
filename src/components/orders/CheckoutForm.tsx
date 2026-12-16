@@ -95,7 +95,7 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
   const areaOptions = ALEXANDRIA_AREAS.map((a) => ({ value: a.value, label: locale === "ar" ? a.ar : a.value }));
 
   return (
-    <form onSubmit={(event) => void onSubmit(event)} noValidate className="grid gap-6 lg:grid-cols-[1fr_22rem]" aria-label={c.title}>
+    <form onSubmit={(event) => void onSubmit(event)} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]" aria-label={c.title}>
       <Card className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold">{c.deliveryTitle}</h2>
         <Input name="contactName" label={c.contactName} autoComplete="name" maxLength={80} required error={errors.contactName} />

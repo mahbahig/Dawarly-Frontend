@@ -22,7 +22,7 @@ export default async function AdminsPage({ params }: PageProps<"/[locale]/admin/
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.admin} title={t.controlPlane.admins.title} description={t.controlPlane.admins.intro} />
+      <PageHeader title={t.controlPlane.admins.title} description={t.controlPlane.admins.intro} />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <Admins locale={locale} t={t} />
       </Suspense>

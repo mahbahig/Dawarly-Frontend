@@ -63,9 +63,9 @@ export function PageHeader({
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       {breadcrumbs && breadcrumbs.length > 0 && <RegisterCrumbs items={breadcrumbs} />}
       <div className="flex min-w-0 flex-col gap-1">
-        {eyebrow && <p className="text-sm text-fg-muted">{eyebrow}</p>}
-        <h1 className="text-3xl font-semibold text-fg">{title}</h1>
-        {description && <p className="max-w-3xl text-sm text-fg-muted">{description}</p>}
+        {eyebrow && <p className="text-sm font-medium text-fg-muted">{eyebrow}</p>}
+        <h1 className="text-3xl font-bold text-fg">{title}</h1>
+        {description && <p className="max-w-[68ch] text-base text-fg-muted">{description}</p>}
         {meta && <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-fg-muted">{meta}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

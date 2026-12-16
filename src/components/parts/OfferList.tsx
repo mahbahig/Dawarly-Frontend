@@ -28,17 +28,21 @@ export function OfferList({
 }) {
   return (
     <ul aria-label={t.part.offersTitle} className="flex flex-col gap-3">
-      {offers.map((offer) => (
+      {offers.map((offer, index) => (
         <li key={offer.id} data-testid="offer">
-          <Card className="flex flex-col gap-3 p-4">
+          <Card className={index === 0 && offers.length > 1 ? "flex flex-col gap-3 border-fg p-4" : "flex flex-col gap-3 p-4"}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <p className="font-semibold">{offer.shop.name}</p>
+                <p className="font-display font-semibold">{offer.shop.name}</p>
                 <p className="text-sm text-fg-muted">{offer.branch.area}</p>
               </div>
-              <p className="text-xl">
-                <Money piastres={offer.pricePiastres} locale={locale} />
-              </p>
+              <div className="flex flex-col items-end gap-1">
+                {/* Offers come cheapest first: the first of several is the lowest price. */}
+                {index === 0 && offers.length > 1 && <span className="rounded-xs bg-brand px-1.5 font-display text-xs font-bold text-brand-fg">{t.part.lowestPrice}</span>}
+                <p className="font-display text-2xl font-bold">
+                  <Money piastres={offer.pricePiastres} locale={locale} />
+                </p>
+              </div>
             </div>
             <p className="flex flex-wrap gap-1">
               <ConditionBadge condition={offer.condition} label={t.condition[offer.condition]} />

@@ -13,7 +13,7 @@ export function Avatar({ name, phone, size = "md", className }: { name: string |
     <span
       aria-hidden="true"
       className={cx(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-brand-soft font-display font-bold text-brand-ink select-none",
+        "avatar inline-flex shrink-0 items-center justify-center rounded-full bg-shell font-display font-bold text-accent-bright select-none",
         size === "sm" ? "size-10 text-base" : size === "lg" ? "size-24 text-4xl" : "size-11 text-lg",
         className,
       )}

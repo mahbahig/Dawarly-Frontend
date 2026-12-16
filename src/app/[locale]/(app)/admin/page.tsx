@@ -40,10 +40,12 @@ async function ControlPlane({ locale, t }: { locale: Locale; t: Messages }) {
   const status = await getAdminStatus();
   if (!status) notFound();
   const c = t.controlPlane;
+  const labels = t.adminRecords.audit.actions as Record<string, string>;
+  const actionLabel = (action: string) => labels[action] ?? action;
   if (!status.twoFactorEnabled || !status.sessionVerified) {
     return (
       <div className="flex flex-1 flex-col gap-6">
-        <PageHeader eyebrow={t.shell.groups.admin} title={c.title} description={c.intro} />
+        <PageHeader title={c.title} description={c.intro} />
         <TwoFactorGate text={t.controlPlane.twoFactor} errors={t.errors} enabled={status.twoFactorEnabled} />
       </div>
     );
@@ -64,7 +66,7 @@ async function ControlPlane({ locale, t }: { locale: Locale; t: Messages }) {
 
       <section aria-labelledby="attention" className="flex flex-col gap-4">
         <SectionTitle id="attention" title={c.attention} />
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="control-plane-figures">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="control-plane-figures">
           <StatCard label={f.pendingShops.label} hint={f.pendingShops.hint} value={shown(o.pendingShops, locale)} href="/admin/shops" icon={<Building2 className="size-5" />} tone={o.pendingShops.value > 0 ? "warning" : "neutral"} />
           <StatCard label={f.waitingJobs.label} hint={f.waitingJobs.hint} value={shown(o.waitingJobs, locale)} href="/admin/deliveries" icon={<Truck className="size-5" />} tone={o.waitingJobs.value > 0 ? "warning" : "neutral"} />
           <StatCard label={f.pendingAdjustments.label} hint={f.pendingAdjustments.hint} value={shown(o.pendingAdjustments, locale)} icon={<Scale className="size-5" />} />
@@ -72,7 +74,7 @@ async function ControlPlane({ locale, t }: { locale: Locale; t: Messages }) {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Section title={c.support.title} actions={<ButtonLink href="/admin/tickets" variant="secondary" size="sm">{c.support.inbox}</ButtonLink>}>
           <div className="grid grid-cols-2 gap-4">
             <Figure label={c.support.open} hint={c.support.openHint} value={shown(support.open, locale)} icon={<Inbox className="size-5" />} />
@@ -94,7 +96,7 @@ async function ControlPlane({ locale, t }: { locale: Locale; t: Messages }) {
       {admins && <Reconciliation o={o} t={t} locale={locale} />}
 
       <section aria-labelledby="activity" className="flex flex-col gap-4">
-        <SectionTitle id="activity" title={c.recentActivity} />
+        <SectionTitle id="activity" title={c.recentActivity} link={{ href: "/admin/audit", label: t.shell.nav.audit }} />
         {o.recentAudit.length === 0 ? (
           <EmptyState variant="inline" icon={<History className="size-5" />} title={c.noActivity} />
         ) : (
@@ -104,9 +106,7 @@ async function ControlPlane({ locale, t }: { locale: Locale; t: Messages }) {
               <ul className="flex flex-col divide-y divide-border rounded-lg bg-surface">
                 {o.recentAudit.map((event) => (
                   <li key={event.id} className="flex flex-col gap-1 px-5 py-3.5">
-                    <code dir="ltr" className="text-start font-mono text-sm">
-                      {event.action}
-                    </code>
+                    <span className="font-medium">{actionLabel(event.action)}</span>
                     <span className="text-sm text-fg-muted">{formatDateTime(event.occurredAt, locale)}</span>
                   </li>
                 ))}
@@ -124,9 +124,7 @@ async function ControlPlane({ locale, t }: { locale: Locale; t: Messages }) {
               {o.recentAudit.map((event) => (
                 <Tr key={event.id}>
                   <Td>
-                    <code dir="ltr" className="font-mono text-sm">
-                      {event.action}
-                    </code>
+                    <span className="font-medium">{actionLabel(event.action)}</span>
                   </Td>
                   <Td className="text-fg-muted">{event.targetType ?? "—"}</Td>
                   <Td className="whitespace-nowrap text-fg-muted">{formatDateTime(event.occurredAt, locale)}</Td>
@@ -175,7 +173,7 @@ function Reconciliation({ o, t, locale }: { o: Awaited<ReturnType<typeof getAdmi
   return (
     <Section title={c.reconciliation}>
       {o.lastReconciliation ? (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col items-start gap-2">
           <Badge tone={o.lastReconciliation.ok ? "success" : "danger"} dot>
             {o.lastReconciliation.ok ? c.reconciliationOk : c.reconciliationBad}
           </Badge>

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SidebarBody, type SidebarProps } from "./Sidebar";
 
 /**
- * Phones (nShare): the burger opens the full dark sidebar as a drawer from the
+ * Phones: the burger opens the full dark sidebar as a drawer from the
  * reading start, over a scrim; choosing a page closes it.
  */
 export function MobileNav({ closeLabel, language, appearance, ...props }: SidebarProps & { closeLabel: string; language?: ReactNode; appearance?: ReactNode }) {

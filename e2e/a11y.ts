@@ -3,14 +3,11 @@ import { expect, type Page } from "@playwright/test";
 import type { AxeResults } from "axe-core";
 
 /**
- * The one accepted contrast exception (UI refinement, 2026-12-16): the
- * danger fill is the exact value Mahmoud set, #DC4545, and white on it is
- * 4.21:1 (AA asks 4.5:1 for 14px text). Only that fill (marked .btn-danger)
- * skips the contrast rule; it gets every other rule, and every other colour
- * is checked. Primary buttons are #0069D9 since 2026-12-16 (5.2:1) and are
- * checked like everything else.
+ * Fills left out of the contrast rule. None since the redesign (2026-12-16):
+ * white on petrol is 6.4:1 and white on the danger red 4.6:1, so every colour
+ * is checked. Kept so an accepted exception has one obvious home.
  */
-const BRAND_FILLS = [".btn-danger"];
+const BRAND_FILLS: string[] = [];
 
 /** Every axe rule on the page, with the brand fills out of the contrast rule only. */
 export async function analyze(page: Page, tags?: string[]): Promise<AxeResults["violations"]> {

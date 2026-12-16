@@ -125,7 +125,7 @@ function SidebarPlaceholder() {
 }
 
 /**
- * The application frame: nShare's dark sidebar (unchanged), then the content
+ * The application frame: the dark sidebar (on every app page), then the content
  * column: a 64px header bar (breadcrumbs; search, notifications, appearance,
  * language and the account at the end) and the page, 32px from the sides.
  * The session-dependent parts stream in; the frame itself is static.

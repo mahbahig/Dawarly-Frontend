@@ -23,7 +23,7 @@ export default async function SecurityPage({ params }: PageProps<"/[locale]/acco
   const t = await getDictionary(locale);
   return (
     <div className="mx-auto flex w-full max-w-(--container-settings) flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.account}
+      <PageHeader
         title={t.security.title}
         description={t.security.description}
         breadcrumbs={[{ label: t.profile.title, href: "/account" }, { label: t.security.title }]}

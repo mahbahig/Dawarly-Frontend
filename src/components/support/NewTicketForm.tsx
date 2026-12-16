@@ -53,7 +53,7 @@ export function NewTicketForm({ t }: { t: Messages }) {
     <form onSubmit={(event) => void submit(event)} noValidate className="flex flex-col gap-4" aria-label={s.newTitle}>
       {error && <Alert tone="danger" title={error} />}
       <Input id="ticket-subject" name="subject" label={s.subject} hint={s.subjectHint} maxLength={160} required error={fieldErrors.subject} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Select
           id="ticket-category"
           name="category"

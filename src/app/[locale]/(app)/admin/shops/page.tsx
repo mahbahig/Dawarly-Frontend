@@ -26,7 +26,7 @@ export default async function AdminShopsPage({ searchParams }: PageProps<"/[loca
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.admin} title={t.adminOps.shops.title} description={t.adminOps.shops.intro} />
+      <PageHeader title={t.adminOps.shops.title} description={t.adminOps.shops.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Queue locale={locale} t={t} searchParams={searchParams} />
       </Suspense>

@@ -102,10 +102,10 @@ export function StaffDisputeActions({
     <div className="flex flex-col gap-6">
       {error && <Alert tone="danger" title={error} />}
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <Section title={s.manage}>
           <div className="flex flex-col gap-5">
-            <form onSubmit={(event) => void save(event)} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]" aria-label={s.manage}>
+            <form onSubmit={(event) => void save(event)} className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]" aria-label={s.manage}>
               <Select
                 name="status"
                 label={s.status}

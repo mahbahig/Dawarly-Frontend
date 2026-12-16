@@ -40,7 +40,7 @@ async function Ticket({ locale, t, params }: { locale: Locale; t: Messages; para
   const s = t.support;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.account}
+      <PageHeader
         title={ticket.subject}
         breadcrumbs={[{ label: s.title, href: "/support" }, { label: ticket.reference }]}
         description={`${ticket.reference} · ${s.categories[ticket.category]} · ${formatDateTime(ticket.createdAt, locale)}`}

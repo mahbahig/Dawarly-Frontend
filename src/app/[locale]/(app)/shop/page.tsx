@@ -20,7 +20,7 @@ export default async function ShopPage({ params }: PageProps<"/[locale]/shop">) 
   const t = await getDictionary(locale);
   return (
     <>
-      <h1 className="text-3xl font-semibold">{t.auth.shopTitle}</h1>
+      <h1 className="text-3xl font-bold">{t.auth.shopTitle}</h1>
       <Suspense fallback={<Spinner label={t.common.loading} />}>
         <ShopHome locale={locale} t={t} />
       </Suspense>
@@ -53,7 +53,7 @@ async function ShopHome({ locale, t }: { locale: Locale; t: Messages }) {
       <h2 id="your-shops" className="text-lg font-semibold">
         {t.auth.yourShops}
       </h2>
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {shops.map((shop) => (
           <li key={shop.id}>
             <Card className="flex flex-col gap-2 p-4">

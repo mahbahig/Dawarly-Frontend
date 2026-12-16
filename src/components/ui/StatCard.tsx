@@ -29,14 +29,14 @@ export function StatCard({
         )}
         {label}
       </span>
-      <span className="text-kpi font-semibold text-fg tabular">{value}</span>
+      <span className="font-display text-kpi font-bold text-fg tabular">{value}</span>
       {hint && <span className="text-xs text-fg-muted">{hint}</span>}
       {href && <ArrowUpRight aria-hidden="true" className="flip-rtl absolute end-3 top-3 size-4 text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100" />}
     </>
   );
   const classes = "group relative flex flex-col gap-1 rounded-lg border border-border bg-surface px-4 py-3.5";
   return href ? (
-    <Link href={href} className={cx(classes, "transition-colors hover:border-brand")}>
+    <Link href={href} className={cx(classes, "transition-colors hover:border-fg-subtle")}>
       {body}
     </Link>
   ) : (

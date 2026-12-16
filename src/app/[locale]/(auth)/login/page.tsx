@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/login">)
 
 function Check() {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="size-5 shrink-0 text-brand-ink">
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="size-5 shrink-0 text-accent-bright">
       <path d="M4 10.5l3.5 3.5L16 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -45,7 +45,7 @@ export default async function LoginPage({ params }: PageProps<"/[locale]/login">
         {/* Pinned left to right in both languages: the brand at the far left, the switch (phones) at the far right. */}
         <div dir="ltr" className="flex min-h-16 items-center justify-between gap-4 px-6 md:px-10">
           <Link href="/" className="rounded-md">
-            <Logo tone="dark" className="h-10 md:h-14" priority />
+            <Logo tone="dark" />
           </Link>
           {/* On phones the switch lives in this band; on wider screens, above the form. */}
           <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} tone="inverse" className="-me-3 md:hidden" />
@@ -53,9 +53,9 @@ export default async function LoginPage({ params }: PageProps<"/[locale]/login">
 
         <div className="hidden flex-1 md:block" />
 
-        <div className="flex max-w-lg flex-col gap-3 px-6 pt-4 pb-8 md:px-10 md:pb-10">
+        <div className="flex max-w-lg flex-col gap-3 px-6 pt-4 pb-8 md:px-10 md:pb-14">
           <p className="text-sm font-medium text-shell-muted">{s.eyebrow}</p>
-          <h2 id="showcase-title" className="text-xl font-semibold md:text-2xl xl:text-3xl">
+          <h2 id="showcase-title" className="text-2xl font-bold md:text-3xl xl:text-4xl">
             {s.title}
           </h2>
           <p className="hidden text-shell-muted md:block">
@@ -70,6 +70,8 @@ export default async function LoginPage({ params }: PageProps<"/[locale]/login">
             ))}
           </ul>
         </div>
+        {/* The lane line along the panel's foot (the road from the landing page). */}
+        <span aria-hidden="true" className="hidden h-0 border-t-2 border-dashed border-accent-bright md:mx-10 md:mb-8 md:block" />
       </aside>
 
       <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex flex-col bg-bg">
@@ -78,12 +80,11 @@ export default async function LoginPage({ params }: PageProps<"/[locale]/login">
           <LanguageSwitch locale={locale} label={t.language.switchTo} switchLabel={t.language.switchLabel} />
         </header>
         <main id="main" className="flex flex-1 items-start justify-center px-4 pt-8 pb-12 md:items-center md:pt-0">
-          {/* nShare: a 592px card (radius 24) holding the eyebrow, the title and the form. */}
           <div className="flex w-full max-w-[480px] flex-col">
             <Card className="flex flex-col gap-6 p-6 md:p-8">
               <div className="flex flex-col gap-1">
                 <p className="text-sm text-fg-muted">{t.auth.welcome}</p>
-                <h1 className="text-3xl font-semibold">{t.auth.signInTitle}</h1>
+                <h1 className="text-3xl font-bold">{t.auth.signInTitle}</h1>
               </div>
               <Suspense fallback={<Spinner label={t.auth.checking} />}>
                 <SignInFlow locale={locale} text={t.auth} errors={t.errors} twoFactor={{ text: t.controlPlane.twoFactor, errors: t.errors }} />

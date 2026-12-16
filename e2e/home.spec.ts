@@ -64,7 +64,7 @@ test.describe("Control Plane", () => {
     await expect(figures).toContainText("Shops awaiting verification");
     await expect(figures).toContainText("2");
     await expect(page.getByText("Balanced")).toBeVisible();
-    await expect(page.getByText("admin.shop_verification_changed").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Shop verification changed").filter({ visible: true }).first()).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
   });
 

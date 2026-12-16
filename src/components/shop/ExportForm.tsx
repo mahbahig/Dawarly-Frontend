@@ -41,7 +41,7 @@ export function ExportForm({ orgId, t }: { orgId: string; t: Messages }) {
       {/* What goes into the file, said before it is made: the one thing an owner needs to choose well. */}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">{x.dataset}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {EXPORT_DATASETS.map((value) => (
             <label
               key={value}
@@ -63,7 +63,7 @@ export function ExportForm({ orgId, t }: { orgId: string; t: Messages }) {
       </div>
       {dataset === "orders" && (
         <div className="flex flex-col gap-2">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input name="from" type="date" label={x.from} />
             <Input name="to" type="date" label={x.to} />
           </div>

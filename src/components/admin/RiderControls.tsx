@@ -44,7 +44,7 @@ export function AddRider({ t, errors }: { t: Messages["adminOps"]; errors: Messa
 
   return (
     <form onSubmit={(event) => void submit(event)} noValidate aria-label={r.title} className="flex flex-col gap-4" data-testid="add-rider">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Input name="phone" label={r.phone} type="tel" inputMode="tel" autoComplete="off" dir="ltr" required error={phoneError} />
         <Select name="vehicleType" label={r.vehicle} defaultValue="motorcycle" options={VEHICLE_TYPES.map((v) => ({ value: v, label: t.riders.vehicles[v] }))} />
       </div>

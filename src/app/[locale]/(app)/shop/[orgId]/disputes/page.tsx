@@ -49,7 +49,7 @@ async function List({
   const d = t.disputes;
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="disputes">
-      <PageHeader eyebrow={shop.name} title={d.shopTitle} description={d.shopIntro} />
+      <PageHeader title={d.shopTitle} description={d.shopIntro} />
       <Section title={d.shopTitle}>
         {page.items.length === 0 ? (
           <EmptyState icon={<Scale className="size-5" />} title={d.shopEmpty} />

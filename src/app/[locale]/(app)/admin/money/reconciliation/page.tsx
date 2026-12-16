@@ -27,7 +27,7 @@ export default async function MoneyReconciliationPage() {
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.admin} title={t.adminMoney.title} description={t.adminMoney.intro} />
+      <PageHeader title={t.adminMoney.title} description={t.adminMoney.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Runs locale={locale} t={t} />
       </Suspense>

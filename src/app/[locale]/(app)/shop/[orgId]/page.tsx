@@ -85,7 +85,7 @@ async function Overview({ locale, t, params }: { locale: Locale; t: Messages; pa
       </div>
       {o.offers?.total.more && <p className="-mt-3 text-sm text-fg-muted">{d.sampleNote}</p>}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {o.offers && o.offers.needsPhotos > 0 && (
           <StatCard label={d.needsPhotos.label} value={n(o.offers.needsPhotos)} hint={d.needsPhotos.hint} icon={<CameraOff className="size-4" />} tone="warning" />
         )}

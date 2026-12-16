@@ -23,7 +23,7 @@ export default async function MyDisputesPage({ searchParams }: PageProps<"/[loca
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.account} title={t.disputes.title} description={t.disputes.intro} />
+      <PageHeader title={t.disputes.title} description={t.disputes.intro} />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <List locale={locale} t={t} searchParams={searchParams} />
       </Suspense>

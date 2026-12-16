@@ -40,6 +40,21 @@ export const en: Messages = {
       addVehicle: "Add your vehicle",
       sellTitle: "Sell on Dawarly",
       sellBody: "Shops reach buyers across Alexandria; riders earn on every delivery.",
+      diagram: {
+        title: "A front brake, taken apart",
+        caption: "Know the part but not its name? Pick it from the drawing.",
+        parts: [
+          { name: "Brake disc", q: "brake disc" },
+          { name: "Brake pads", q: "brake pads" },
+          { name: "Brake caliper", q: "brake caliper" },
+          { name: "Caliper bolts", q: "caliper bolt" },
+        ],
+      },
+      road: {
+        title: "How a part reaches you",
+        intro: "Two six-digit codes keep the part and the cash safe from the shop's counter to your door.",
+      },
+      joinTitle: "Sell or deliver with Dawarly",
     },
     home: {
       searchLabel: "Find a part",
@@ -337,6 +352,7 @@ export const en: Messages = {
     years: "{from}–{to}",
     present: "present",
     confidence: { high: "Confirmed", medium: "Likely", low: "Needs checking" },
+    lowestPrice: "Lowest price",
     offersTitle: "Shop offers",
     offersEmpty: "No shop has this part right now.",
     offersFailed: "We couldn't load the offers. Try again.",

@@ -28,7 +28,7 @@ export default async function DisputeInboxPage({ searchParams }: PageProps<"/[lo
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.admin} title={t.disputes.staff.title} description={t.disputes.staff.intro} />
+      <PageHeader title={t.disputes.staff.title} description={t.disputes.staff.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Inbox locale={locale} t={t} searchParams={searchParams} />
       </Suspense>
@@ -68,7 +68,7 @@ async function Inbox({ locale, t, searchParams }: { locale: Locale; t: Messages;
 
   return (
     <div className="flex flex-col gap-4">
-      <form method="get" action="/admin/disputes" aria-label={s.filters} className="grid items-end gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <form method="get" action="/admin/disputes" aria-label={s.filters} className="grid grid-cols-1 items-end gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
         <Select name="status" label={s.status} defaultValue={filters.status ?? ""} placeholder={s.any} options={DISPUTE_STATUSES.map((v) => ({ value: v, label: v === "awaiting_party" ? s.statuses.awaiting_party : d.statuses[v] }))} />
         <Select name="severity" label={s.severity} defaultValue={filters.severity ?? ""} placeholder={s.any} options={DISPUTE_SEVERITIES.map((v) => ({ value: v, label: t.support.severities[v] }))} />
         <Select name="kind" label={s.kind} defaultValue={filters.kind ?? ""} placeholder={s.any} options={DISPUTE_KINDS.map((v) => ({ value: v, label: d.kinds[v] }))} />

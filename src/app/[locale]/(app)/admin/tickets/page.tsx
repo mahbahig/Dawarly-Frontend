@@ -27,7 +27,7 @@ export default async function InboxPage({ params, searchParams }: PageProps<"/[l
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.admin} title={t.controlPlane.tickets.title} description={t.controlPlane.tickets.intro} />
+      <PageHeader title={t.controlPlane.tickets.title} description={t.controlPlane.tickets.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <InboxList locale={locale} t={t} searchParams={searchParams} />
       </Suspense>
@@ -63,7 +63,7 @@ async function InboxList({ locale, t, searchParams }: { locale: Locale; t: Messa
 
   return (
     <div className="flex flex-col gap-4">
-      <form method="get" action="/admin/tickets" aria-label={k.filters} className="grid items-end gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <form method="get" action="/admin/tickets" aria-label={k.filters} className="grid grid-cols-1 items-end gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
         <Select name="status" label={k.status} defaultValue={filters.status ?? ""} placeholder={k.any} options={STATUSES.map((v) => ({ value: v, label: s.statuses[v] }))} />
         <Select name="severity" label={k.severity} defaultValue={filters.severity ?? ""} placeholder={k.any} options={SEVERITIES.map((v) => ({ value: v, label: s.severities[v] }))} />
         <Select name="category" label={s.category} defaultValue={filters.category ?? ""} placeholder={k.any} options={CATEGORIES.map((v) => ({ value: v, label: s.categories[v] }))} />

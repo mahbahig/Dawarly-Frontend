@@ -1,19 +1,19 @@
-import Image from "next/image";
 import { cx } from "@/lib/cx";
 
 /**
- * The Dawarly mark (public/brand). `shell`: on the always-dark sidebar, the
- * light-on-dark version. `auto`: on page backgrounds, it follows the theme.
- * `height` is its Tailwind height class (36px by default; a small mark marks
- * Dawarly's voice in conversations).
+ * The Dawarly mark: a magnifier holding a hex nut on a petrol tag
+ * ("دوّرلي", find it for me). Drawn with tokens, so it is the same in both
+ * themes; `tone` is kept for callers (the tag carries its own contrast).
+ * `height` is its Tailwind size class (36px by default).
  */
-export function BrandMark({ tone = "shell", className, height = "h-9" }: { tone?: "shell" | "auto"; className?: string; height?: string }) {
-  const size = cx(height, "w-auto shrink-0", className);
-  if (tone === "shell") return <Image src="/brand/mark-dark.png" alt="" width={249} height={192} className={size} priority />;
+export function BrandMark({ className, height = "h-9" }: { tone?: "shell" | "auto"; className?: string; height?: string }) {
   return (
-    <span aria-hidden="true" className="inline-flex shrink-0">
-      <Image src="/brand/mark-light.png" alt="" width={249} height={192} className={cx(size, "dark:hidden")} priority />
-      <Image src="/brand/mark-dark.png" alt="" width={249} height={192} className={cx(size, "hidden dark:block")} priority />
-    </span>
+    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" className={cx(height, "aspect-square w-auto shrink-0", className)}>
+      <rect width="40" height="40" rx="10" className="fill-brand" />
+      <circle cx="17.5" cy="17.5" r="9.25" fill="none" strokeWidth="3.5" className="stroke-brand-fg" />
+      <path d="M24.5 24.5 31 31" fill="none" strokeWidth="4.5" strokeLinecap="round" className="stroke-brand-fg" />
+      <path d="M17.5 12.6 21.74 15.05v4.9l-4.24 2.45-4.24-2.45v-4.9Z" className="fill-brand-fg" />
+      <circle cx="17.5" cy="17.5" r="1.7" className="fill-brand" />
+    </svg>
   );
 }

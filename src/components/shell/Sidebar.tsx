@@ -34,6 +34,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { BrandMark } from "@/components/brand/BrandMark";
+import { Logo } from "@/components/brand/Logo";
 import { DropdownItem, DropdownMenu, Tooltip } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import type { Messages } from "@/lib/i18n/messages/ar";
@@ -199,9 +200,9 @@ export function SidebarNav({
                 label={t.switchShop}
                 align="start"
                 trigger={({ ref, ...props }) => (
-                  <button ref={ref} type="button" {...props} className="-ms-1 flex w-[calc(100%-20px)] items-center justify-between gap-2 rounded-sm px-1 py-0.5 text-start uppercase hover:bg-shell-hover hover:text-shell-fg">
+                  <button ref={ref} type="button" {...props} className="-ms-1 flex w-full items-center justify-between gap-2 rounded-sm px-1 py-0.5 text-start hover:bg-shell-hover hover:text-shell-fg">
                     <span className="truncate">
-                      {t.groups.shop}: <span className="text-shell-fg normal-case">{shop.name}</span>
+                      {t.groups.shop}: <span className="text-shell-fg">{shop.name}</span>
                     </span>
                     <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0" />
                   </button>
@@ -216,7 +217,7 @@ export function SidebarNav({
             ) : (
               <span className="flex items-center gap-1.5 truncate">
                 <Boxes aria-hidden="true" className="size-3.5" />
-                <span className="truncate normal-case">{shop.name}</span>
+                <span className="truncate">{shop.name}</span>
               </span>
             )
           }
@@ -239,15 +240,14 @@ export interface SidebarProps {
   shops: NavShop[];
   signedIn: boolean;
   adminRole?: AdminRole | null;
-  /** The footer card (nShare's storage card): the buyer's vehicle, the shop, or the admin's role. */
+  /** The footer card: the buyer's vehicle, the shop, or nothing for admins. */
   context?: ReactNode;
   /** The profile button that opens the account menu. */
   profile?: ReactNode;
 }
 
-/** The brand mark: a rounded tile with the first letter (Dawarly has no separate logo file yet). */
 /**
- * The sidebar's contents (nShare): logo and tagline, navigation, then the
+ * The sidebar's contents: the logo, navigation, then the
  * context card and the profile button. Used by the desktop sidebar and the
  * phone drawer.
  */
@@ -255,44 +255,40 @@ export function SidebarBody({ t, brand, shops, signedIn, adminRole = null, conte
   return (
     <div className="shell-frame flex h-full flex-col">
       {collapsed ? (
-        // Rail (nShare): the mark centred at the top, the toggle centred under it.
-        <div className="flex shrink-0 flex-col items-center gap-3 pt-7 pb-4">
+        // Rail: the mark centred at the top, the toggle under it.
+        <div className="flex shrink-0 flex-col items-center gap-3 pt-3.5 pb-3">
           <Link href={signedIn ? "/dashboard" : "/"} onClick={onNavigate} aria-label={brand} className="rounded-md">
             <BrandMark />
           </Link>
           {toggle}
         </div>
       ) : (
-        // Expanded (nShare): the logo row level with the round toggle at the reading end, the tagline under the logo.
-        <div className="flex shrink-0 items-start justify-between gap-3 ps-6 pe-4 pt-8 pb-5">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            {/* The logo leads to the person's home ("/" redirects signed-in visitors there too). */}
-            <Link href={signedIn ? "/dashboard" : "/"} onClick={onNavigate} className="flex h-10 items-center gap-2 rounded-md font-display text-2xl font-extrabold tracking-tight text-shell-fg italic">
-              <BrandMark />
-              <span className="truncate">{brand}</span>
-            </Link>
-            <span className="text-[10px] leading-3 font-semibold tracking-[0.24em] text-shell-muted uppercase">{t.tagline}</span>
-          </div>
+        // Expanded: the logo lockup level with the header bar, the toggle at the reading end.
+        <div className="flex h-(--topbar-height) shrink-0 items-center justify-between gap-3 border-b border-shell-divider ps-5 pe-3">
+          {/* The logo leads to the person's home ("/" redirects signed-in visitors there too). */}
+          <Link href={signedIn ? "/dashboard" : "/"} onClick={onNavigate} className="flex min-w-0 items-center rounded-md">
+            <Logo tone="dark" />
+          </Link>
           {toggle}
         </div>
       )}
-      {/* The scrollbar sits on the sidebar's outer edge in both languages (nShare), away from the active tab's side. */}
-      <div className="shell-scroll min-h-0 flex-1 overflow-y-auto py-4">
+      {/* The navigation scrolls on its own; the logo and the profile stay put. */}
+      <div className="shell-scroll min-h-0 flex-1 overflow-y-auto py-2">
         <div>
           <SidebarNav t={t} shops={shops} signedIn={signedIn} adminRole={adminRole} collapsed={collapsed} onNavigate={onNavigate} />
         </div>
       </div>
       {(context || profile) && (
-        <div className={cx("shrink-0", collapsed ? "px-2 pb-5" : "px-5 pb-6")}>
+        <div className={cx("shrink-0 border-t border-shell-divider pt-4", collapsed ? "px-2 pb-4" : "px-4 pb-4")}>
           {context && <div className={cx("mb-3", collapsed && "sidebar-label")}>{context}</div>}
-          {profile && <div className="border-t border-shell-divider pt-4">{profile}</div>}
+          {profile && <div>{profile}</div>}
         </div>
       )}
     </div>
   );
 }
 
-/** The desktop sidebar: nShare's dark frame, 280px or an 80px rail. Hidden on phones (the drawer takes over). */
+/** The desktop sidebar: the dark frame, 264px or a 76px rail. Hidden on phones (the drawer takes over). */
 export function Sidebar(props: SidebarProps) {
   const { t } = props;
   const collapsed = useSidebarCollapsed();
@@ -303,7 +299,7 @@ export function Sidebar(props: SidebarProps) {
         onClick={() => setSidebarCollapsed(!collapsed)}
         aria-label={collapsed ? t.expand : t.collapse}
         aria-expanded={!collapsed}
-        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-shell-fg hover:bg-shell-hover focus-visible:outline-accent-bright"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-shell-muted hover:bg-shell-hover hover:text-shell-fg focus-visible:outline-accent-bright"
       >
         {collapsed ? <PanelLeftOpen aria-hidden="true" className="flip-rtl size-5" /> : <PanelLeftClose aria-hidden="true" className="flip-rtl size-5" />}
       </button>

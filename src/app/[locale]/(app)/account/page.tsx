@@ -23,7 +23,7 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/accou
   const t = await getDictionary(locale);
   return (
     <div className="mx-auto flex w-full max-w-(--container-settings) flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.account} title={t.profile.title} description={t.profile.description} />
+      <PageHeader title={t.profile.title} description={t.profile.description} />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <Profile locale={locale} t={t} />
       </Suspense>

@@ -47,7 +47,7 @@ async function Run({ locale, t, params }: { locale: Locale; t: Messages; params:
     <ShopFrame t={t} shop={shop} shops={shops} section="imports">
       {(run.status === "queued" || run.status === "running") && <AutoRefresh seconds={3} />}
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold">{r.title}</h1>
+        <h1 className="text-3xl font-bold">{r.title}</h1>
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <RunStatusBadge status={run.status} t={t} />
           <span>{formatDateTime(run.createdAt, locale)}</span>

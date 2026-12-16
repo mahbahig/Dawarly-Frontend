@@ -6,30 +6,30 @@ import { Spinner } from "./Spinner";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "subtle" | "on-brand";
 export type ButtonSize = "sm" | "md" | "lg" | "xl";
 
-// nShare's button variants (docs/design-reference/NSHARE_DESIGN_SPEC.md §5): primary, tonal (here
-// "secondary" and "subtle"), ghost, danger, and on-brand for the dark frame.
+// Primary is petrol with white text: the one action that moves things on. Secondary is
+// paper with a firm border, ghost is bare, danger red, on-brand for the asphalt frame.
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "btn-primary bg-brand text-brand-fg hover:bg-brand-hover active:bg-brand-active",
-  secondary: "border-border bg-surface text-fg hover:bg-surface-muted",
-  subtle: "border-border bg-surface text-fg hover:bg-surface-muted",
+  secondary: "border-border-strong bg-surface text-fg hover:border-fg-subtle hover:bg-surface-subtle active:bg-surface-muted",
+  subtle: "bg-surface-muted text-fg hover:bg-border",
   ghost: "bg-transparent text-fg hover:bg-surface-muted",
-  danger: "btn-danger bg-danger text-white hover:bg-danger/90",
+  danger: "btn-danger bg-danger text-white hover:bg-danger-ink",
   "on-brand": "bg-shell-overlay text-shell-fg hover:bg-shell-hover",
 };
 
-// nShare: sm 32px, md 40px, lg 44px. Dawarly keeps md at 44px everywhere (ui-context: Touch targets, test/e2e foundation); sm is 32px only with a mouse.
+// md is 44px on touch screens (ui-context: touch targets), 40px with a mouse; sm 32px only with a mouse.
 const SIZES: Record<ButtonSize, string> = {
   sm: "min-h-11 gap-1.5 px-3 text-sm pointer-fine:min-h-8",
   md: "min-h-11 gap-2 px-4 text-base pointer-fine:min-h-10",
-  lg: "min-h-11 gap-2 px-5 text-base",
-  // The rider app (ui-context: 48px targets, readable in the street).
-  xl: "min-h-14 gap-2 px-6 text-lg font-semibold",
+  lg: "min-h-12 gap-2 px-6 text-base",
+  // The rider app: big targets, readable in the street.
+  xl: "min-h-14 gap-2 px-6 text-lg",
 };
 
 /** The look of a button, for anything that should look like one (links included). */
 export function buttonClasses({ variant = "primary", size = "md", fullWidth = false, className }: { variant?: ButtonVariant; size?: ButtonSize; fullWidth?: boolean; className?: string } = {}) {
   return cx(
-    "inline-flex select-none items-center justify-center rounded-md border border-transparent font-medium whitespace-nowrap",
+    "inline-flex select-none items-center justify-center rounded-md border border-transparent font-display font-semibold whitespace-nowrap",
     "transition-[background-color,border-color,color,opacity] duration-(--duration-fast) ease-standard",
     "disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55",
     VARIANTS[variant],

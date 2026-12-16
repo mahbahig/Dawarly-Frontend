@@ -175,7 +175,7 @@ export function OfferForm({
         error={errors.branchId}
       />
       <PartPicker locale={locale} t={t} chosen={part} onChoose={setPart} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input name="partNumber" label={f.partNumber} defaultValue={offer?.partNumber ?? ""} maxLength={64} dir="ltr" />
         <Input name="sku" label={f.sku} defaultValue={offer?.sku ?? ""} maxLength={64} dir="ltr" />
       </div>
@@ -186,7 +186,7 @@ export function OfferForm({
         defaultValue={offer?.condition ?? "new"}
         required
       />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Input
           name="price"
           label={f.price}

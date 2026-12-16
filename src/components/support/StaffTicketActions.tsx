@@ -78,7 +78,7 @@ export function StaffTicketActions({
       {closed ? (
         <Alert tone="info" title={s.closedNote} />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <form onSubmit={(event) => void send(event, false)} className="flex flex-col gap-3" aria-label={k.sendReply}>
             <Textarea name="body" label={k.replyLabel} rows={3} maxLength={5000} required />
             <Button type="submit" loading={busy === "reply"} icon={<Send aria-hidden="true" className="size-4" />} className="self-start">
@@ -97,7 +97,7 @@ export function StaffTicketActions({
       <Section title={k.manage}>
         <div className="flex flex-col gap-5">
           {!closed && (
-            <form onSubmit={(event) => void save(event)} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]" aria-label={k.manage}>
+            <form onSubmit={(event) => void save(event)} className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]" aria-label={k.manage}>
               <Select
                 name="status"
                 label={k.status}

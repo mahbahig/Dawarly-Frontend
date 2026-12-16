@@ -25,7 +25,7 @@ export default async function AdminRidersPage({ searchParams }: PageProps<"/[loc
   const t = await getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t.shell.groups.admin} title={t.adminOps.riders.title} description={t.adminOps.riders.intro} />
+      <PageHeader title={t.adminOps.riders.title} description={t.adminOps.riders.intro} />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Riders locale={locale} t={t} searchParams={searchParams} />
       </Suspense>
@@ -62,7 +62,7 @@ async function Riders({ locale, t, searchParams }: { locale: Locale; t: Messages
   const action = (rider: AdminRider) => <RiderAction rider={rider} t={t.adminOps} errors={t.errors} close={t.common.close} />;
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="flex min-w-0 flex-col gap-4">
         <LinkTabs label={r.title} tabs={(["active", "suspended", "all"] as const).map((v) => ({ href: `/admin/riders?status=${v}`, label: r.tabs[v], active: v === tab }))} />
         {page.items.length === 0 ? (

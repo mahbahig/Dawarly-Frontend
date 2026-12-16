@@ -28,7 +28,7 @@ export default async function RiderLayout({ children, params }: LayoutProps<"/[l
         <div className="mx-auto flex h-14 max-w-md items-center gap-2 px-3">
           <Link href="/rider" className="flex items-center gap-2 rounded-md p-1 focus-visible:outline-2 focus-visible:outline-focus">
             <BrandMark tone="shell" height="h-7" />
-            <span className="text-lg font-semibold">
+            <span className="font-display text-lg font-bold">
               <span className="sr-only">{t.common.brand} </span>
               {r.name}
             </span>
