@@ -97,6 +97,12 @@ test.describe("Control Plane", () => {
     await expect(row).toContainText("Not set up");
     await expect(row).toContainText("Admin");
 
+    // Anyone can be invited, with or without an account; a disabled account is refused.
+    await expect(page.getByText(/with or without a Dawarly account/)).toBeVisible();
+    await grant.getByLabel(/^Mobile number/).fill("01012340000");
+    await grant.getByRole("button", { name: "Add admin" }).click();
+    await expect(page.getByText("The account with this number is disabled, so it cannot be made an admin.")).toBeVisible();
+
     // Without 2FA they cannot become a super admin: the API's reason is shown.
     await row.getByRole("button", { name: "Make super admin" }).click();
     await expect(page.getByText("This admin must set up two-step verification first.")).toBeVisible();

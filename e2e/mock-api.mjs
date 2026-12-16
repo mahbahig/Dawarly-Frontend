@@ -1078,6 +1078,8 @@ createServer(async (req, res) => {
         const e164 = /^01[0125]\d{8}$/.test(body.phone ?? "") ? `+2${body.phone}` : body.phone;
         if (!/^\+201[0125]\d{8}$/.test(e164 ?? "")) return send(res, 400, error("VALIDATION_FAILED"));
         if (adminTwoFactor.has(e164)) return send(res, 409, error("ALREADY_ADMIN"));
+        // Numbers ending 0000 stand for a disabled account; any other number is invited (created if new).
+        if (e164.endsWith("0000")) return send(res, 409, error("ACCOUNT_DISABLED"));
         adminTwoFactor.set(e164, { role: "admin", enabled: false, verified: new Map(), grantedAt: new Date().toISOString() });
         return send(res, 201, { admin: view([e164, adminTwoFactor.get(e164)]) });
       }
