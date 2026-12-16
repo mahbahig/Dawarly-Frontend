@@ -243,8 +243,13 @@
   --color-accent-fg: #ffffff;
   --color-accent-soft: #0e2a4a;
 
-  --color-shell: #020d1e;
-  --color-shell-track: #13223a;
+  /*
+   * As in light mode, the sidebar is a different colour from the page, so its
+   * rounded edge and the active tab (cut out in the page colour) stay visible:
+   * here a navy one step lighter than the page.
+   */
+  --color-shell: #0f1e35;
+  --color-shell-track: #1a2c47;
 
   --color-bg: #020d1e;
   --color-content: #020d1e;
