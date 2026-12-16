@@ -100,7 +100,7 @@ describe("proxy", () => {
   });
 
   describe("private areas", () => {
-    it.each(["/account", "/garage", "/shop", "/shop/orders", "/cart", "/checkout", "/orders", "/orders/01934f4e-0000-7000-8000-000000000001"])(
+    it.each(["/account", "/garage", "/shop", "/shop/orders", "/cart", "/checkout", "/orders", "/disputes", "/disputes/01934f4e-0000-7000-8000-000000040001", "/orders/01934f4e-0000-7000-8000-000000000001"])(
       "sends %s to sign-in without a session cookie",
       async (path) => {
         const res = await proxy(request(`${path}?tab=1`));
