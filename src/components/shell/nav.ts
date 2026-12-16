@@ -4,7 +4,7 @@ export type NavIcon = "home" | "controlPlane" | "admins" | "tickets" | "support"
 export interface NavShop {
   id: string;
   name: string;
-  role: "owner" | "manager" | "staff";
+  role: "owner" | "manager" | "staff" | "custom";
   permissions: string[];
   verificationStatus: "pending" | "verified" | "rejected" | "suspended";
 }

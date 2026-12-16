@@ -8,7 +8,10 @@ export const MemberSchema = z.object({
   id: z.string(),
   userId: z.string(),
   role: z.enum(MEMBER_ROLES),
-  phone: z.string(),
+  roleName: z.string().nullable().optional(),
+  // Staff accounts (B18) have a username instead of a phone; shown in its place.
+  phone: z.string().nullable().transform((v) => v ?? ""),
+  username: z.string().nullable().optional(),
   displayName: z.string().nullable(),
   createdAt: z.string(),
 });

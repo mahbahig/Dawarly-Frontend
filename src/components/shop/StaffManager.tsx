@@ -122,7 +122,7 @@ export function StaffManager({
                   )}
                 </div>
               ) : (
-                <Badge>{t.auth.roles[member.role]}</Badge>
+                <Badge>{member.role === "custom" ? (member.roleName ?? t.auth.roles.custom) : t.auth.roles[member.role]}</Badge>
               )}
             </Card>
           </li>

@@ -254,7 +254,7 @@ export const ar = {
     noShopBody: "لوحة المحل متاحة لأصحاب المحلات والعاملين فيها بس. لو عندك محل، سجّله من الصفحة الرئيسية.",
     registerShop: "سجّل محلك",
     yourShops: "المحلات اللي إنت فيها",
-    roles: { owner: "مالك", manager: "مدير", staff: "موظف" },
+    roles: { owner: "مالك", manager: "مدير", staff: "موظف", custom: "دور خاص بالمحل" },
     verification: { pending: "قيد المراجعة", verified: "موثّق", rejected: "مرفوض", suspended: "موقوف" },
   },
   garage: {

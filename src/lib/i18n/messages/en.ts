@@ -252,7 +252,7 @@ export const en: Messages = {
     noShopBody: "The shop dashboard is for shop owners and their staff. If you own a shop, register it from the home page.",
     registerShop: "Register your shop",
     yourShops: "Your shops",
-    roles: { owner: "Owner", manager: "Manager", staff: "Staff" },
+    roles: { owner: "Owner", manager: "Manager", staff: "Staff", custom: "Shop role" },
     verification: { pending: "Under review", verified: "Verified", rejected: "Rejected", suspended: "Suspended" },
   },
   garage: {

@@ -1,13 +1,21 @@
 import { z } from "zod";
 
-/** `user` from the API (Backend spec B02). */
-export const UserSchema = z.object({
-  id: z.string(),
-  phone: z.string(),
-  displayName: z.string().nullable(),
-  locale: z.string(),
-  createdAt: z.string(),
-});
+/**
+ * `user` from the API (Backend spec B02). Staff accounts a shop created
+ * (B18, for the Dawarly ERP) have a username and no phone: `phone` then holds
+ * the username so every place that shows who is signed in still has a label.
+ */
+export const UserSchema = z
+  .object({
+    id: z.string(),
+    phone: z.string().nullable(),
+    username: z.string().nullable().optional(),
+    displayName: z.string().nullable(),
+    locale: z.string(),
+    mustChangePassword: z.boolean().optional(),
+    createdAt: z.string(),
+  })
+  .transform((user) => ({ ...user, phone: user.phone ?? user.username ?? "", username: user.username ?? null }));
 export type User = z.infer<typeof UserSchema>;
 
 export const OtpRequestResponseSchema = z.object({
@@ -22,7 +30,8 @@ export const SignInAnswerSchema = z.union([SignInResponseSchema, z.object({ twoF
 export type SignInAnswer = z.infer<typeof SignInAnswerSchema>;
 export const UserResponseSchema = z.object({ user: UserSchema });
 
-export const MEMBER_ROLES = ["owner", "manager", "staff"] as const;
+/** `custom`: one of the shop's own roles (B18); its name is in `roleName`. */
+export const MEMBER_ROLES = ["owner", "manager", "staff", "custom"] as const;
 export const VERIFICATION_STATUSES = ["pending", "verified", "rejected", "suspended"] as const;
 
 /** `GET /v1/me/organizations` (Backend spec B03). */
@@ -34,6 +43,7 @@ export const MyOrganizationSchema = z.object({
   verificationStatus: z.enum(VERIFICATION_STATUSES),
   createdAt: z.string(),
   role: z.enum(MEMBER_ROLES),
+  roleName: z.string().nullable().optional(),
   permissions: z.array(z.string()),
 });
 export type MyOrganization = z.infer<typeof MyOrganizationSchema>;

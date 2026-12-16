@@ -40,7 +40,7 @@ describe("server session helpers", () => {
     cookieJar.set("dawarly_at", "tok");
     cookieJar.set("other", "secret");
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ user }), { status: 200 }));
-    await expect(getCurrentUser()).resolves.toEqual(user);
+    await expect(getCurrentUser()).resolves.toEqual({ ...user, username: null });
     const init = fetchMock.mock.calls[0][1] as RequestInit;
     expect(new Headers(init.headers).get("Cookie")).toBe("dawarly_at=tok");
   });
