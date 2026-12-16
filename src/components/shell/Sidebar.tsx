@@ -1,7 +1,10 @@
 "use client";
 
 import {
+  Banknote,
   ClipboardList,
+  History,
+  UserPlus,
   Bike,
   Boxes,
   Building2,
@@ -53,6 +56,9 @@ const ICONS: Record<NavIcon, typeof Search> = {
   adminShops: Building2,
   riders: Bike,
   deliveries: Truck,
+  money: Banknote,
+  leads: UserPlus,
+  audit: History,
   shopDisputes: Scale,
   offers: Tags,
   imports: FileSpreadsheet,
@@ -174,8 +180,11 @@ export function SidebarNav({
           {link({ key: "adminShops", href: "/admin/shops", icon: "adminShops", match: "prefix", hint: "adminShops" })}
           {link({ key: "riders", href: "/admin/riders", icon: "riders", match: "prefix", hint: "riders" })}
           {link({ key: "deliveries", href: "/admin/deliveries", icon: "deliveries", match: "prefix", hint: "deliveries" })}
+          {link({ key: "money", href: "/admin/money", icon: "money", match: "prefix", hint: "money" })}
           {link({ key: "tickets", href: "/admin/tickets", icon: "tickets", match: "prefix" })}
           {link({ key: "disputes", href: "/admin/disputes", icon: "disputes", match: "prefix", hint: "disputes" })}
+          {link({ key: "leads", href: "/admin/leads", icon: "leads", match: "prefix", hint: "leads" })}
+          {link({ key: "audit", href: "/admin/audit", icon: "audit", match: "prefix", hint: "audit" })}
           {adminRole === "super_admin" && link({ key: "admins", href: "/admin/admins", icon: "admins", match: "prefix" })}
         </Group>
       )}

@@ -12,10 +12,10 @@ import { TwoFactorGate } from "./TwoFactorGate";
  * admin is "not found", and without 2FA in this session the gate shows
  * instead of the page (`gate`). The API enforces all of it again.
  */
-export async function adminGate(locale: Locale, t: Messages, path: string): Promise<{ status: AdminStatus; gate: ReactNode | null }> {
-  await requireUser(locale, path);
+export async function adminGate(locale: Locale, t: Messages, path: string): Promise<{ status: AdminStatus; gate: ReactNode | null; me: string }> {
+  const user = await requireUser(locale, path);
   const status = await getAdminStatus();
   if (!status) notFound();
   const gate = !status.twoFactorEnabled || !status.sessionVerified ? <TwoFactorGate text={t.controlPlane.twoFactor} errors={t.errors} enabled={status.twoFactorEnabled} /> : null;
-  return { status, gate };
+  return { status, gate, me: user.id };
 }

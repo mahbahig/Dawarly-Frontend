@@ -249,6 +249,54 @@ function adminWorld(phone) {
   adminWorlds.set(phone, world);
   return world;
 }
+// Money (F12): one world per admin, or per team (POST /__test/admin-team) so a
+// second admin can approve what the first asked for (I2.7).
+const moneyTeams = new Map(); // admin phone -> team key
+const moneyWorlds = new Map();
+function moneyWorld(phone) {
+  const key = moneyTeams.get(phone) ?? phone;
+  if (moneyWorlds.has(key)) return moneyWorlds.get(key);
+  const id = () => uuid(62000 + ++adminSeq);
+  const at = (days) => new Date(Date.now() - days * 86400000).toISOString();
+  const owners = {
+    r1: { id: id(), name: "Ahmed Samir", phone: "+201011112222", type: "rider" },
+    r2: { id: id(), name: null, phone: "+201022223333", type: "rider" },
+    s1: { id: id(), name: "El Nour Parts", phone: "+2035550000", type: "organization" },
+    s2: { id: id(), name: "Delta Auto Parts", phone: "+2035550001", type: "organization" },
+  };
+  const account = (kind, owner, balance) => ({ accountId: id(), kind, ownerType: owner ? owner.type : "platform", ownerId: owner?.id ?? null, ownerName: owner?.name ?? null, ownerPhone: owner?.phone ?? null, balancePiastres: balance, entries: 4 });
+  const other = { id: "u-+201000000001", phone: "+201000000001" };
+  const decision = (requester, days) => ({ status: "pending", requestedBy: requester.id, requestedByPhone: requester.phone, decidedBy: null, decidedByPhone: null, createdAt: at(days), decidedAt: null });
+  const world = {
+    owners,
+    accounts: [
+      account("rider_cash", owners.r1, 87000),
+      account("rider_wallet", owners.r1, -86500),
+      account("rider_cash", owners.r2, 42000),
+      account("rider_wallet", owners.r2, -3000),
+      account("shop_balance", owners.s1, 12600),
+      account("shop_balance", owners.s2, 4200),
+      account("platform_cash", null, 150000),
+      account("order_clearing", null, 0),
+      account("delivery_fees", null, -9000),
+      account("commission", null, -16800),
+    ],
+    settlements: [
+      { id: id(), kind: "rider", ownerId: owners.r1.id, ownerName: owners.r1.name, ownerPhone: owners.r1.phone, cashHandedOverPiastres: 87000, paidPiastres: 86500, note: "Handed over at the Smouha office", ...decision(other, 0.1), transactionId: null },
+    ],
+    adjustments: [
+      { id: id(), account: "shop_balance", ownerId: owners.s2.id, ownerName: owners.s2.name, ownerPhone: owners.s2.phone, amountPiastres: -4200, reason: "Commission charged twice on order 72DF6A", ...decision(other, 0.2) },
+    ],
+    reconciliations: [{ id: id(), ok: true, accountsChecked: 10, mismatches: [], unbalancedTransactions: [], createdAt: at(0.4) }],
+  };
+  moneyWorlds.set(key, world);
+  return world;
+}
+const LEADS = [
+  { type: "shop", name: "Mohamed Adel", phone: "+201055501234", area: "Smouha", shopName: "Adel Auto", shopType: "parts_shop", vehicleType: null, locale: "ar", submissions: 1, days: 0.3 },
+  { type: "rider", name: "Mostafa Hamed", phone: "+201155502345", area: "Miami", shopName: null, shopType: null, vehicleType: "motorcycle", locale: "ar", submissions: 2, days: 1 },
+  { type: "shop", name: "Sara Nabil", phone: "+201255503456", area: "Sidi Gaber", shopName: "Nabil Motors", shopType: "parts_shop", vehicleType: null, locale: "en", submissions: 1, days: 2 },
+].map((l, i) => ({ id: uuid(63000 + i), ...l, consentAt: null, consentVersion: "v1", createdAt: new Date(Date.now() - l.days * 86400000).toISOString(), lastSubmittedAt: null }));
 function shopSummary(s) {
   const { branches, members, ...rest } = s;
   return { ...rest, ownerPhone: members.find((m) => m.role === "owner")?.phone ?? null, branchCount: branches.length, areas: [...new Set(branches.map((b) => b.area))] };
@@ -600,6 +648,10 @@ createServer(async (req, res) => {
     return send(res, 204);
   }
   // Shop roles and exports (B14) for tests.
+  if (route === "POST /__test/admin-team") {
+    for (const p of body.phones) moneyTeams.set(p, body.team);
+    return send(res, 204);
+  }
   if (route === "POST /__test/shop-role") {
     shopRoles.set(body.phone, body.role);
     return send(res, 204);
@@ -1287,11 +1339,78 @@ createServer(async (req, res) => {
       }
       return send(res, 404, error("NOT_FOUND"));
     }
-    if (route === "GET /v1/admin/ledger/adjustments") return send(res, 200, { items: [{ id: "a1" }], nextCursor: null });
-    if (route === "GET /v1/admin/ledger/settlements") return send(res, 200, { items: [], nextCursor: null });
-    if (route === "GET /v1/admin/ledger/reconciliations") return send(res, 200, { items: [{ id: "r1", ok: true, accountsChecked: 12, mismatches: [], unbalancedTransactions: 0, createdAt: "2026-12-14T03:00:00.000Z" }] });
+    if (url.pathname.startsWith("/v1/admin/ledger")) {
+      const m = moneyWorld(phone);
+      const me = user(phone);
+      const q = (k) => url.searchParams.get(k) ?? undefined;
+      const parts = url.pathname.split("/").slice(4); // after /v1/admin/ledger
+      if (route === "GET /v1/admin/ledger/balances") {
+        return send(res, 200, { items: m.accounts.filter((a) => (!q("kind") || a.kind === q("kind")) && (!q("ownerId") || a.ownerId === q("ownerId"))) });
+      }
+      const list = parts[0] === "settlements" ? m.settlements : parts[0] === "adjustments" ? m.adjustments : null;
+      if (list && req.method === "GET" && !parts[1]) {
+        return send(res, 200, { items: list.filter((x) => !q("status") || x.status === q("status")), nextCursor: null });
+      }
+      const requested = { status: "pending", requestedBy: me.id, requestedByPhone: phone, decidedBy: null, decidedByPhone: null, createdAt: new Date().toISOString(), decidedAt: null };
+      if (route === "POST /v1/admin/ledger/settlements") {
+        const owner = Object.values(m.owners).find((o) => o.id === body.ownerId);
+        const note = String(body.note ?? "").trim();
+        if (!owner || note.length < 3 || !(body.cashHandedOverPiastres > 0 || body.paidPiastres > 0)) return send(res, 400, error("VALIDATION_FAILED"));
+        const s = { id: uuid(64000 + ++adminSeq), kind: body.kind, ownerId: owner.id, ownerName: owner.name, ownerPhone: owner.phone, cashHandedOverPiastres: body.cashHandedOverPiastres ?? 0, paidPiastres: body.paidPiastres ?? 0, note, ...requested, transactionId: null };
+        m.settlements.unshift(s);
+        return send(res, 201, s);
+      }
+      if (route === "POST /v1/admin/ledger/adjustments") {
+        const owner = Object.values(m.owners).find((o) => o.id === body.ownerId) ?? null;
+        if (!Number.isSafeInteger(body.amountPiastres) || body.amountPiastres === 0 || String(body.reason ?? "").trim().length < 3) return send(res, 400, error("VALIDATION_FAILED"));
+        const a = { id: uuid(64000 + ++adminSeq), account: body.account, ownerId: owner?.id ?? null, ownerName: owner?.name ?? null, ownerPhone: owner?.phone ?? null, amountPiastres: body.amountPiastres, reason: body.reason.trim(), ...requested };
+        m.adjustments.unshift(a);
+        return send(res, 201, a);
+      }
+      if (list && parts[1] && req.method === "POST" && ["approve", "reject"].includes(parts[2])) {
+        const item = list.find((x) => x.id === parts[1]);
+        if (!item) return send(res, 404, error("NOT_FOUND"));
+        if (item.status !== "pending") return send(res, 409, error(parts[0] === "settlements" ? "SETTLEMENT_DECIDED" : "ADJUSTMENT_DECIDED"));
+        if (parts[2] === "approve" && item.requestedBy === me.id) return send(res, 403, error("SECOND_APPROVER_REQUIRED"));
+        Object.assign(item, { status: parts[2] === "approve" ? "approved" : "rejected", decidedBy: me.id, decidedByPhone: phone, decidedAt: new Date().toISOString() });
+        if (item.status === "approved") {
+          const acct = (kind) => m.accounts.find((a) => a.kind === kind && a.ownerId === item.ownerId);
+          if (parts[0] === "adjustments") {
+            const a = m.accounts.find((x) => x.kind === item.account && x.ownerId === item.ownerId);
+            if (a) a.balancePiastres += item.amountPiastres;
+          } else if (item.kind === "rider") {
+            acct("rider_cash").balancePiastres -= item.cashHandedOverPiastres;
+            acct("rider_wallet").balancePiastres += item.paidPiastres;
+          } else acct("shop_balance").balancePiastres -= item.paidPiastres;
+        }
+        return send(res, 200, item);
+      }
+      if (route === "GET /v1/admin/ledger/reconciliations") return send(res, 200, { items: m.reconciliations.slice(0, Number(q("limit") ?? 10)) });
+      if (route === "POST /v1/admin/ledger/reconciliations") {
+        const run = { id: uuid(64000 + ++adminSeq), ok: true, accountsChecked: m.accounts.length, mismatches: [], unbalancedTransactions: [], createdAt: new Date().toISOString() };
+        m.reconciliations.unshift(run);
+        return send(res, 201, run);
+      }
+      return send(res, 404, error("NOT_FOUND"));
+    }
+    if (route === "GET /v1/admin/leads") {
+      const type = url.searchParams.get("type");
+      return send(res, 200, { items: LEADS.filter((l) => !type || l.type === type), nextCursor: null });
+    }
+    if (route === "GET /v1/admin/leads/export") {
+      const type = url.searchParams.get("type");
+      res.writeHead(200, { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Credentials": "true", "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="dawarly-leads.csv"', "Cache-Control": "private, no-store" });
+      return res.end("\uFEFFtype,name,phone\n" + LEADS.filter((l) => !type || l.type === type).map((l) => `${l.type},${l.name},${l.phone}`).join("\n") + "\n");
+    }
     if (route === "GET /v1/admin/audit-events") {
-      return send(res, 200, { items: [{ id: "e1", occurredAt: "2026-12-14T09:00:00.000Z", action: "admin.shop_verification_changed", actorUserId: `u-${phone}`, targetType: "organization" }], nextCursor: null });
+      const at = (h) => new Date(Date.now() - h * 3600000).toISOString();
+      const events = [
+        { id: uuid(65003), occurredAt: at(1), action: "admin.shop_verification_changed", actorUserId: `u-${phone}`, actorPhone: phone, organizationId: uuid(60001), targetType: "organization", targetId: uuid(60001), before: { verificationStatus: "pending" }, after: { verificationStatus: "verified" }, metadata: null, ip: null, requestId: "mock" },
+        { id: uuid(65002), occurredAt: at(5), action: "ledger.settlement_requested", actorUserId: "u-+201000000001", actorPhone: "+201000000001", organizationId: null, targetType: "ledger_settlement", targetId: uuid(65100), before: null, after: { cashHandedOverPiastres: 87000, paidPiastres: 86500 }, metadata: null, ip: null, requestId: "mock" },
+        { id: uuid(65001), occurredAt: at(30), action: "order.placed", actorUserId: null, actorPhone: null, organizationId: null, targetType: "order", targetId: uuid(65200), before: null, after: null, metadata: { subOrders: 2 }, ip: null, requestId: "mock" },
+      ];
+      const q = (k) => url.searchParams.get(k);
+      return send(res, 200, { items: events.filter((e) => (!q("action") || e.action === q("action")) && (!q("targetId") || e.targetId === q("targetId")) && (!q("actorUserId") || e.actorUserId === q("actorUserId"))), nextCursor: null });
     }
     return send(res, 404, error("NOT_FOUND"));
   }

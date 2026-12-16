@@ -22,6 +22,9 @@ function trailOf(pathname: string, t: Messages["shell"], signedIn: boolean): Tra
   if (under("/admin/shops")) return area(Gauge, t.groups.admin, "/admin", t.nav.adminShops, "/admin/shops");
   if (under("/admin/riders")) return area(Gauge, t.groups.admin, "/admin", t.nav.riders, "/admin/riders");
   if (under("/admin/deliveries")) return area(Gauge, t.groups.admin, "/admin", t.nav.deliveries, "/admin/deliveries");
+  if (under("/admin/money")) return area(Gauge, t.groups.admin, "/admin", t.nav.money, "/admin/money");
+  if (under("/admin/leads")) return area(Gauge, t.groups.admin, "/admin", t.nav.leads, "/admin/leads");
+  if (under("/admin/audit")) return area(Gauge, t.groups.admin, "/admin", t.nav.audit, "/admin/audit");
   if (under("/admin/tickets")) return area(Gauge, t.groups.admin, "/admin", t.nav.tickets, "/admin/tickets");
   if (under("/admin/disputes")) return area(Gauge, t.groups.admin, "/admin", t.nav.disputes, "/admin/disputes");
   if (under("/admin/admins")) return area(Gauge, t.groups.admin, "/admin", t.nav.admins, "/admin/admins");

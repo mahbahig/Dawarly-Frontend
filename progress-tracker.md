@@ -3,7 +3,7 @@
 The resume point. Read this first in every session; update it last.
 
 **Current unit:** Platform transformation (Backend `spec/platform/`). Phases 1 (UI refactor) and 2 (system roles, Administrators page) done.
-**Next step:** F12 (admin panel). Phase 3 tickets and disputes, F10 and F11 are done.
+**Next step:** Full UI/UX redesign (new visual identity across every page), then F13 launch readiness.
 
 ## Units
 
@@ -23,7 +23,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F9 | Shop orders and mechanic orders for customers | Done (mechanic job pages wait on the shop ERP) | [F09](spec/implemented/F09-shop-orders.md) | F8, Backend B11 |
 | F10 | Shop data export | Done (offers and orders; more datasets wait on the Backend) | [F10](spec/implemented/F10-data-export.md) | F8, Backend B14 |
 | F11 | Rider app (mobile web) | Done (pickup photos wait on the Backend; real-device check pending) | [F11](spec/implemented/F11-rider-app.md) | F4, Backend B13 |
-| F12 | Admin panel | In progress (shops, riders, deliveries done; money, leads, audit log next) | [F12](spec/in-progress/F12-admin.md) | F4, Backend B15 |
+| F12 | Admin panel | Done (catalog curation and flagged listings wait on the Backend) | [F12](spec/implemented/F12-admin.md) | F4, Backend B15 |
 | F13 | Launch readiness: performance, accessibility, security checks | Not started | [F13](spec/planned/F13-launch-readiness.md) | all |
 
 ## Open questions
@@ -35,6 +35,12 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-16: F12 admin panel done
+
+- Money (approvals, balances, history, reconciliation), sign-ups and the audit log; sidebar entries Money, Sign-ups, Audit log. Mock API: per-admin money world, `/__test/admin-team` to share one between two admins.
+- Fixed while testing: "-EGP 0" (negative zero) on settled riders; the CSV download missed the `/v1` prefix (now `buildUrl`).
+- Evidence: unit 238 passed; Playwright 275 passed, 7 skipped.
 
 ### 2026-12-16: F11 rider app
 

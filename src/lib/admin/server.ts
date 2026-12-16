@@ -5,6 +5,8 @@ import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { accessCookieHeader } from "@/lib/auth/server";
 import { AdminJobPageSchema, AdminRiderPageSchema, AdminShopDetailSchema, AdminShopPageSchema, type AdminJobStatus, type AdminShopDetail, type RIDER_STATUSES, type ShopStatus } from "./ops";
+import { AdjustmentPageSchema, BalancesSchema, ReconciliationsSchema, SettlementPageSchema, type AccountKind, type DecisionStatus } from "./money";
+import { AuditPageSchema as AuditSearchSchema, LeadPageSchema } from "./records";
 
 /**
  * The signed-in person's admin status (Backend B15: GET /v1/admin/me works
@@ -141,4 +143,32 @@ export async function getAdminRiders(status?: (typeof RIDER_STATUSES)[number], c
 
 export async function getAdminJobs(status: AdminJobStatus, cursor?: string) {
   return apiRequest({ path: "/admin/delivery-jobs", query: { status, cursor, limit: 50 }, schema: AdminJobPageSchema, cookieHeader: await adminHeader() });
+}
+
+// Money (F12 part 2) ----------------------------------------------------
+
+export async function getBalances(kind: AccountKind, ownerId?: string) {
+  return apiRequest({ path: "/admin/ledger/balances", query: { kind, ownerId, limit: 100 }, schema: BalancesSchema, cookieHeader: await adminHeader() });
+}
+
+export async function getAdjustments(status: DecisionStatus, cursor?: string) {
+  return apiRequest({ path: "/admin/ledger/adjustments", query: { status, cursor, limit: 50 }, schema: AdjustmentPageSchema, cookieHeader: await adminHeader() });
+}
+
+export async function getSettlements(status: DecisionStatus, cursor?: string) {
+  return apiRequest({ path: "/admin/ledger/settlements", query: { status, cursor, limit: 50 }, schema: SettlementPageSchema, cookieHeader: await adminHeader() });
+}
+
+export async function getReconciliations() {
+  return apiRequest({ path: "/admin/ledger/reconciliations", query: { limit: 10 }, schema: ReconciliationsSchema, cookieHeader: await adminHeader() });
+}
+
+// Leads and audit log (F12 part 3) ---------------------------------------
+
+export async function getLeads(type?: "shop" | "rider", cursor?: string) {
+  return apiRequest({ path: "/admin/leads", query: { type, cursor, limit: 50 }, schema: LeadPageSchema, cookieHeader: await adminHeader() });
+}
+
+export async function getAuditEvents(filter: { action?: string; organizationId?: string; actorUserId?: string; targetId?: string; from?: string; to?: string; cursor?: string }) {
+  return apiRequest({ path: "/admin/audit-events", query: { ...filter, limit: 50 }, schema: AuditSearchSchema, cookieHeader: await adminHeader() });
 }
