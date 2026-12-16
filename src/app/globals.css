@@ -20,15 +20,16 @@
    * Colour roles follow nShare (docs/design-reference/NSHARE_DESIGN_SPEC.md),
    * filled with the Dawarly colour system (UI refinement, 2026-12-16; exact values from Mahmoud): Midnight Navy #020D1E
    * frame, Electric Blue #017BF6 primary, Industrial Silver #B8C0D0, Cool
-   * White #F4F7FC. Light mode uses #0063D1 for buttons and blue text: white on
-   * #017BF6 is 4.1:1 and blue text on the soft blue needs a deeper blue for
-   * AA; #017BF6 itself is in the logo and highlights.
+   * White #F4F7FC. Buttons and blue text use the deeper #0069D9 (Mahmoud,
+   * 2026-12-16): white on #017BF6 is only 4.1:1, on #0069D9 about 5.2:1 (AA),
+   * so primary buttons need no contrast exception. #017BF6 itself stays in
+   * the logo, highlights and focus rings.
    */
   --color-*: initial;
   /* Primary (buttons, checked controls, meters): electric blue. */
-  --color-brand: #017bf6;
-  --color-brand-hover: #0069d9;
-  --color-brand-active: #0069d9;
+  --color-brand: #0069d9;
+  --color-brand-hover: #0058b7;
+  --color-brand-active: #0058b7;
   --color-brand-fg: #ffffff;
   /* Ink: links, active navigation text, eyebrows, active tabs. */
   --color-brand-ink: #0069d9;
@@ -232,9 +233,9 @@
 
 /* Dark (nShare's dark relationships): the app background is darker than the content panel, cards one step lighter. */
 :root[data-theme="dark"] {
-  --color-brand: #017bf6;
-  --color-brand-hover: #0069d9;
-  --color-brand-active: #0069d9;
+  --color-brand: #0069d9;
+  --color-brand-hover: #0058b7;
+  --color-brand-active: #0058b7;
   --color-brand-fg: #ffffff;
   --color-brand-ink: #4ea2ff;
   --color-brand-soft: #0e2a4a;

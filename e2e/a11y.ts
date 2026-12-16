@@ -4,12 +4,13 @@ import type { AxeResults } from "axe-core";
 
 /**
  * The one accepted contrast exception (UI refinement, 2026-12-16): the
- * primary and danger fills are the exact brand values Mahmoud set, #017BF6
- * and #DC4545, and white on them is 4.06:1 and 4.21:1 (AA asks 4.5:1 for
- * 14px text). Only those fills (marked .btn-primary and .btn-danger) skip the
- * contrast rule; they get every other rule, and every other colour is checked.
+ * danger fill is the exact value Mahmoud set, #DC4545, and white on it is
+ * 4.21:1 (AA asks 4.5:1 for 14px text). Only that fill (marked .btn-danger)
+ * skips the contrast rule; it gets every other rule, and every other colour
+ * is checked. Primary buttons are #0069D9 since 2026-12-16 (5.2:1) and are
+ * checked like everything else.
  */
-const BRAND_FILLS = [".btn-primary", ".btn-danger"];
+const BRAND_FILLS = [".btn-danger"];
 
 /** Every axe rule on the page, with the brand fills out of the contrast rule only. */
 export async function analyze(page: Page, tags?: string[]): Promise<AxeResults["violations"]> {
