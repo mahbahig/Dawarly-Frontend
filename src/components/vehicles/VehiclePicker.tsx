@@ -1,5 +1,6 @@
 "use client";
 
+import { Bike, CarFront } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Alert, Button, Input, Spinner } from "@/components/ui";
 import type { Locale } from "@/lib/i18n/config";
@@ -143,7 +144,8 @@ export function VehiclePicker({
       {step === "type" && (
         <OptionList
           label={text.type}
-          options={VEHICLE_TYPES.map((type) => ({ key: type, label: text.types[type] }))}
+          options={VEHICLE_TYPES.map((type) => ({ key: type, label: text.types[type], icon: type === "car" ? <CarFront aria-hidden="true" className="size-8" /> : <Bike aria-hidden="true" className="size-8" /> }))}
+          tiles
           onPick={(type) => go("make", { vehicleType: type as VehicleType, make: undefined, model: undefined, generation: undefined, year: undefined, variant: undefined })}
         />
       )}
@@ -311,14 +313,35 @@ function OptionList({
   onPick,
   emptyLabel,
   grid = false,
+  tiles = false,
 }: {
   label: string;
-  options: Array<{ key: string; label: string; hint?: string }>;
+  options: Array<{ key: string; label: string; hint?: string; icon?: ReactNode }>;
   onPick: (key: string) => void;
   emptyLabel?: string;
   grid?: boolean;
+  /** Large icon tiles side by side (the vehicle type). */
+  tiles?: boolean;
 }) {
   if (options.length === 0) return <p className="text-fg-muted">{emptyLabel}</p>;
+  if (tiles) {
+    return (
+      <ul aria-label={label} className="grid grid-cols-2 gap-3">
+        {options.map((option) => (
+          <li key={option.key}>
+            <button
+              type="button"
+              onClick={() => onPick(option.key)}
+              className="flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface p-4 font-display font-semibold transition-colors hover:border-brand hover:bg-brand-subtle"
+            >
+              {option.icon}
+              {option.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <ul aria-label={label} className={grid ? "grid grid-cols-3 gap-2 sm:grid-cols-4" : "flex flex-col gap-2"}>
       {options.map((option) => (
@@ -326,7 +349,7 @@ function OptionList({
           <button
             type="button"
             onClick={() => onPick(option.key)}
-            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 text-start hover:bg-surface-muted"
+            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 text-start transition-colors hover:border-fg-subtle hover:bg-surface-subtle"
           >
             <span className="font-medium">{option.label}</span>
             {option.hint && (

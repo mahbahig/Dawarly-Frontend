@@ -3,7 +3,7 @@
 The resume point. Read this first in every session; update it last.
 
 **Current unit:** Platform transformation (Backend `spec/platform/`). Phases 1 (UI refactor) and 2 (system roles, Administrators page) done.
-**Next step:** Full UI/UX redesign (new visual identity across every page), then F13 launch readiness.
+**Next step:** F13 launch readiness (B17 checks: ZAP baseline, read-only k6 search, internal security review). The redesign is in place; refine pages as feedback comes.
 
 ## Units
 
@@ -35,6 +35,13 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-16: redesign, the "Corniche" identity
+
+- New tokens (petrol #0E6B61, asphalt, limestone; mint on dark; harbour for info), Alexandria for display, a new mark and lockup; see `ui-context.md`. Mahmoud swapped the first yellow for something "more matching": petrol.
+- The sidebar stays on every app page (Mahmoud: "THE SIDEBAR MUST BE ON ALL PAGES"); a header-only store layout was tried and reverted. The nShare cut-out tab was rejected in the new palette, so the current page is a pill with a mint bar; in dark mode the sidebar is the darkest layer.
+- Landing rebuilt around an exploded brake drawing (numbered callouts search each part) and a five-stop delivery road; search results as comparable rows; real lowest-price tag on part offers; part numbers as tags; vehicle-type tiles; prices in Alexandria; repeated eyebrows removed; responsive grids get `grid-cols-1` so phones never overflow.
+- Evidence: unit 238 passed; Playwright 275 passed, 7 skipped; screenshots checked in both languages and themes, desktop and 390 px.
 
 ### 2026-12-16: F12 admin panel done
 
