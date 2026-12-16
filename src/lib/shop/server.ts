@@ -6,6 +6,7 @@ import { accessCookieHeader, getMyOrganizations } from "@/lib/auth/server";
 import type { MyOrganization } from "@/lib/auth/schemas";
 import { RunPageSchema, RunResponseSchema, SourceListSchema, SourceResponseSchema, type SyncRun, type SyncSource } from "./imports";
 import { MemberListSchema, type Member } from "./members";
+import { ExportListSchema, type ShopExport } from "./exports";
 import { ShopJobListSchema, ShopSubOrderPageSchema, ShopSubOrderResponseSchema, type ShopJob, type ShopSubOrder } from "./orders";
 import { BranchListSchema, ShopOfferPageSchema, ShopOfferResponseSchema, type Branch, type ShopOffer, type ShopOfferPage } from "./schemas";
 
@@ -151,6 +152,12 @@ export async function getShopOverview(shop: MyOrganization) {
       lastRunAt: sources.map((s) => s.lastRunAt).filter((at): at is string => at !== null).sort().at(-1) ?? null,
     },
   };
+}
+
+// Data exports (B14): the latest 20, newest first, without links.
+
+export async function getExports(orgId: string): Promise<ShopExport[]> {
+  return (await apiRequest({ path: `/orgs/${encodeURIComponent(orgId)}/exports`, schema: ExportListSchema, cookieHeader: await header() })).items;
 }
 
 // Orders (B11) and delivery jobs (B13).

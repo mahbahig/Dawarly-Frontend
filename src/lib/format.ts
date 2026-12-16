@@ -26,6 +26,12 @@ export function formatMoney(piastres: number, locale: Locale): string {
   }).format(piastres / 100);
 }
 
+/** A calendar day ("2026-12-01", no time) as a date, never shifted by time zones. */
+export function formatDay(day: string, locale: Locale): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+}
+
 export function formatDateTime(value: Date | string, locale: Locale): string {
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     dateStyle: "medium",

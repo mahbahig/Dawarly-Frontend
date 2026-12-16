@@ -28,7 +28,7 @@ function trailOf(pathname: string, t: Messages["shell"], signedIn: boolean): Tra
   if (under("/support") || under("/disputes")) return area(UserRound, t.groups.account, "/account", t.nav.support, "/support");
   const shop = pathname.match(/^\/shop\/([^/]+)(?:\/([^/]+))?/);
   if (shop) {
-    const section = shop[2] as "orders" | "disputes" | "offers" | "imports" | "staff" | undefined;
+    const section = shop[2] as "orders" | "disputes" | "offers" | "imports" | "exports" | "staff" | undefined;
     const base = `/shop/${shop[1]}`;
     const label = section === "orders" ? t.nav.shopOrders : section === "disputes" ? t.nav.shopDisputes : section ? t.nav[section] : t.nav.overview;
     return area(Store, t.groups.shop, base, label, section ? `${base}/${section}` : base);

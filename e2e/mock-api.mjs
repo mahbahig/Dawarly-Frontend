@@ -200,7 +200,25 @@ function cartView(phone) {
 /** An order as the API returns it: without the buyer key the mock keeps. */
 // Shop dashboard (B8): the shop "o1" (pending) and its offers, kept per owner phone
 // so tests running in parallel never see each other's offers.
-const OWNER_PERMISSIONS = ["branches.read", "disputes.respond", "members.manage", "members.read", "offers.read", "offers.write", "org.read", "orders.manage", "orders.read"];
+const OWNER_PERMISSIONS = ["branches.read", "disputes.respond", "exports.run", "members.manage", "members.read", "offers.read", "offers.write", "org.read", "orders.manage", "orders.read"];
+// Managers do everything but staff changes and exports (B3, B14).
+const MANAGER_PERMISSIONS = OWNER_PERMISSIONS.filter((p) => p !== "exports.run" && p !== "members.manage");
+const shopRoles = new Map(); // phone -> "manager" when a test says so; 1111 phones are owners otherwise
+const permissionsOf = (phone) => (shopRoles.get(phone) === "manager" ? MANAGER_PERMISSIONS : OWNER_PERMISSIONS);
+const shopExports = new Map(); // owner phone -> exports (B14), newest first
+const failNextExport = new Set(); // phones whose next export fails (too many rows)
+let exportSeq = 0;
+function exportView(e) {
+  // Ready about a second after it was asked for, like the background job.
+  if (e.status === "queued" && Date.now() - Date.parse(e.createdAt) > 1200) {
+    Object.assign(e, e.fail
+      ? { status: "failed", error: "too_many_rows", finishedAt: new Date().toISOString() }
+      : { status: "done", rowCount: e.dataset === "orders" ? 12 : 3, byteSize: 2048, finishedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 24 * 3600_000).toISOString() });
+  }
+  const view = { ...e };
+  delete view.fail;
+  return view;
+}
 const members = new Map(); // owner phone -> members of their copy of "o1"
 const shopOrders = new Map(); // owner phone -> sub-orders of their copy of "o1" (F9), seeded by a test control
 const shopJobs = new Map(); // owner phone -> delivery jobs of those sub-orders
@@ -420,6 +438,11 @@ createServer(async (req, res) => {
     const result = search(url.searchParams);
     return result ? send(res, 200, result) : send(res, 400, error("VALIDATION_FAILED"));
   }
+  if (url.pathname.startsWith("/v1/files/exports/") && req.method === "GET") {
+    const name = url.pathname.split("/").pop();
+    res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="dawarly-${name}"`, "Cache-Control": "private, no-store" });
+    return res.end("\uFEFFreference,status,total\n72DF6A,delivered,840.00\n");
+  }
   if (url.pathname.startsWith("/v1/files/") && req.method === "GET") {
     res.writeHead(200, { "Content-Type": "image/png" });
     return res.end(PIXEL);
@@ -454,6 +477,19 @@ createServer(async (req, res) => {
       createdAt: new Date().toISOString(),
     });
     return send(res, 201, { order: { id, subOrderId: uuid(9500 + orderSeq * 10) } });
+  }
+  // Shop roles and exports (B14) for tests.
+  if (route === "POST /__test/shop-role") {
+    shopRoles.set(body.phone, body.role);
+    return send(res, 204);
+  }
+  if (route === "POST /__test/exports/fail-next") {
+    failNextExport.add(body.phone);
+    return send(res, 204);
+  }
+  if (route === "POST /__test/exports/expire") {
+    for (const e of shopExports.get(body.phone) ?? []) if (exportView(e).status === "done") Object.assign(e, { status: "expired", expiresAt: new Date(Date.now() - 1000).toISOString() });
+    return send(res, 204);
   }
   // A pending sub-order for one owner's copy of "o1" (F9), like a buyer's checkout would make.
   if (route === "POST /__test/shop-orders") {
@@ -587,6 +623,27 @@ createServer(async (req, res) => {
       if (disputes.some((d) => d.subOrderId === subOrder.id && d.party === "shop" && !D_FINAL.includes(d.status))) return send(res, 409, error("DISPUTE_OPEN"));
       const dp = newDispute({ subOrderId: subOrder.id, orderId: subOrder.orderId, orgId: "o1", buyerPhone: null, shopPhone: phone, shopName: "El Nour Parts", party: "shop", by: phone, kind: body.kind, description: body.description.trim() });
       return send(res, 201, partyDetail(dp, "shop"));
+    }
+    if (area === "exports") {
+      if (!permissionsOf(phone).includes("exports.run")) return send(res, 403, error("FORBIDDEN"));
+      const list = shopExports.get(phone) ?? [];
+      shopExports.set(phone, list);
+      if (route === "POST /v1/orgs/o1/exports") {
+        const ok = ["offers", "orders"].includes(body.dataset) && ["csv", "xlsx", "json"].includes(body.format) && (!body.from || !body.to || body.from <= body.to);
+        if (!ok) return send(res, 400, error("VALIDATION_FAILED"));
+        if (list.filter((e) => ["queued", "running"].includes(exportView(e).status)).length >= 3) return send(res, 429, error("EXPORT_LIMIT"));
+        const filters = body.dataset === "orders" ? { ...(body.from && { from: body.from }), ...(body.to && { to: body.to }) } : {};
+        const e = { id: uuid(43000 + ++exportSeq), dataset: body.dataset, format: body.format, filters, status: "queued", rowCount: null, byteSize: null, error: null,
+          createdAt: new Date().toISOString(), finishedAt: null, expiresAt: null, downloadUrl: null, fail: failNextExport.delete(phone) };
+        list.unshift(e);
+        return send(res, 202, { export: exportView(e) });
+      }
+      if (route === "GET /v1/orgs/o1/exports") return send(res, 200, { items: list.map(exportView) });
+      const e = list.find((x) => x.id === offerId);
+      if (!e) return send(res, 404, error("NOT_FOUND"));
+      const v = exportView(e);
+      const live = v.status === "done" && Date.parse(v.expiresAt) > Date.now();
+      return send(res, 200, { export: { ...v, downloadUrl: live ? `/v1/files/exports/o1/${e.id}.${e.format}?exp=9999999999&sig=${"x".repeat(43)}` : null } });
     }
     if (area === "disputes") {
       if (route === "GET /v1/orgs/o1/disputes") return send(res, 200, { items: disputes.filter((d) => d.shopPhone === phone).reverse().map((d) => disputeView(d, "shop")), nextCursor: null });
@@ -1129,7 +1186,7 @@ createServer(async (req, res) => {
     case "GET /v1/me/organizations": {
       if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
       const items = phone.endsWith("1111")
-        ? [{ id: "o1", type: "parts_shop", name: "El Nour Parts", phone: "+2035551234", verificationStatus: "pending", createdAt: "2026-12-14T00:00:00.000Z", role: "owner", permissions: OWNER_PERMISSIONS }]
+        ? [{ id: "o1", type: "parts_shop", name: "El Nour Parts", phone: "+2035551234", verificationStatus: "pending", createdAt: "2026-12-14T00:00:00.000Z", role: shopRoles.get(phone) ?? "owner", permissions: permissionsOf(phone) }]
         : [];
       return send(res, 200, { items });
     }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTime, formatMoney } from "./format";
+import { formatDateTime, formatMoney, formatDay } from "./format";
 
 describe("formatMoney", () => {
   it("formats whole pounds without decimals, in Western digits for both locales", () => {
@@ -26,5 +26,17 @@ describe("formatDateTime", () => {
   it("renders in Cairo time", () => {
     // 22:30 UTC on 1 March 2026 is 00:30 on 2 March in Cairo (UTC+2).
     expect(formatDateTime("2026-03-01T22:30:00Z", "en")).toMatch(/Mar 2, 2026/);
+  });
+});
+
+describe("formatDay", () => {
+  it("formats a calendar day without moving it across midnight", () => {
+    expect(formatDay("2026-12-01", "en")).toBe("Dec 1, 2026");
+    expect(formatDay("2026-01-01", "en")).toBe("Jan 1, 2026");
+    expect(formatDay("2026-12-01", "ar")).toBe("1 ديسمبر 2026");
+  });
+
+  it("leaves anything else as it came", () => {
+    expect(formatDay("yesterday", "en")).toBe("yesterday");
   });
 });

@@ -5,6 +5,7 @@ import {
   Boxes,
   Car,
   ChevronsUpDown,
+  FileDown,
   FileSpreadsheet,
   Gauge,
   House,
@@ -49,6 +50,7 @@ const ICONS: Record<NavIcon, typeof Search> = {
   shopDisputes: Scale,
   offers: Tags,
   imports: FileSpreadsheet,
+  exports: FileDown,
   staff: Users,
   shops: Store,
   profile: UserRound,
@@ -146,6 +148,7 @@ export function SidebarNav({
           : []),
         { key: "offers", href: `/shop/${shop.id}/offers`, icon: "offers", match: "prefix", hint: "offers" },
         { key: "imports", href: `/shop/${shop.id}/imports`, icon: "imports", match: "prefix", hint: "imports" },
+        ...(shop.permissions.includes("exports.run") ? [{ key: "exports" as const, href: `/shop/${shop.id}/exports`, icon: "exports" as const, match: "prefix" as const, hint: "exports" as const }] : []),
         ...(shop.permissions.includes("members.read") ? [{ key: "staff" as const, href: `/shop/${shop.id}/staff`, icon: "staff" as const, match: "prefix" as const, hint: "staff" as const }] : []),
       ]
     : [];

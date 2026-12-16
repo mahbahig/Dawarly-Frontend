@@ -3,7 +3,7 @@
 The resume point. Read this first in every session; update it last.
 
 **Current unit:** Platform transformation (Backend `spec/platform/`). Phases 1 (UI refactor) and 2 (system roles, Administrators page) done.
-**Next step:** F10 (shop data export), then F11 (rider app), F12 (admin panel). Phase 3 tickets and disputes are done.
+**Next step:** F11 (rider app), then F12 (admin panel). Phase 3 tickets and disputes and F10 are done.
 
 ## Units
 
@@ -21,7 +21,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F7 | Cart, checkout (COD), order tracking | Done (polling, not WebSocket) | [F07](spec/implemented/F07-cart-checkout.md) | F6, Backend B11 |
 | F8 | Shop dashboard: verification, offers, stock import | Done (document upload waits on the Backend) | [F08](spec/implemented/F08-shop-dashboard.md) | F4, Backend B8, B9 |
 | F9 | Shop orders and mechanic orders for customers | Done (mechanic job pages wait on the shop ERP) | [F09](spec/implemented/F09-shop-orders.md) | F8, Backend B11 |
-| F10 | Shop data export | Not started | [F10](spec/planned/F10-data-export.md) | F8, Backend B14 |
+| F10 | Shop data export | Done (offers and orders; more datasets wait on the Backend) | [F10](spec/implemented/F10-data-export.md) | F8, Backend B14 |
 | F11 | Rider app (mobile web) | Not started | [F11](spec/planned/F11-rider-app.md) | F4, Backend B13 |
 | F12 | Admin panel | Not started | [F12](spec/planned/F12-admin.md) | F4, Backend B15 |
 | F13 | Launch readiness: performance, accessibility, security checks | Not started | [F13](spec/planned/F13-launch-readiness.md) | all |
@@ -35,6 +35,12 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-16: F10 shop data export
+
+- `/shop/[orgId]/exports` for owners (`exports.run`): choose offers or orders (cards saying what the file holds and that buyer details are never in it), CSV, Excel or JSON, and a date range for orders; recent exports re-read themselves while being made; a download link is made at the click; deleted or failed exports can be prepared again. Sidebar "Export data" for owners only.
+- `formatDay` for calendar days. `/disputes` added to the private areas (proxy and robots), found after the disputes deploy.
+- Evidence: unit 238, Playwright 225 passed (7 skipped), `e2e/exports.spec.ts` 30/30 over 3 repeats; lint and types clean; screenshots checked (1440 en light, 390 ar dark).
 
 ### 2026-12-16: disputes (platform Phase 3)
 
