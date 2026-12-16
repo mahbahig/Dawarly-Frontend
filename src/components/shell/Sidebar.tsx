@@ -2,7 +2,9 @@
 
 import {
   ClipboardList,
+  Bike,
   Boxes,
+  Building2,
   Car,
   ChevronsUpDown,
   FileDown,
@@ -21,6 +23,7 @@ import {
   ShoppingCart,
   Store,
   Tags,
+  Truck,
   UserRound,
   Users,
 } from "lucide-react";
@@ -47,6 +50,9 @@ const ICONS: Record<NavIcon, typeof Search> = {
   overview: LayoutDashboard,
   shopOrders: ClipboardList,
   disputes: Scale,
+  adminShops: Building2,
+  riders: Bike,
+  deliveries: Truck,
   shopDisputes: Scale,
   offers: Tags,
   imports: FileSpreadsheet,
@@ -165,6 +171,9 @@ export function SidebarNav({
       {adminRole && (
         <Group label={t.groups.admin}>
           {link({ key: "controlPlane", href: "/admin", icon: "controlPlane", match: "exact", hint: "controlPlane" })}
+          {link({ key: "adminShops", href: "/admin/shops", icon: "adminShops", match: "prefix", hint: "adminShops" })}
+          {link({ key: "riders", href: "/admin/riders", icon: "riders", match: "prefix", hint: "riders" })}
+          {link({ key: "deliveries", href: "/admin/deliveries", icon: "deliveries", match: "prefix", hint: "deliveries" })}
           {link({ key: "tickets", href: "/admin/tickets", icon: "tickets", match: "prefix" })}
           {link({ key: "disputes", href: "/admin/disputes", icon: "disputes", match: "prefix", hint: "disputes" })}
           {adminRole === "super_admin" && link({ key: "admins", href: "/admin/admins", icon: "admins", match: "prefix" })}

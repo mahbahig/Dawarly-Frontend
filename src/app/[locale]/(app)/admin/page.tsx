@@ -65,8 +65,8 @@ async function ControlPlane({ locale, t }: { locale: Locale; t: Messages }) {
       <section aria-labelledby="attention" className="flex flex-col gap-4">
         <SectionTitle id="attention" title={c.attention} />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="control-plane-figures">
-          <StatCard label={f.pendingShops.label} hint={f.pendingShops.hint} value={shown(o.pendingShops, locale)} icon={<Building2 className="size-5" />} tone={o.pendingShops.value > 0 ? "warning" : "neutral"} />
-          <StatCard label={f.waitingJobs.label} hint={f.waitingJobs.hint} value={shown(o.waitingJobs, locale)} icon={<Truck className="size-5" />} tone={o.waitingJobs.value > 0 ? "warning" : "neutral"} />
+          <StatCard label={f.pendingShops.label} hint={f.pendingShops.hint} value={shown(o.pendingShops, locale)} href="/admin/shops" icon={<Building2 className="size-5" />} tone={o.pendingShops.value > 0 ? "warning" : "neutral"} />
+          <StatCard label={f.waitingJobs.label} hint={f.waitingJobs.hint} value={shown(o.waitingJobs, locale)} href="/admin/deliveries" icon={<Truck className="size-5" />} tone={o.waitingJobs.value > 0 ? "warning" : "neutral"} />
           <StatCard label={f.pendingAdjustments.label} hint={f.pendingAdjustments.hint} value={shown(o.pendingAdjustments, locale)} icon={<Scale className="size-5" />} />
           <StatCard label={f.pendingSettlements.label} hint={f.pendingSettlements.hint} value={shown(o.pendingSettlements, locale)} icon={<Wallet className="size-5" />} />
         </div>

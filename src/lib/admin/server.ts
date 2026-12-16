@@ -4,6 +4,7 @@ import { z } from "zod";
 import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { accessCookieHeader } from "@/lib/auth/server";
+import { AdminJobPageSchema, AdminRiderPageSchema, AdminShopDetailSchema, AdminShopPageSchema, type AdminJobStatus, type AdminShopDetail, type RIDER_STATUSES, type ShopStatus } from "./ops";
 
 /**
  * The signed-in person's admin status (Backend B15: GET /v1/admin/me works
@@ -110,4 +111,34 @@ export async function getAdmins(): Promise<AdminListItem[]> {
   const cookieHeader = await accessCookieHeader();
   if (!cookieHeader) throw new ApiError(401, "UNAUTHENTICATED", null);
   return (await apiRequest({ path: "/admin/admins", schema: z.object({ items: z.array(AdminListItemSchema) }), cookieHeader })).items;
+}
+
+// Operations (F12): shops, riders, delivery jobs. Each read needs 2FA passed in this session.
+
+async function adminHeader(): Promise<string> {
+  const cookieHeader = await accessCookieHeader();
+  if (!cookieHeader) throw new ApiError(401, "UNAUTHENTICATED", null);
+  return cookieHeader;
+}
+
+export async function getAdminShops(status: ShopStatus | undefined, cursor?: string) {
+  return apiRequest({ path: "/admin/shops", query: { status, cursor, limit: 50 }, schema: AdminShopPageSchema, cookieHeader: await adminHeader() });
+}
+
+/** Null when there is no such shop. */
+export async function getAdminShop(shopId: string): Promise<AdminShopDetail | null> {
+  try {
+    return await apiRequest({ path: `/admin/shops/${encodeURIComponent(shopId)}`, schema: AdminShopDetailSchema, cookieHeader: await adminHeader() });
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
+    throw error;
+  }
+}
+
+export async function getAdminRiders(status?: (typeof RIDER_STATUSES)[number], cursor?: string) {
+  return apiRequest({ path: "/admin/riders", query: { status, cursor, limit: 100 }, schema: AdminRiderPageSchema, cookieHeader: await adminHeader() });
+}
+
+export async function getAdminJobs(status: AdminJobStatus, cursor?: string) {
+  return apiRequest({ path: "/admin/delivery-jobs", query: { status, cursor, limit: 50 }, schema: AdminJobPageSchema, cookieHeader: await adminHeader() });
 }

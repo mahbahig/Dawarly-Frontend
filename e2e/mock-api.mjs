@@ -206,6 +206,50 @@ const MANAGER_PERMISSIONS = OWNER_PERMISSIONS.filter((p) => p !== "exports.run" 
 const shopRoles = new Map(); // phone -> "manager" when a test says so; 1111 phones are owners otherwise
 const permissionsOf = (phone) => (shopRoles.get(phone) === "manager" ? MANAGER_PERMISSIONS : OWNER_PERMISSIONS);
 const shopExports = new Map(); // owner phone -> exports (B14), newest first
+// Control Plane operations (F12): a seeded world per admin phone, so parallel tests never see each other's changes.
+const adminWorlds = new Map();
+let adminSeq = 0;
+function adminWorld(phone) {
+  if (adminWorlds.has(phone)) return adminWorlds.get(phone);
+  const id = () => uuid(60000 + ++adminSeq);
+  const at = (days) => new Date(Date.now() - days * 86400000).toISOString();
+  const shop = (name, status, days, branches, ownerPhone) => ({
+    id: id(), type: "parts_shop", name, phone: "+2035550000", verificationStatus: status, createdAt: at(days),
+    branches: branches.map(([bname, area, addressLine]) => ({ id: id(), name: bname, area, addressLine, phone: "+2035550001", isActive: true })),
+    members: [{ role: "owner", phone: ownerPhone, displayName: "Hany Mostafa" }],
+  });
+  const riders = [
+    { id: id(), phone: "+201011112222", displayName: "Ahmed Samir", vehicleType: "motorcycle", status: "active", createdAt: at(30) },
+    { id: id(), phone: "+201022223333", displayName: "Karim Fathy", vehicleType: "motorcycle", status: "active", createdAt: at(20) },
+    { id: id(), phone: "+201233334444", displayName: "Youssef Ali", vehicleType: "car", status: "suspended", createdAt: at(40) },
+  ];
+  const job = (status, items, wave, extra = {}) => ({
+    id: id(), kind: "delivery", status, organizationId: "o1", shopName: "El Nour Parts", pickupArea: "Smouha", dropoffArea: "Sidi Gaber",
+    riderId: null, itemsPiastres: items, deliveryFeePiastres: 3000, wave, createdAt: at(0.02), assignedAt: null, lockedCodes: [], ...extra,
+  });
+  const world = {
+    shops: [
+      shop("Delta Auto Parts", "pending", 3, [["Main branch", "Smouha", "22 Victor Emmanuel St"], ["Miami branch", "Miami", "5 Gamal Abdel Nasser Rd"]], "+201055556666"),
+      shop("Sidi Bishr Motors", "pending", 1, [], "+201066667777"),
+      shop("El Nour Parts", "verified", 60, [["Main branch", "Smouha", "14 Fawzi Moaz St"]], "+201077778888"),
+      shop("Gomaa Spare Parts", "suspended", 90, [["Main branch", "Sporting", "3 Port Said St"]], "+201088889999"),
+    ],
+    riders,
+    jobs: [
+      job("needs_assignment", 84000, 3),
+      job("needs_assignment", 450000, 3, { shopName: "Delta Auto Parts", dropoffArea: "Miami" }),
+      job("searching", 52000, 1, { dropoffArea: "Louran" }),
+      job("assigned", 61000, 1, { riderId: riders[1].id, assignedAt: at(0.01), lockedCodes: ["pickup"] }),
+    ],
+    audit: [],
+  };
+  adminWorlds.set(phone, world);
+  return world;
+}
+function shopSummary(s) {
+  const { branches, members, ...rest } = s;
+  return { ...rest, ownerPhone: members.find((m) => m.role === "owner")?.phone ?? null, branchCount: branches.length, areas: [...new Set(branches.map((b) => b.area))] };
+}
 // Riders (F11): state per rider phone. Handover codes are fixed in the mock.
 const riders = new Map();
 const RIDER_PICKUP_CODE = "123456";
@@ -1162,8 +1206,69 @@ createServer(async (req, res) => {
         return send(res, 200, detail());
       }
     }
-    if (route === "GET /v1/admin/shops") return send(res, 200, { items: [{ id: "o1" }, { id: "o2" }], nextCursor: null });
-    if (route === "GET /v1/admin/delivery-jobs") return send(res, 200, { items: [], nextCursor: null });
+    // Operations (F12): shops, riders and deliveries, one seeded world per admin phone (tests run in parallel).
+    if (url.pathname.startsWith("/v1/admin/shops") || url.pathname.startsWith("/v1/admin/riders") || url.pathname.startsWith("/v1/admin/delivery-jobs")) {
+      const w = adminWorld(phone);
+      const q = (k) => url.searchParams.get(k) ?? undefined;
+      const parts = url.pathname.split("/").slice(3); // after /v1/admin
+      if (route === "GET /v1/admin/shops") return send(res, 200, { items: w.shops.filter((s) => !q("status") || s.verificationStatus === q("status")).map(shopSummary), nextCursor: null });
+      if (parts[0] === "shops" && parts[1]) {
+        const shop = w.shops.find((s) => s.id === parts[1]);
+        if (!shop) return send(res, 404, error("NOT_FOUND"));
+        if (req.method === "GET" && !parts[2]) {
+          const { branches, members, ...rest } = shop;
+          return send(res, 200, { ...rest, branches, members });
+        }
+        if (req.method === "POST" && parts[2] === "verification") {
+          const allowed = { verified: ["pending", "rejected", "suspended"], rejected: ["pending"], suspended: ["verified"] }[body.status];
+          if (!allowed || (body.status !== "verified" && String(body.reason ?? "").trim().length < 3)) return send(res, 400, error("VALIDATION_FAILED"));
+          if (!allowed.includes(shop.verificationStatus)) return send(res, 409, error("CONFLICT"));
+          const previousStatus = shop.verificationStatus;
+          shop.verificationStatus = body.status;
+          w.audit.unshift({ action: "admin.shop_verification_changed", reason: body.reason ?? null });
+          return send(res, 200, { id: shop.id, verificationStatus: shop.verificationStatus, previousStatus });
+        }
+      }
+      if (route === "GET /v1/admin/riders") {
+        const busy = new Set(w.jobs.filter((j) => ["assigned", "picked_up"].includes(j.status)).map((j) => j.riderId));
+        return send(res, 200, { items: w.riders.filter((r) => !q("status") || r.status === q("status")).map((r) => ({ ...r, busy: busy.has(r.id) })), nextCursor: null });
+      }
+      if (route === "POST /v1/admin/riders") {
+        if (!/^\+20(10|11|12|15)\d{8}$/.test(body.phone ?? "") || !["motorcycle", "car"].includes(body.vehicleType)) return send(res, 400, error("VALIDATION_FAILED"));
+        if (w.riders.some((r) => r.phone === body.phone)) return send(res, 409, error("CONFLICT"));
+        const rider = { id: uuid(61000 + ++adminSeq), phone: body.phone, displayName: null, vehicleType: body.vehicleType, status: "active", createdAt: new Date().toISOString() };
+        w.riders.push(rider);
+        return send(res, 201, { id: rider.id, phone: rider.phone, vehicleType: rider.vehicleType, status: "active" });
+      }
+      if (parts[0] === "riders" && parts[2] === "status" && req.method === "POST") {
+        const rider = w.riders.find((r) => r.id === parts[1]);
+        if (!rider) return send(res, 404, error("NOT_FOUND"));
+        if (body.status === "suspended" && String(body.reason ?? "").trim().length < 3) return send(res, 400, error("VALIDATION_FAILED"));
+        const previousStatus = rider.status;
+        rider.status = body.status;
+        return send(res, 200, { id: rider.id, status: rider.status, previousStatus });
+      }
+      if (route === "GET /v1/admin/delivery-jobs") return send(res, 200, { items: w.jobs.filter((j) => !q("status") || j.status === q("status")), nextCursor: null });
+      if (parts[0] === "delivery-jobs" && parts[1] && req.method === "POST") {
+        const job = w.jobs.find((j) => j.id === parts[1]);
+        if (!job) return send(res, 404, error("NOT_FOUND"));
+        if (parts[2] === "assign") {
+          if (!["searching", "needs_assignment"].includes(job.status)) return send(res, 409, error("JOB_STATUS_CONFLICT"));
+          if (job.itemsPiastres > 300000) return send(res, 409, error("RIDER_CASH_LIMIT"));
+          const rider = w.riders.find((r) => r.id === body.riderId && r.status === "active");
+          if (!rider) return send(res, 404, error("NOT_FOUND"));
+          if (w.jobs.some((j) => j.riderId === rider.id && ["assigned", "picked_up"].includes(j.status))) return send(res, 409, error("RIDER_BUSY"));
+          Object.assign(job, { status: "assigned", riderId: rider.id, assignedAt: new Date().toISOString() });
+          return send(res, 200, job);
+        }
+        if (parts[2] === "codes" && parts[4] === "unlock") {
+          if (!job.lockedCodes.includes(parts[3])) return send(res, 409, error("CONFLICT"));
+          job.lockedCodes = job.lockedCodes.filter((k) => k !== parts[3]);
+          return send(res, 200, job);
+        }
+      }
+      return send(res, 404, error("NOT_FOUND"));
+    }
     if (route === "GET /v1/admin/ledger/adjustments") return send(res, 200, { items: [{ id: "a1" }], nextCursor: null });
     if (route === "GET /v1/admin/ledger/settlements") return send(res, 200, { items: [], nextCursor: null });
     if (route === "GET /v1/admin/ledger/reconciliations") return send(res, 200, { items: [{ id: "r1", ok: true, accountsChecked: 12, mismatches: [], unbalancedTransactions: 0, createdAt: "2026-12-14T03:00:00.000Z" }] });

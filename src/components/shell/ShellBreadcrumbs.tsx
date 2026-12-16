@@ -19,6 +19,9 @@ function trailOf(pathname: string, t: Messages["shell"], signedIn: boolean): Tra
   const home = signedIn ? "/home" : "/";
   const area = (icon: LucideIcon, root: string, rootHref: string, page: string | null, pageHref: string | null): Trail => ({ icon, root, rootHref, page, pageHref });
   const under = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+  if (under("/admin/shops")) return area(Gauge, t.groups.admin, "/admin", t.nav.adminShops, "/admin/shops");
+  if (under("/admin/riders")) return area(Gauge, t.groups.admin, "/admin", t.nav.riders, "/admin/riders");
+  if (under("/admin/deliveries")) return area(Gauge, t.groups.admin, "/admin", t.nav.deliveries, "/admin/deliveries");
   if (under("/admin/tickets")) return area(Gauge, t.groups.admin, "/admin", t.nav.tickets, "/admin/tickets");
   if (under("/admin/disputes")) return area(Gauge, t.groups.admin, "/admin", t.nav.disputes, "/admin/disputes");
   if (under("/admin/admins")) return area(Gauge, t.groups.admin, "/admin", t.nav.admins, "/admin/admins");
