@@ -1,7 +1,7 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useId, useSyncExternalStore } from "react";
 import { DropdownItem, DropdownMenu, Tooltip } from "@/components/ui";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { applyTheme, savedTheme, systemPrefersDark, type ThemeChoice } from "@/lib/theme";
@@ -75,13 +75,26 @@ export function ThemeMenu({ t }: { t: Messages["shell"]["theme"] }) {
   );
 }
 
-/** The same choice as three buttons (profile page); shares the menu's saved value. `compact`: nShare's segmented switch (account menu). */
-export function ThemePicker({ t, legend, compact = false }: { t: Messages["shell"]["theme"]; legend: string; compact?: boolean }) {
+/**
+ * The same choice as three buttons (profile page); shares the menu's saved value.
+ * `compact`: nShare's segmented switch. `inMenu`: that switch inside a role="menu"
+ * (the account menu), where only menu items may sit, so it becomes a labelled
+ * group of menuitemradio items the menu's arrow keys reach.
+ */
+export function ThemePicker({ t, legend, compact = false, inMenu = false }: { t: Messages["shell"]["theme"]; legend: string; compact?: boolean; inMenu?: boolean }) {
   const choice = useSyncExternalStore(subscribe, savedTheme, () => "system" as ThemeChoice);
-  if (compact) {
+  const legendId = useId();
+  if (compact || inMenu) {
+    const Group = inMenu ? "div" : "fieldset";
     return (
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-semibold text-fg">{legend}</legend>
+      <Group className="flex flex-col gap-2" {...(inMenu ? { role: "group", "aria-labelledby": legendId } : {})}>
+        {inMenu ? (
+          <span id={legendId} className="mb-2 text-sm font-semibold text-fg">
+            {legend}
+          </span>
+        ) : (
+          <legend className="mb-2 text-sm font-semibold text-fg">{legend}</legend>
+        )}
         <div className="grid grid-cols-3 gap-1 rounded-md bg-surface-muted p-1">
           {(["light", "dark", "system"] as const).map((value) => {
             const Icon = ICONS[value];
@@ -90,7 +103,7 @@ export function ThemePicker({ t, legend, compact = false }: { t: Messages["shell
               <button
                 key={value}
                 type="button"
-                aria-pressed={selected}
+                {...(inMenu ? { role: "menuitemradio", "aria-checked": selected, tabIndex: -1 } : { "aria-pressed": selected })}
                 onClick={() => {
                   applyTheme(value);
                   listeners.forEach((listener) => listener());
@@ -106,7 +119,7 @@ export function ThemePicker({ t, legend, compact = false }: { t: Messages["shell
             );
           })}
         </div>
-      </fieldset>
+      </Group>
     );
   }
   return (

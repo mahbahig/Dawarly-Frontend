@@ -1,14 +1,14 @@
 import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 import { gotoAr, setLanguage } from "./lang";
+import { testPhone } from "./phones";
 
 // Disputes (platform Phase 3) against e2e/mock-api.mjs. Mediated: the buyer and the
 // shop each talk to Dawarly only. Phones ending 1111 own the shop "o1", 9999 are
 // admins (2FA accepts 123456); buyer orders and shop orders come from /__test routes.
 const API = "http://localhost:4010";
 
-let counter = 0;
-const phone = (suffix: string) => `010${String((Date.now() + ++counter * 71) % 1e4).padStart(4, "0")}${suffix}`;
+const phone = (suffix: string) => testPhone(suffix);
 const intl = (local: string) => `+20${local.slice(1)}`;
 
 async function signIn(page: Page, number: string, next: string) {

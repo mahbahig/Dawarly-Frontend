@@ -1,10 +1,10 @@
 import { gotoEn } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
+import { testPhone } from "./phones";
 
 // F8 stock import against e2e/mock-api.mjs (CSV read by the mock with the source's mapping).
-let counter = 0;
-const ownerPhone = () => `010${String((Date.now() + ++counter * 13) % 1e4).padStart(4, "0")}1111`;
+const ownerPhone = () => testPhone("1111");
 
 async function signIn(page: Page, next: string) {
   await gotoEn(page, `/login?next=${encodeURIComponent(next)}`);

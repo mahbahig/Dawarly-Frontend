@@ -1,14 +1,14 @@
 import { gotoEn, gotoAr } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
+import { testPhone } from "./phones";
 
 // F8 against e2e/mock-api.mjs: phones ending in 1111 own the pending shop "o1";
 // its offers are kept per phone.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 
-let counter = 0;
-const ownerPhone = () => `010${String((Date.now() + ++counter * 7) % 1e4).padStart(4, "0")}1111`;
-const buyerPhone = () => `0107${String((Date.now() + ++counter) % 1e7).padStart(7, "0")}`;
+const ownerPhone = () => testPhone("1111");
+const buyerPhone = () => testPhone("2222", "011");
 
 async function signIn(page: Page, phone: string, next: string) {
   await gotoEn(page, `/login?next=${encodeURIComponent(next)}`);

@@ -1,13 +1,13 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 import { gotoAr, setLanguage } from "./lang";
+import { testPhone } from "./phones";
 
 // F10 against e2e/mock-api.mjs: phones ending 1111 own the shop "o1" (managers by a
 // test route); exports are kept per phone and are ready about a second after the request.
 const API = "http://localhost:4010";
 
-let counter = 0;
-const ownerPhone = () => `010${String((Date.now() + ++counter * 31) % 1e4).padStart(4, "0")}1111`;
+const ownerPhone = () => testPhone("1111");
 const intl = (local: string) => `+20${local.slice(1)}`;
 const control = (request: APIRequestContext, path: string, data: Record<string, unknown>) => request.post(`${API}/__test/${path}`, { data });
 

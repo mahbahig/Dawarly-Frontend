@@ -1,11 +1,11 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 import { setLanguage } from "./lang";
+import { testPhone } from "./phones";
 
 // Support tickets (platform Phase 3) against e2e/mock-api.mjs: phones ending 1111 own a shop,
 // 9999 are admins, 8888 super admins; 2FA accepts 123456.
-let counter = 0;
-const phone = (suffix: string) => `010${String((Date.now() + ++counter * 53) % 1e4).padStart(4, "0")}${suffix}`;
+const phone = (suffix: string) => testPhone(suffix);
 
 async function signIn(page: Page, number: string, next: string) {
   await setLanguage(page, "en");

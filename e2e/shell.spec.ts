@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 import { setLanguage } from "./lang";
+import { testPhone } from "./phones";
 
 // The app shell: sidebar, mobile drawer, top bar (theme, notifications, account menu).
-let counter = 0;
-const ownerPhone = () => `010${String((Date.now() + ++counter * 17) % 1e4).padStart(4, "0")}1111`;
-const buyerPhone = () => `0108${String((Date.now() + ++counter) % 1e7).padStart(7, "0")}`;
+const ownerPhone = () => testPhone("1111");
+const buyerPhone = () => testPhone("2222", "011");
 
 async function signIn(page: Page, phone: string, next = "/garage") {
   await setLanguage(page, "en");
@@ -67,7 +67,11 @@ test.describe("app shell", () => {
   test("appearance: dark and light are saved; system follows the device (in the account menu, as nShare)", async ({ page }) => {
     await signIn(page, buyerPhone());
     await page.getByTestId("user-menu").click();
-    await page.getByRole("menu").getByRole("button", { name: "Dark" }).click();
+    // Checked with the menu open: inside role="menu" only menu items may sit.
+    const appearance = page.getByRole("menu").getByRole("group", { name: "Appearance" });
+    await expect(appearance.getByRole("menuitemradio", { name: "System" })).toHaveAttribute("aria-checked", "true");
+    expect(await seriousViolations(page)).toEqual([]);
+    await appearance.getByRole("menuitemradio", { name: "Dark" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -75,7 +79,7 @@ test.describe("app shell", () => {
 
     await page.emulateMedia({ colorScheme: "light" });
     await page.getByTestId("user-menu").click();
-    await page.getByRole("menu").getByRole("button", { name: "System" }).click();
+    await page.getByRole("menu").getByRole("menuitemradio", { name: "System" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.emulateMedia({ colorScheme: "dark" });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -88,6 +92,13 @@ test.describe("app shell", () => {
     await page.keyboard.press("Enter");
     const menu = page.getByRole("menu", { name: "Account menu" });
     await expect(menu).toBeVisible();
+    // The appearance switch comes first, then the links: the arrows walk through all of them.
+    await expect(menu.getByRole("menuitemradio", { name: "Light" })).toBeFocused();
+    for (const name of ["Dark", "System"]) {
+      await page.keyboard.press("ArrowDown");
+      await expect(menu.getByRole("menuitemradio", { name })).toBeFocused();
+    }
+    await page.keyboard.press("ArrowDown");
     await expect(menu.getByRole("menuitem", { name: "Profile" })).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(menu.getByRole("menuitem", { name: "Security & sessions" })).toBeFocused();

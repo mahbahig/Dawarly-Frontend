@@ -89,7 +89,7 @@ export function UserMenu({
       </DropdownLabel>
       <DropdownSeparator />
       <div className="px-2.5 pt-1 pb-2">
-        <ThemePicker t={t.theme} legend={t.theme.label} compact />
+        <ThemePicker t={t.theme} legend={t.theme.label} inMenu />
       </div>
       <DropdownSeparator />
       <DropdownItem href="/account" icon={<UserRound className="size-4" />}>

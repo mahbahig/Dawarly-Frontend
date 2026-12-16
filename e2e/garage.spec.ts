@@ -1,13 +1,10 @@
 import { gotoEn, gotoAr } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
+import { testPhone } from "./phones";
 
 // Against e2e/mock-api.mjs (vehicle tree fixture, garage kept per phone).
-let counter = 0;
-function newPhone() {
-  counter += 1;
-  return `0102${String(Date.now() % 1e6).padStart(6, "0")}${counter % 10}`.slice(0, 11);
-}
+const newPhone = () => testPhone("2222", "011");
 
 /** Signs in from an English page (the labels below are English). */
 async function signInTo(page: Page, path: string, phone: string) {

@@ -1,14 +1,14 @@
 import { gotoEn, gotoAr } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
+import { testPhone } from "./phones";
 
 // Against e2e/mock-api.mjs: "Front brake pads" (two offers, fits Corolla and,
 // with low confidence, Elantra) and an oil filter with no offers.
 const PADS = "01934f4e-0000-7000-8000-000000000020";
 const COROLLA = "01934f4e-0000-7000-8000-000000000001";
 
-let counter = 0;
-const newPhone = () => `0103${String(Date.now() % 1e6).padStart(6, "0")}${(counter += 1) % 10}`.slice(0, 11);
+const newPhone = () => testPhone("2222", "015");
 
 async function axe(page: Page) {
   expect(await seriousViolations(page, ["wcag2a", "wcag2aa", "wcag21aa"])).toEqual([]);

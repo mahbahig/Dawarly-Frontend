@@ -1,6 +1,7 @@
 import { gotoEn, gotoAr } from "./lang";
 import { expect, test, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
+import { testPhone } from "./phones";
 
 // F7 against e2e/mock-api.mjs: carts and orders per phone, checkout with idempotency
 // keys and price checks, test routes under /__test.
@@ -8,11 +9,7 @@ const API = "http://localhost:4010";
 const PADS = "/parts/01934f4e-0000-7000-8000-000000000020";
 const NEW_PADS = "01934f4e-0000-7000-8000-000000000040";
 
-let counter = 0;
-function newPhone() {
-  counter += 1;
-  return `0105${String(Date.now() % 1e6).padStart(6, "0")}${counter % 10}`.slice(0, 11);
-}
+const newPhone = () => testPhone("2222", "011");
 
 /** Signs a new buyer in and returns their phone (E.164, as the API stores it). */
 async function signIn(page: Page, path: string): Promise<string> {

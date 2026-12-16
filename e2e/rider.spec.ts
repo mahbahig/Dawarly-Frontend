@@ -1,15 +1,13 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 import { gotoAr, setLanguage } from "./lang";
+import { testPhone } from "./phones";
 
 // F11 against e2e/mock-api.mjs: phones ending 3333 are active riders. Handover
 // codes in the mock: pickup 123456, delivery 654321.
 const API = "http://localhost:4010";
 
-let counter = 0;
-// One digit per parallel worker, then a per-worker counter (seeded by the clock), so workers never share a rider.
-const seed = Math.floor(Date.now() / 1000);
-const riderPhone = () => `012${test.info().parallelIndex % 10}${String((seed + ++counter) % 1000).padStart(3, "0")}3333`;
+const riderPhone = () => testPhone("3333", "012");
 const intl = (local: string) => `+20${local.slice(1)}`;
 const control = (request: APIRequestContext, path: string, data: Record<string, unknown>) => request.post(`${API}/__test/${path}`, { data });
 
@@ -152,7 +150,7 @@ test.describe("rider app", () => {
   });
 
   test("someone who is not a rider is told where to apply", async ({ page }) => {
-    await signIn(page, `010${String(Date.now() % 1e4).padStart(4, "0")}2222`, "/rider");
+    await signIn(page, testPhone("2222"), "/rider");
     await expect(page.getByTestId("not-rider")).toBeVisible();
     await expect(page.getByRole("link", { name: "Apply as a rider" })).toHaveAttribute("href", /#riders$/);
     await page.goto("/rider/wallet");

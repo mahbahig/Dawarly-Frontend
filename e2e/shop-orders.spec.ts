@@ -1,14 +1,14 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { seriousViolations } from "./a11y";
 import { gotoAr, gotoEn } from "./lang";
+import { testPhone } from "./phones";
 
 // F9 against e2e/mock-api.mjs: phones ending in 1111 own the pending shop "o1";
 // its incoming orders are kept per phone and made with test routes under /__test.
 const API = "http://localhost:4010";
 
-let counter = 0;
-const ownerPhone = () => `010${String((Date.now() + ++counter * 13) % 1e4).padStart(4, "0")}1111`;
-const buyerPhone = () => `0107${String((Date.now() + ++counter) % 1e7).padStart(7, "0")}`;
+const ownerPhone = () => testPhone("1111");
+const buyerPhone = () => testPhone("2222", "011");
 const intl = (phone: string) => `+20${phone.slice(1)}`;
 
 async function signIn(page: Page, phone: string, next: string) {
