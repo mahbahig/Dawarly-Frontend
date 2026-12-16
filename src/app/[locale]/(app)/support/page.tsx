@@ -72,7 +72,14 @@ async function Support({ locale, t, searchParams }: { locale: Locale; t: Message
           </ButtonLink>
         )}
       </Section>
-      <Section title={s.newTitle}>{eligible ? <NewTicketForm t={t} /> : <Alert tone="info" title={s.notEligibleTitle}>{s.notEligibleBody}</Alert>}</Section>
+      <div className="flex flex-col gap-6">
+        <Section title={t.disputes.askedHelp} description={t.disputes.askedHelpBody}>
+          <ButtonLink href="/disputes" variant="secondary" size="sm">
+            {t.disputes.seeDisputes}
+          </ButtonLink>
+        </Section>
+        <Section title={s.newTitle}>{eligible ? <NewTicketForm t={t} /> : <Alert tone="info" title={s.notEligibleTitle}>{s.notEligibleBody}</Alert>}</Section>
+      </div>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import type { Messages } from "@/lib/i18n/messages/ar";
 
 export const VERIFICATION_TONE = { pending: "warning", verified: "success", rejected: "danger", suspended: "danger" } as const;
 
-export type ShopSection = "overview" | "orders" | "offers" | "imports" | "staff";
+export type ShopSection = "overview" | "orders" | "disputes" | "offers" | "imports" | "staff";
 
 /**
  * Checks the session and the membership for a shop page. Another shop's pages

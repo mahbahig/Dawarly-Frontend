@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { Suspense } from "react";
+import { OrderDisputes } from "@/components/disputes/OrderDisputes";
 import { CancelSubOrder } from "@/components/orders/CancelSubOrder";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { OrderStatusBadge, OrderSteps } from "@/components/orders/OrderStatusBadge";
 import { Alert, Card, ConditionBadge, Money, Spinner } from "@/components/ui";
 import { requireUser } from "@/lib/auth/server";
+import { getMyDisputes } from "@/lib/disputes/server";
 import { fillTemplate, formatDateTime, formatNumber } from "@/lib/format";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -60,8 +62,9 @@ async function OrderContent({
 }) {
   const { orderId } = await params;
   await requireUser(locale, `/orders/${orderId}`);
-  const order = await getOrder(orderId);
+  const [order, disputes] = await Promise.all([getOrder(orderId), getMyDisputes(undefined, 50)]);
   if (!order) notFound();
+  const disputesOf = (subOrderId: string) => disputes.items.filter((x) => x.subOrderId === subOrderId);
   const placed = (await searchParams).placed === "1";
   const live = order.subOrders.some((sub) => !FINAL_STATUSES.includes(sub.status));
   const area = ALEXANDRIA_AREAS.find((a) => a.value === order.delivery.area);
@@ -131,6 +134,13 @@ async function OrderContent({
                 </dd>
               </dl>
               {BUYER_CANCELLABLE.includes(sub.status) && <CancelSubOrder orderId={order.id} subOrderId={sub.id} t={t} />}
+              <OrderDisputes
+                disputes={disputesOf(sub.id)}
+                target={{ party: "buyer", orderId: order.id, subOrderId: sub.id }}
+                canReport={sub.status !== "pending_shop"}
+                href={(x) => `/disputes/${x.id}`}
+                t={t}
+              />
             </Card>
           </li>
         ))}

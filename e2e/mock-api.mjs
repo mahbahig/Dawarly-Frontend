@@ -117,6 +117,47 @@ const adminTwoFactor = new Map(); // admin phone -> { role, enabled, verified: M
 const tickets = []; // support tickets (platform Phase 3), every creator's
 const challenges = new Map(); // admin sign-in second step: token -> { phone, isNewUser }
 let ticketSeq = 0;
+const disputes = []; // marketplace disputes (platform Phase 3), mediated: each party sees only its own and Dawarly's entries
+let disputeSeq = 0;
+const D_FINAL = ["resolved", "rejected"];
+const disputeRef = (id) => id.replace(/-/g, "").slice(-6).toUpperCase();
+function newDispute({ subOrderId, orderId, orgId, buyerPhone, shopPhone, shopName, party, by, kind, description }) {
+  disputeSeq += 1;
+  const now = new Date().toISOString();
+  const dp = {
+    id: uuid(40000 + disputeSeq), number: disputeSeq, subOrderId, orderId, orgId, buyerPhone, shopPhone, shopName, party, openedBy: by, kind, description,
+    severity: "medium", status: "open", assignee: null, resolution: null, resolutionKind: null, financial: null, adjustment: null, resolvedAt: null,
+    createdAt: now, updatedAt: now, events: [],
+  };
+  disputeEvent(dp, by, party, "opened", "all");
+  disputes.push(dp);
+  return dp;
+}
+function disputeEvent(dp, actor, actorParty, kind, visibleTo, extra = {}) {
+  dp.events.push({ id: uuid(41000 + disputeSeq * 100 + dp.events.length), actor, actorParty, kind, visibleTo, body: null, from: null, to: null, createdAt: new Date().toISOString(), ...extra });
+  dp.updatedAt = new Date().toISOString();
+}
+const disputeView = (dp, viewer) => ({
+  id: dp.id, reference: `D-${String(dp.number).padStart(6, "0")}`, subOrderId: dp.subOrderId, orderId: dp.orderId, orderRef: disputeRef(dp.orderId), shopName: dp.shopName,
+  party: dp.party, openedByYou: viewer === dp.party, kind: dp.kind, description: viewer === dp.party || viewer === "staff" ? dp.description : null, status: dp.status,
+  resolution: dp.resolution, resolutionKind: dp.resolutionKind, createdAt: dp.createdAt, updatedAt: dp.updatedAt, resolvedAt: dp.resolvedAt,
+});
+const partyDetail = (dp, viewer) => ({
+  dispute: disputeView(dp, viewer),
+  events: dp.events.filter((e) => e.visibleTo === "all" || e.visibleTo === viewer).map((e) => ({ id: e.id, kind: e.kind, body: e.body, from: e.from, to: e.to, by: e.actorParty === viewer ? "you" : "dawarly", createdAt: e.createdAt })),
+});
+function partyReply(res, dp, phone, viewer, body) {
+  if (D_FINAL.includes(dp.status)) return send(res, 409, error("DISPUTE_STATUS"));
+  if (typeof body.body !== "string" || !body.body.trim()) return send(res, 400, error("VALIDATION_FAILED"));
+  disputeEvent(dp, phone, viewer, "message", viewer, { body: body.body.trim() });
+  if (dp.status === "awaiting_party") {
+    disputeEvent(dp, phone, viewer, "status_changed", viewer, { from: "awaiting_party", to: "under_review" });
+    dp.status = "under_review";
+  }
+  return send(res, 201, partyDetail(dp, viewer));
+}
+const DISPUTE_KINDS = ["incorrect_item", "damaged_item", "missing_item", "delivery_refusal", "delivery_problem", "financial", "other"];
+const validOpen = (body) => DISPUTE_KINDS.includes(body.kind) && typeof body.description === "string" && body.description.trim().length >= 10;
 const FEE = 3000;
 let orderSeq = 0;
 
@@ -159,7 +200,7 @@ function cartView(phone) {
 /** An order as the API returns it: without the buyer key the mock keeps. */
 // Shop dashboard (B8): the shop "o1" (pending) and its offers, kept per owner phone
 // so tests running in parallel never see each other's offers.
-const OWNER_PERMISSIONS = ["branches.read", "members.manage", "members.read", "offers.read", "offers.write", "org.read", "orders.manage", "orders.read"];
+const OWNER_PERMISSIONS = ["branches.read", "disputes.respond", "members.manage", "members.read", "offers.read", "offers.write", "org.read", "orders.manage", "orders.read"];
 const members = new Map(); // owner phone -> members of their copy of "o1"
 const shopOrders = new Map(); // owner phone -> sub-orders of their copy of "o1" (F9), seeded by a test control
 const shopJobs = new Map(); // owner phone -> delivery jobs of those sub-orders
@@ -398,6 +439,22 @@ createServer(async (req, res) => {
     return send(res, 204);
   }
 
+  // A buyer's order with one shop's part in the given status (disputes start after the shop answers).
+  if (route === "POST /__test/buyer-orders") {
+    const id = uuid(9000 + ++orderSeq);
+    orders.push({
+      id, phone: body.phone, paymentMethod: "cash_on_delivery", reference: null,
+      delivery: { contactName: "Mona Adel", contactPhone: "01012345678", area: "Smouha", addressLine: "14 Victor Emmanuel St", landmark: null, notes: null },
+      totals: { itemsPiastres: 84_000, deliveryPiastres: FEE, totalPiastres: 84_000 + FEE },
+      subOrders: [{
+        id: uuid(9500 + orderSeq * 10), shop: { id: uuid(50), name: "El Nour Parts" }, branch: { id: uuid(51), area: "Sidi Gaber" }, status: body.status ?? "delivered",
+        totals: { itemsPiastres: 84_000, deliveryFeePiastres: FEE, totalPiastres: 84_000 + FEE }, closed: null, delivery: null, confirmedAt: new Date().toISOString(),
+        lines: [{ id: uuid(9700 + orderSeq * 10), offerId: uuid(40), partId: null, title: "Front brake pads", condition: "new", warrantyDays: 90, unitPricePiastres: 42_000, quantity: 2, totalPiastres: 84_000 }],
+      }],
+      createdAt: new Date().toISOString(),
+    });
+    return send(res, 201, { order: { id, subOrderId: uuid(9500 + orderSeq * 10) } });
+  }
   // A pending sub-order for one owner's copy of "o1" (F9), like a buyer's checkout would make.
   if (route === "POST /__test/shop-orders") {
     const list = shopOrders.get(body.phone) ?? [];
@@ -494,6 +551,16 @@ createServer(async (req, res) => {
       const order = orders.find((o) => o.id === match[1] && o.phone === phone);
       return order ? send(res, 200, { order: publicOrder(order) }) : send(res, 404, error("NOT_FOUND"));
     }
+    if ((match = route.match(/^POST \/v1\/me\/orders\/([^/]+)\/sub-orders\/([^/]+)\/disputes$/))) {
+      const order = orders.find((o) => o.id === match[1] && o.phone === phone);
+      const sub = order?.subOrders.find((s) => s.id === match[2]);
+      if (!sub) return send(res, 404, error("NOT_FOUND"));
+      if (!validOpen(body)) return send(res, 400, error("VALIDATION_FAILED"));
+      if (sub.status === "pending_shop") return send(res, 409, error("DISPUTE_NOT_ALLOWED"));
+      if (disputes.some((d) => d.subOrderId === sub.id && d.party === "buyer" && !D_FINAL.includes(d.status))) return send(res, 409, error("DISPUTE_OPEN"));
+      const dp = newDispute({ subOrderId: sub.id, orderId: order.id, orgId: null, buyerPhone: phone, shopPhone: null, shopName: sub.shop.name, party: "buyer", by: phone, kind: body.kind, description: body.description.trim() });
+      return send(res, 201, partyDetail(dp, "buyer"));
+    }
     if ((match = route.match(/^POST \/v1\/me\/orders\/([^/]+)\/sub-orders\/([^/]+)\/cancel$/))) {
       const order = orders.find((o) => o.id === match[1] && o.phone === phone);
       const sub = order?.subOrders.find((s) => s.id === match[2]);
@@ -511,6 +578,24 @@ createServer(async (req, res) => {
     const [, , , orgId, area, offerId, sub, photoId] = url.pathname.split("/");
     if (orgId !== "o1" || !phone.endsWith("1111")) return send(res, 404, error("NOT_FOUND"));
     if (route === "GET /v1/orgs/o1/branches") return send(res, 200, { items: BRANCHES });
+    // Disputes, the shop's side (platform Phase 3), per owner phone.
+    if (area === "sub-orders" && sub === "disputes" && req.method === "POST") {
+      const subOrder = (shopOrders.get(phone) ?? []).find((s) => s.id === offerId);
+      if (!subOrder) return send(res, 404, error("NOT_FOUND"));
+      if (!validOpen(body)) return send(res, 400, error("VALIDATION_FAILED"));
+      if (subOrder.status === "pending_shop") return send(res, 409, error("DISPUTE_NOT_ALLOWED"));
+      if (disputes.some((d) => d.subOrderId === subOrder.id && d.party === "shop" && !D_FINAL.includes(d.status))) return send(res, 409, error("DISPUTE_OPEN"));
+      const dp = newDispute({ subOrderId: subOrder.id, orderId: subOrder.orderId, orgId: "o1", buyerPhone: null, shopPhone: phone, shopName: "El Nour Parts", party: "shop", by: phone, kind: body.kind, description: body.description.trim() });
+      return send(res, 201, partyDetail(dp, "shop"));
+    }
+    if (area === "disputes") {
+      if (route === "GET /v1/orgs/o1/disputes") return send(res, 200, { items: disputes.filter((d) => d.shopPhone === phone).reverse().map((d) => disputeView(d, "shop")), nextCursor: null });
+      const dp = disputes.find((d) => d.id === offerId && d.shopPhone === phone);
+      if (!dp) return send(res, 404, error("NOT_FOUND"));
+      if (req.method === "GET" && !sub) return send(res, 200, partyDetail(dp, "shop"));
+      if (req.method === "POST" && sub === "messages") return partyReply(res, dp, phone, "shop", body);
+      return send(res, 404, error("NOT_FOUND"));
+    }
     // Incoming orders (B11) and their deliveries (B13), per owner phone.
     if (area === "sub-orders") {
       const list = shopOrders.get(phone) ?? [];
@@ -677,6 +762,17 @@ createServer(async (req, res) => {
     tk.events.push({ id: uuid(20000 + tk.events.length + ticketSeq * 100), kind, body: null, internal: false, from: null, to: null, actor, createdAt: new Date().toISOString(), ...extra });
     tk.updatedAt = new Date().toISOString();
   };
+  // Disputes, the buyer's side (platform Phase 3): someone else's dispute is "not found".
+  if (url.pathname === "/v1/me/disputes" || url.pathname.startsWith("/v1/me/disputes/")) {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    const [, , , , id, action] = url.pathname.split("/");
+    if (route === "GET /v1/me/disputes") return send(res, 200, { items: disputes.filter((d) => d.buyerPhone === phone).reverse().map((d) => disputeView(d, "buyer")), nextCursor: null });
+    const dp = disputes.find((d) => d.id === id && d.buyerPhone === phone);
+    if (!dp) return send(res, 404, error("NOT_FOUND"));
+    if (req.method === "GET" && !action) return send(res, 200, partyDetail(dp, "buyer"));
+    if (req.method === "POST" && action === "messages") return partyReply(res, dp, phone, "buyer", body);
+    return send(res, 404, error("NOT_FOUND"));
+  }
   if (url.pathname === "/v1/me/tickets" || url.pathname.startsWith("/v1/me/tickets/")) {
     if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
     const [, , , , id, action] = url.pathname.split("/");
@@ -768,6 +864,65 @@ createServer(async (req, res) => {
         adminTwoFactor.delete(target[0]);
         return send(res, 204);
       }
+    }
+    // Disputes inbox (platform Phase 3): every admin sees every dispute.
+    if (url.pathname === "/v1/admin/disputes" || url.pathname.startsWith("/v1/admin/disputes/")) {
+      const person = (p) => (p ? { userId: user(p).id, phone: p, displayName: null } : null);
+      const item = (dp) => ({ ...disputeView(dp, "staff"), severity: dp.severity, assigneeId: dp.assignee ? user(dp.assignee).id : null });
+      if (route === "GET /v1/admin/disputes") {
+        const f = Object.fromEntries(url.searchParams);
+        const items = disputes.filter((dp) => (!f.status || dp.status === f.status) && (!f.severity || dp.severity === f.severity) && (!f.kind || dp.kind === f.kind) &&
+          (!f.assignee || (f.assignee === "me" ? dp.assignee === phone : f.assignee === "none" ? !dp.assignee : user(dp.assignee ?? "").id === f.assignee)));
+        return send(res, 200, { items: [...items].reverse().map(item), nextCursor: null });
+      }
+      const [, , , , id, action] = url.pathname.split("/");
+      const dp = disputes.find((x) => x.id === id);
+      if (!dp) return send(res, 404, error("NOT_FOUND"));
+      const detail = () => ({
+        dispute: {
+          ...item(dp), organizationId: "o1", buyer: person(dp.buyerPhone ?? "+201000000000"), openedBy: person(dp.openedBy), assignee: person(dp.assignee),
+          subOrder: { id: dp.subOrderId, status: "delivered", itemsPiastres: 84_000, deliveryFeePiastres: 3000 },
+          deliveryJob: null, financialImpactPiastres: dp.financial, adjustment: dp.adjustment,
+        },
+        events: dp.events.map((e) => ({ id: e.id, kind: e.kind, actorParty: e.actorParty, actor: person(e.actor), visibleTo: e.visibleTo, body: e.body, from: e.from, to: e.to, createdAt: e.createdAt })),
+      });
+      if (req.method === "GET") return send(res, 200, detail());
+      if (D_FINAL.includes(dp.status)) return send(res, 409, error("DISPUTE_STATUS"));
+      if (action === "messages") {
+        if (!["buyer", "shop", "all", "staff"].includes(body.to) || !body.body?.trim()) return send(res, 400, error("VALIDATION_FAILED"));
+        disputeEvent(dp, phone, "staff", "message", body.to, { body: body.body.trim() });
+        return send(res, 201, detail());
+      }
+      if (req.method === "PATCH") {
+        if (body.status && body.status !== dp.status) {
+          disputeEvent(dp, phone, "staff", "status_changed", "all", { from: dp.status, to: body.status });
+          dp.status = body.status;
+        }
+        if (body.severity && body.severity !== dp.severity) {
+          disputeEvent(dp, phone, "staff", "severity_changed", "staff", { from: dp.severity, to: body.severity });
+          dp.severity = body.severity;
+        }
+        if (body.assigneeId !== undefined) dp.assignee = body.assigneeId ? phone : null;
+        return send(res, 200, detail());
+      }
+      if (action === "escalate") {
+        if (dp.status === "escalated") return send(res, 409, error("DISPUTE_STATUS"));
+        const order = ["low", "medium", "high", "critical"];
+        dp.severity = order[Math.min(order.indexOf(dp.severity) + 1, 3)];
+        disputeEvent(dp, phone, "staff", "escalated", "staff", { body: body.note, from: dp.status, to: "escalated" });
+        disputeEvent(dp, phone, "staff", "status_changed", "all", { from: dp.status, to: "escalated" });
+        dp.status = "escalated";
+        return send(res, 200, detail());
+      }
+      if (action === "decide") {
+        if (!["resolved", "rejected"].includes(body.outcome) || !body.resolution?.trim()) return send(res, 400, error("VALIDATION_FAILED"));
+        if (body.outcome === "rejected" && (body.resolutionKind !== "no_action" || body.adjustment)) return send(res, 400, error("VALIDATION_FAILED"));
+        disputeEvent(dp, phone, "staff", body.outcome, "all", { body: body.resolution.trim(), from: dp.status, to: body.outcome });
+        Object.assign(dp, { status: body.outcome, resolutionKind: body.resolutionKind, resolution: body.resolution.trim(), resolvedAt: new Date().toISOString() });
+        if (body.adjustment) Object.assign(dp, { financial: body.adjustment.amountPiastres, adjustment: { id: uuid(42000 + dp.number), status: "pending" } });
+        return send(res, 200, detail());
+      }
+      return send(res, 404, error("NOT_FOUND"));
     }
     // Support inbox: admins see members' tickets, super admins all; anything else is 404.
     if (url.pathname === "/v1/admin/tickets" || url.pathname.startsWith("/v1/admin/tickets/")) {

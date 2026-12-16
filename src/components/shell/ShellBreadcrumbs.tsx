@@ -20,16 +20,17 @@ function trailOf(pathname: string, t: Messages["shell"], signedIn: boolean): Tra
   const area = (icon: LucideIcon, root: string, rootHref: string, page: string | null, pageHref: string | null): Trail => ({ icon, root, rootHref, page, pageHref });
   const under = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
   if (under("/admin/tickets")) return area(Gauge, t.groups.admin, "/admin", t.nav.tickets, "/admin/tickets");
+  if (under("/admin/disputes")) return area(Gauge, t.groups.admin, "/admin", t.nav.disputes, "/admin/disputes");
   if (under("/admin/admins")) return area(Gauge, t.groups.admin, "/admin", t.nav.admins, "/admin/admins");
   if (under("/admin")) return area(Gauge, t.groups.admin, "/admin", t.nav.controlPlane, "/admin");
   if (under("/account/security")) return area(UserRound, t.groups.account, "/account", t.nav.security, "/account/security");
   if (under("/account")) return area(UserRound, t.groups.account, "/account", t.nav.profile, "/account");
-  if (under("/support")) return area(UserRound, t.groups.account, "/account", t.nav.support, "/support");
+  if (under("/support") || under("/disputes")) return area(UserRound, t.groups.account, "/account", t.nav.support, "/support");
   const shop = pathname.match(/^\/shop\/([^/]+)(?:\/([^/]+))?/);
   if (shop) {
-    const section = shop[2] as "orders" | "offers" | "imports" | "staff" | undefined;
+    const section = shop[2] as "orders" | "disputes" | "offers" | "imports" | "staff" | undefined;
     const base = `/shop/${shop[1]}`;
-    const label = section === "orders" ? t.nav.shopOrders : section ? t.nav[section] : t.nav.overview;
+    const label = section === "orders" ? t.nav.shopOrders : section === "disputes" ? t.nav.shopDisputes : section ? t.nav[section] : t.nav.overview;
     return area(Store, t.groups.shop, base, label, section ? `${base}/${section}` : base);
   }
   if (under("/shop")) return area(Store, t.groups.shop, "/shop", t.nav.shops, "/shop");

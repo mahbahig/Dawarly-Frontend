@@ -14,6 +14,8 @@ import type { Messages } from "@/lib/i18n/messages/ar";
 import { FINAL_STATUSES, orderRef } from "@/lib/orders/schemas";
 import type { ShopJob, ShopSubOrder } from "@/lib/shop/orders";
 import { can, getJobs, getSubOrder } from "@/lib/shop/server";
+import { getShopDisputes } from "@/lib/disputes/server";
+import { OrderDisputes } from "@/components/disputes/OrderDisputes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await rootLocale();
@@ -42,7 +44,7 @@ async function ShopOrder({ locale, t, params }: { locale: Locale; t: Messages; p
   const { orgId, subOrderId } = await params;
   const { shop, shops } = await shopContext(locale, orgId, `/shop/${orgId}/orders/${subOrderId}`);
   if (!can(shop, "orders.read")) notFound();
-  const [sub, jobs] = await Promise.all([getSubOrder(orgId, subOrderId), getJobs(orgId)]);
+  const [sub, jobs, disputes] = await Promise.all([getSubOrder(orgId, subOrderId), getJobs(orgId), getShopDisputes(orgId, undefined, 50)]);
   if (!sub) notFound();
   const o = t.shopOrders;
   const mine = jobs.filter((job) => job.subOrderId === sub.id);
@@ -111,14 +113,29 @@ async function ShopOrder({ locale, t, params }: { locale: Locale; t: Messages; p
 
         {/* On phones the decision comes first; on wide screens it sits beside the parts. */}
         <div className="order-first flex flex-col gap-6 lg:order-none">
-          {(sub.status === "pending_shop" || sub.status === "confirmed") && (
+          {/* One "Delivery" section: the rider's progress, then (while still confirmed) cancelling. */}
+          {(sub.status === "pending_shop" || (sub.status === "confirmed" && !delivery && !comingBack)) && (
             <Section title={sub.status === "pending_shop" ? o.confirmTitle : o.deliveryTitle}>
               {manage ? <SubOrderActions t={t} orgId={orgId} subOrder={sub} /> : <p className="text-sm text-fg-muted">{o.readOnly}</p>}
             </Section>
           )}
           {(delivery || comingBack) && (
             <Section title={comingBack ? o.returnTitle : o.deliveryTitle}>
-              <Delivery t={t} sub={sub} job={delivery} comingBack={comingBack} orgId={orgId} manage={manage} />
+              <div className="flex flex-col gap-4">
+                <Delivery t={t} sub={sub} job={delivery} comingBack={comingBack} orgId={orgId} manage={manage} />
+                {sub.status === "confirmed" && !comingBack && (manage ? <SubOrderActions t={t} orgId={orgId} subOrder={sub} /> : <p className="text-sm text-fg-muted">{o.readOnly}</p>)}
+              </div>
+            </Section>
+          )}
+          {sub.status !== "pending_shop" && (can(shop, "disputes.respond") || disputes.items.some((x) => x.subOrderId === sub.id)) && (
+            <Section title={t.disputes.shopTitle}>
+              <OrderDisputes
+                disputes={disputes.items.filter((x) => x.subOrderId === sub.id)}
+                target={{ party: "shop", orgId, subOrderId: sub.id }}
+                canReport={can(shop, "disputes.respond")}
+                href={(x) => `/shop/${orgId}/disputes/${x.id}`}
+                t={t}
+              />
             </Section>
           )}
         </div>

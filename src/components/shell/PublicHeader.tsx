@@ -121,7 +121,7 @@ export function PublicHeader({ locale, t, links = [] }: { locale: Locale; t: Mes
           <ThemePicker t={t.shell.theme} legend={t.shell.theme.label} compact />
         </PublicMenu>
         <Link href="/" aria-label={t.common.brand} className="flex shrink-0 items-center gap-2 rounded-md font-display text-xl font-bold tracking-tight text-fg italic">
-          <BrandMark tone="auto" className="h-9" />
+          <BrandMark tone="auto" />
           <span aria-hidden="true" className="hidden sm:inline">
             {t.common.brand}
           </span>

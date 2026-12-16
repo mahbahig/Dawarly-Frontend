@@ -3,7 +3,7 @@
 The resume point. Read this first in every session; update it last.
 
 **Current unit:** Platform transformation (Backend `spec/platform/`). Phases 1 (UI refactor) and 2 (system roles, Administrators page) done.
-**Next step:** Phase 3 continues with disputes (tickets done); then F10 (shop data export), F11 (rider app), F12 (admin panel).
+**Next step:** F10 (shop data export), then F11 (rider app), F12 (admin panel). Phase 3 tickets and disputes are done.
 
 ## Units
 
@@ -35,6 +35,13 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-16: disputes (platform Phase 3)
+
+- Buyer: "Report a problem" on each shop's part of an order (after the shop answers), `/disputes` and `/disputes/[id]`. Shop: the same from its order page, `/shop/[orgId]/disputes` and detail. Control Plane: `/admin/disputes` inbox (status, priority, problem, reviewer) and detail. Spec `spec/implemented/P3-disputes.md`.
+- Design (frontend-design skill): siblings of the ticket pages; the one strong idea is mediation. Dawarly's voice carries the brand mark, the side panel says who reads what, "waiting for your answer" moves the reply box to the top, and staff pick the recipient before writing (an internal note turns the box amber and names itself on the button).
+- Also: `/shop/orders/[id]` and `/shop/disputes/[id]` forward notification links (they carry no shop id) to the right shop; the confirmed shop order page had two "Delivery" sections, now one; `BrandMark` takes a `height`.
+- Evidence: unit 234, Playwright 215 passed (7 skipped), `e2e/disputes.spec.ts` 40/40 over 4 repeats; lint and types clean; screenshots checked (1440 en light, 390 ar dark).
 
 ### 2026-12-16: F9 shop orders, UI refinement, deployment
 

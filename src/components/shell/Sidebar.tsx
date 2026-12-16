@@ -14,6 +14,7 @@ import {
   Package,
   PanelLeftClose,
   PanelLeftOpen,
+  Scale,
   Search,
   ShieldCheck,
   ShoppingCart,
@@ -44,6 +45,8 @@ const ICONS: Record<NavIcon, typeof Search> = {
   orders: Package,
   overview: LayoutDashboard,
   shopOrders: ClipboardList,
+  disputes: Scale,
+  shopDisputes: Scale,
   offers: Tags,
   imports: FileSpreadsheet,
   staff: Users,
@@ -136,7 +139,10 @@ export function SidebarNav({
     ? [
         { key: "overview", href: `/shop/${shop.id}`, icon: "overview", match: "exact", hint: "overview" },
         ...(shop.permissions.includes("orders.read")
-          ? [{ key: "shopOrders" as const, href: `/shop/${shop.id}/orders`, icon: "shopOrders" as const, match: "prefix" as const, hint: "shopOrders" as const }]
+          ? [
+              { key: "shopOrders" as const, href: `/shop/${shop.id}/orders`, icon: "shopOrders" as const, match: "prefix" as const, hint: "shopOrders" as const },
+              { key: "shopDisputes" as const, href: `/shop/${shop.id}/disputes`, icon: "shopDisputes" as const, match: "prefix" as const, hint: "shopDisputes" as const },
+            ]
           : []),
         { key: "offers", href: `/shop/${shop.id}/offers`, icon: "offers", match: "prefix", hint: "offers" },
         { key: "imports", href: `/shop/${shop.id}/imports`, icon: "imports", match: "prefix", hint: "imports" },
@@ -157,6 +163,7 @@ export function SidebarNav({
         <Group label={t.groups.admin}>
           {link({ key: "controlPlane", href: "/admin", icon: "controlPlane", match: "exact", hint: "controlPlane" })}
           {link({ key: "tickets", href: "/admin/tickets", icon: "tickets", match: "prefix" })}
+          {link({ key: "disputes", href: "/admin/disputes", icon: "disputes", match: "prefix", hint: "disputes" })}
           {adminRole === "super_admin" && link({ key: "admins", href: "/admin/admins", icon: "admins", match: "prefix" })}
         </Group>
       )}
