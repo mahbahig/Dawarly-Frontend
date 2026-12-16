@@ -23,7 +23,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F9 | Shop orders and mechanic orders for customers | Done (mechanic job pages wait on the shop ERP) | [F09](spec/implemented/F09-shop-orders.md) | F8, Backend B11 |
 | F10 | Shop data export | Done (offers and orders; more datasets wait on the Backend) | [F10](spec/implemented/F10-data-export.md) | F8, Backend B14 |
 | F11 | Rider app (mobile web) | Done (pickup photos wait on the Backend; real-device check pending) | [F11](spec/implemented/F11-rider-app.md) | F4, Backend B13 |
-| F12 | Admin panel | Not started | [F12](spec/planned/F12-admin.md) | F4, Backend B15 |
+| F12 | Admin panel | In progress (shops, riders, deliveries done; money, leads, audit log next) | [F12](spec/in-progress/F12-admin.md) | F4, Backend B15 |
 | F13 | Launch readiness: performance, accessibility, security checks | Not started | [F13](spec/planned/F13-launch-readiness.md) | all |
 
 ## Open questions

@@ -43,3 +43,11 @@ Users sign in with their phone number and a one-time code; private areas require
 ## Open questions
 
 - None.
+
+## As built: access links (2026-12-16)
+
+For test deployments without SMS (Backend `ACCESS_LINKS_ENABLED`; off in production):
+
+- A super admin makes a one-time link on **Administrators → Access link** for any mobile number (the account is created if needed). The link is `/login#access=<token>`, shown once, with **Copy link** and **Send on WhatsApp** (`wa.me/<number>`). A stale 2FA check asks for a code and retries, like every role change. A server with links off answers `ACCESS_LINKS_OFF`.
+- `/login` reads `#access=<token>` (43 base64url characters; anything else is ignored), removes it from the address bar at once (the fragment never reaches a server log), checks it (`POST /auth/access-link/check`: masked number, new or existing account), then asks for a password (same rules as sign-up). Using it (`POST /auth/access-link`) signs members in and sends admins to the second step on the same page. A used, expired or unknown link shows "This link does not work any more" with a way back to sign in.
+- Tests: `e2e/access-links.spec.ts` (link made and used once, admin second step, disabled account, unknown token, Arabic on a phone). Mock API: `MOCK_ACCESS_LINKS=off` answers 404.

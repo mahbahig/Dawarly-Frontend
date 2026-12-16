@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
 import { Alert, Button, Input, OtpInput, Spinner } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";
-import { loginWithPassword, refreshSession, requestOtp, setPasswordWithCode } from "@/lib/auth/api";
+import { checkAccessLink, loginWithPassword, redeemAccessLink, refreshSession, requestOtp, setPasswordWithCode } from "@/lib/auth/api";
 import type { SignInAnswer } from "@/lib/auth/schemas";
 import { safeNextPath } from "@/lib/auth/next-path";
 import { TwoFactorGate } from "@/components/admin/TwoFactorGate";
@@ -17,7 +17,19 @@ export type SignInText = Messages["auth"];
 
 /** Sign-up and "forgot password" share one path: prove the phone with a code, then set a password. */
 type Purpose = "signup" | "reset";
-type Step = "checking" | "login" | "setup-phone" | "setup-code" | "admin-2fa";
+type Step = "checking" | "login" | "setup-phone" | "setup-code" | "admin-2fa" | "access" | "access-invalid";
+
+/**
+ * A one-time access link is /login#access=<token> (test deployments without
+ * SMS). The fragment never leaves the browser, so the token is in no server
+ * or proxy log; it is removed from the address bar as soon as it is read.
+ */
+function takeAccessToken(): string | null {
+  const match = /^#access=([A-Za-z0-9_-]{43})$/.exec(window.location.hash);
+  if (!match) return null;
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  return match[1];
+}
 
 /** Same bounds as the API (Backend NewPasswordSchema). */
 const MIN_PASSWORD = 8;
@@ -129,6 +141,7 @@ export function SignInFlow({
   const [busy, setBusy] = useState(false);
   const [adminTwoFactorEnabled, setAdminTwoFactorEnabled] = useState(false);
   const [resendAt, setResendAt] = useState<number | null>(null);
+  const [access, setAccess] = useState<{ token: string; phoneMasked: string; isNewUser: boolean } | null>(null);
   const [resendWait, setResendWait] = useState(0);
   const secondsLeft = useCountdown(resendAt, resendWait);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -142,6 +155,20 @@ export function SignInFlow({
   useEffect(() => {
     if (checkedRef.current) return;
     checkedRef.current = true;
+    // An access link sets this account's password, whoever is signed in on this browser now.
+    const token = takeAccessToken();
+    if (token) {
+      checkAccessLink(token)
+        .then((link) => {
+          setAccess({ token, ...link });
+          setStep("access");
+        })
+        .catch((error: unknown) => {
+          if (error instanceof ApiError && error.code !== "ACCESS_LINK_INVALID" && error.status !== 404) setFormError(errors[error.code] ?? errors.unknown);
+          setStep("access-invalid");
+        });
+      return;
+    }
     refreshSession()
       .then((user) => {
         if (!user) return setStep("login");
@@ -150,10 +177,11 @@ export function SignInFlow({
         router.refresh();
       })
       .catch(() => setStep("login"));
-  }, [next, router]);
+  }, [errors, next, router]);
 
   useEffect(() => {
     if (step === "setup-code") codeRef.current?.focus();
+    if (step === "access") passwordRef.current?.focus();
     if (step === "login" || step === "setup-phone") phoneRef.current?.focus();
   }, [step]);
 
@@ -277,6 +305,31 @@ export function SignInFlow({
     }
   }
 
+  async function onAccess(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!access) return;
+    const password = String(new FormData(event.currentTarget).get("password") ?? "");
+    const problem = password.length >= MIN_PASSWORD && password.length <= MAX_PASSWORD && password.trim() ? undefined : text.newPasswordError;
+    setFieldErrors({ password: problem });
+    if (problem) {
+      passwordRef.current?.focus();
+      return;
+    }
+    setFormError(null);
+    setBusy(true);
+    try {
+      finish(await redeemAccessLink(access.token, password));
+    } catch (error) {
+      setBusy(false);
+      if (error instanceof ApiError && error.code === "ACCESS_LINK_INVALID") {
+        setAccess(null);
+        goTo("access-invalid");
+      } else {
+        setFormError(messageFor(error));
+      }
+    }
+  }
+
   if (step === "checking") {
     return (
       <div className="flex justify-center py-8">
@@ -320,6 +373,41 @@ export function SignInFlow({
             setFormError(errors.SECOND_STEP_EXPIRED ?? errors.unknown);
           }}
         />
+      )}
+
+      {step === "access" && access && (
+        <form key="access" noValidate onSubmit={onAccess} className="flex flex-col gap-4" aria-label={text.access[access.isNewUser ? "new" : "reset"].title}>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold">{text.access[access.isNewUser ? "new" : "reset"].title}</h2>
+            <p className="text-fg-muted">
+              {text.access.intro.split("{phone}")[0]}
+              <bdi dir="ltr">{access.phoneMasked}</bdi>
+              {text.access.intro.split("{phone}")[1]}
+            </p>
+          </div>
+          <PasswordInput
+            label={text.newPassword}
+            hint={text.newPasswordHint}
+            autoComplete="new-password"
+            error={fieldErrors.password}
+            text={text}
+            inputRef={passwordRef}
+          />
+          <Button type="submit" size="lg" loading={busy} loadingLabel={text.verifying}>
+            {text.access[access.isNewUser ? "new" : "reset"].submit}
+          </Button>
+        </form>
+      )}
+
+      {step === "access-invalid" && (
+        <div className="flex flex-col gap-4" data-testid="access-invalid">
+          <Alert tone="warning" title={text.access.invalidTitle}>
+            {text.access.invalidBody}
+          </Alert>
+          <Button type="button" variant="secondary" onClick={() => goTo("login")}>
+            {text.backToLogin}
+          </Button>
+        </div>
       )}
 
       {step === "login" && (

@@ -32,6 +32,19 @@ export async function setPasswordWithCode(phone: string, code: string, password:
   return apiRequest({ method: "POST", path: "/auth/password/setup", body: { phone, code, password }, schema: SignInAnswerSchema });
 }
 
+/**
+ * One-time access links (test deployments without SMS). The token comes from
+ * the URL fragment, so it never reaches a server log; the API checks it.
+ */
+export function checkAccessLink(token: string): Promise<{ phoneMasked: string; isNewUser: boolean }> {
+  return apiRequest({ method: "POST", path: "/auth/access-link/check", body: { token }, schema: z.object({ phoneMasked: z.string(), isNewUser: z.boolean() }) });
+}
+
+/** Uses the link (once): sets the password; members are signed in, admins get the second step. */
+export function redeemAccessLink(token: string, password: string): Promise<SignInAnswer> {
+  return apiRequest({ method: "POST", path: "/auth/access-link", body: { token, password }, schema: SignInAnswerSchema });
+}
+
 /** An admin's second step at sign-in (no session yet): the secret for the authenticator app, first time only. */
 export function startSignInTwoFactorSetup(): Promise<{ secret: string; otpauthUri: string }> {
   return apiRequest({ method: "POST", path: "/auth/2fa/setup", schema: z.object({ secret: z.string(), otpauthUri: z.string() }) });

@@ -46,6 +46,19 @@ export async function changeAdminRole(userId: string, role: "admin" | "super_adm
   await withSessionRefresh(() => apiRequest({ method: "PATCH", path: `/admin/admins/${encodeURIComponent(userId)}`, body: { role }, schema: AdminSchema }));
 }
 
+/** A one-time "set your password" link (test deployments; 404 when the server has them off). */
+export async function createAccessLink(phone: string): Promise<{ token: string; expiresAt: string; phone: string }> {
+  const res = await withSessionRefresh(() =>
+    apiRequest({
+      method: "POST",
+      path: "/admin/access-links",
+      body: { phone },
+      schema: z.object({ link: z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/), expiresAt: z.string(), phone: z.string() }) }),
+    }),
+  );
+  return res.link;
+}
+
 export async function revokeAdmin(userId: string): Promise<void> {
   await withSessionRefresh(() => apiRequest({ method: "DELETE", path: `/admin/admins/${encodeURIComponent(userId)}`, schema: z.unknown() }));
 }

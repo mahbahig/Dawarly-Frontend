@@ -15,6 +15,9 @@ const sessions = new Map(); // token -> phone
 const sessionInfo = new Map(); // token -> { id, createdAt, userAgent }
 const profiles = new Map(); // phone -> { displayName, locale }
 const passwords = new Map(); // phone -> password set via the account page
+// One-time access links (test deployments without SMS): token -> phone. MOCK_ACCESS_LINKS=off answers 404 like a server with them off.
+const accessLinks = new Map();
+const accessLinksOn = process.env.MOCK_ACCESS_LINKS !== "off";
 const garages = new Map(); // phone -> vehicles
 
 const uuid = (n) => `01934f4e-0000-7000-8000-${String(n).padStart(12, "0")}`;
@@ -1067,6 +1070,19 @@ createServer(async (req, res) => {
     if (!state.enabled) return send(res, 403, error("ADMIN_2FA_SETUP_REQUIRED"));
     if (!state.verified.has(token)) return send(res, 403, error("ADMIN_2FA_REQUIRED"));
 
+    if (route === "POST /v1/admin/access-links") {
+      if (!accessLinksOn) return send(res, 404, error("NOT_FOUND"));
+      if (state.role !== "super_admin") return send(res, 403, error("FORBIDDEN"));
+      if (!(Date.now() - state.verified.get(token) <= 5 * 60_000)) return send(res, 403, error("ADMIN_2FA_FRESH_REQUIRED"));
+      const e164 = /^01[0125]\d{8}$/.test(body.phone ?? "") ? `+2${body.phone}` : body.phone;
+      if (!/^\+201[0125]\d{8}$/.test(e164 ?? "")) return send(res, 400, error("VALIDATION_FAILED"));
+      if (e164.endsWith("0000")) return send(res, 409, error("ACCOUNT_DISABLED"));
+      for (const [key, value] of accessLinks) if (value.phone === e164) accessLinks.delete(key);
+      const linkToken = (Math.random().toString(36).slice(2) + "x".repeat(43)).replace(/[^a-z0-9]/g, "x").slice(0, 43);
+      accessLinks.set(linkToken, { phone: e164, isNewUser: !passwords.has(e164) });
+      return send(res, 201, { link: { token: linkToken, expiresAt: new Date(Date.now() + 86_400_000).toISOString(), userId: user(e164).id, phone: e164 } }, { "Cache-Control": "no-store" });
+    }
+
     if (url.pathname === "/v1/admin/admins" || url.pathname.startsWith("/v1/admin/admins/")) {
       if (state.role !== "super_admin") return send(res, 403, error("FORBIDDEN"));
       const view = ([p, s]) => ({ userId: user(p).id, phone: p, displayName: null, role: s.role, twoFactorEnabled: s.enabled, grantedAt: s.grantedAt, grantedBy: null });
@@ -1407,6 +1423,20 @@ createServer(async (req, res) => {
       if (body.code !== "123456") return send(res, 400, error("OTP_INVALID"));
       if (typeof body.password !== "string" || body.password.length < 8) return send(res, 400, error("VALIDATION_FAILED"));
       return startSession(res, body.phone, true);
+    }
+    case "POST /v1/auth/access-link/check":
+    case "POST /v1/auth/access-link": {
+      if (!accessLinksOn) return send(res, 404, error("NOT_FOUND"));
+      const link = accessLinks.get(body.token);
+      if (!link) return send(res, 400, error("ACCESS_LINK_INVALID"));
+      if (route === "POST /v1/auth/access-link/check") {
+        return send(res, 200, { phoneMasked: `${link.phone.slice(0, 5)}*****${link.phone.slice(-3)}`, isNewUser: link.isNewUser });
+      }
+      if (typeof body.password !== "string" || body.password.length < 8) return send(res, 400, error("VALIDATION_FAILED"));
+      accessLinks.delete(body.token);
+      passwords.set(link.phone, body.password);
+      for (const [key, value] of sessions) if (value === link.phone) sessions.delete(key);
+      return startSession(res, link.phone, link.isNewUser);
     }
     case "POST /v1/auth/refresh":
       return send(res, 401, error("UNAUTHENTICATED"), { "Set-Cookie": clear });
