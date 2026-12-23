@@ -45,6 +45,24 @@ export function redeemAccessLink(token: string, password: string): Promise<SignI
   return apiRequest({ method: "POST", path: "/auth/access-link", body: { token, password }, schema: SignInAnswerSchema });
 }
 
+export const DEMO_ACCOUNTS = ["buyer", "mechanic", "shop_owner", "shop_staff"] as const;
+export type DemoAccount = (typeof DEMO_ACCOUNTS)[number];
+
+/**
+ * One-click demo accounts (test deployments, DEMO_ACCOUNTS_ENABLED). Which
+ * ones the API offers; when they are off the route is absent (404).
+ */
+export async function listDemoAccounts(): Promise<DemoAccount[]> {
+  const { accounts } = await apiRequest({ path: "/auth/demo", schema: z.object({ accounts: z.array(z.object({ account: z.string() })) }) });
+  // Only the ones this site has words for (a newer API may offer more).
+  return DEMO_ACCOUNTS.filter((known) => accounts.some((a) => a.account === known));
+}
+
+/** Signs in as a demo account (none is an admin, so there is never a second step). */
+export function signInAsDemo(account: DemoAccount): Promise<SignInAnswer> {
+  return apiRequest({ method: "POST", path: "/auth/demo", body: { account }, schema: SignInAnswerSchema });
+}
+
 /** An admin's second step at sign-in (no session yet): the secret for the authenticator app, first time only. */
 export function startSignInTwoFactorSetup(): Promise<{ secret: string; otpauthUri: string }> {
   return apiRequest({ method: "POST", path: "/auth/2fa/setup", schema: z.object({ secret: z.string(), otpauthUri: z.string() }) });

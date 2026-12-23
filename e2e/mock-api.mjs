@@ -18,6 +18,9 @@ const passwords = new Map(); // phone -> password set via the account page
 // One-time access links (test deployments without SMS): token -> phone. MOCK_ACCESS_LINKS=off answers 404 like a server with them off.
 const accessLinks = new Map();
 const accessLinksOn = process.env.MOCK_ACCESS_LINKS !== "off";
+// Demo accounts (DEMO_ACCOUNTS_ENABLED on the API): on unless MOCK_DEMO_ACCOUNTS=off. Phones ending 1111 own shop o1.
+const demoAccountsOn = process.env.MOCK_DEMO_ACCOUNTS !== "off";
+const DEMO_PHONES = { buyer: "+201055502222", mechanic: "+201055503333", shop_owner: "+201055501111", shop_staff: "+201055511111" };
 const garages = new Map(); // phone -> vehicles
 
 const uuid = (n) => `01934f4e-0000-7000-8000-${String(n).padStart(12, "0")}`;
@@ -1582,6 +1585,16 @@ createServer(async (req, res) => {
       if (body.code !== "123456") return send(res, 400, error("OTP_INVALID"));
       if (typeof body.password !== "string" || body.password.length < 8) return send(res, 400, error("VALIDATION_FAILED"));
       return startSession(res, body.phone, true);
+    }
+    case "GET /v1/auth/demo":
+      if (!demoAccountsOn) return send(res, 404, error("NOT_FOUND"));
+      return send(res, 200, { accounts: Object.keys(DEMO_PHONES).map((account) => ({ account, displayName: account })) });
+    case "POST /v1/auth/demo": {
+      if (!demoAccountsOn) return send(res, 404, error("NOT_FOUND"));
+      const demoPhone = DEMO_PHONES[body.account];
+      if (!demoPhone) return send(res, 400, error("VALIDATION_FAILED"));
+      if (body.account === "shop_staff") shopRoles.set(demoPhone, "staff");
+      return startSession(res, demoPhone, false);
     }
     case "POST /v1/auth/access-link/check":
     case "POST /v1/auth/access-link": {

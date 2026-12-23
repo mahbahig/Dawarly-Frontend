@@ -4,7 +4,7 @@ export const en: Messages = {
   meta: {
     title: "Dawarly | Car and motorcycle spare parts",
     description:
-      "Find car and motorcycle spare parts in Alexandria and order them from trusted shops. Cash on delivery.",
+      "Find car and motorcycle spare parts in Alexandria and order them from trusted shops. Collect at the shop and pay there.",
   },
   common: {
     brand: "Dawarly",
@@ -158,6 +158,17 @@ export const en: Messages = {
     successBody: "We will call you to check the shop's details and open your account.",
   },
   auth: {
+    demo: {
+      title: "Try a demo account",
+      intro: "One click, no password. Demo accounts share a test shop and test orders with everyone trying Dawarly.",
+      accounts: {
+        buyer: { name: "Car owner", hint: "Find a part, order it and collect it" },
+        mechanic: { name: "Mechanic", hint: "Order parts for the workshop" },
+        shop_owner: { name: "Shop owner", hint: "Orders, products, prices and staff" },
+        shop_staff: { name: "Shop staff", hint: "Gets orders ready at the counter" },
+      },
+      signingIn: "Signing in…",
+    },
     signInTitle: "Sign in",
     signInIntro: "Sign in with your mobile number and password.",
     password: "Password",
@@ -187,8 +198,8 @@ export const en: Messages = {
     showcase: {
       eyebrow: "Spare parts in Alexandria",
       title: "Every part, from every trusted shop, in one place.",
-      body: "Compare prices from verified shops, check the part fits your vehicle, and pay cash when it arrives.",
-      points: ["Verified shops only", "Fit checked against your vehicle", "Cash on delivery, confirmed with a code"],
+      body: "Compare prices from verified shops, check the part fits your vehicle, then collect it at the shop and pay there.",
+      points: ["Verified shops only", "Fit checked against your vehicle", "Pay at the shop when you collect"],
     },
     phone: "Mobile number",
     phoneHint: "Example: 01012345678",

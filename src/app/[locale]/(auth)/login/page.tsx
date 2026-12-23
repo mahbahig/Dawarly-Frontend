@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { DemoAccounts } from "@/components/auth/DemoAccounts";
 import { SignInFlow } from "@/components/auth/SignInFlow";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { Logo } from "@/components/brand/Logo";
@@ -90,6 +91,12 @@ export default async function LoginPage({ params }: PageProps<"/[locale]/login">
                 <SignInFlow locale={locale} text={t.auth} errors={t.errors} twoFactor={{ text: t.controlPlane.twoFactor, errors: t.errors }} />
               </Suspense>
             </Card>
+            {/* Test deployments only: renders nothing unless the API offers demo accounts. */}
+            <Suspense fallback={null}>
+              <div className="mt-4 empty:hidden">
+                <DemoAccounts text={t.auth.demo} errors={t.errors} />
+              </div>
+            </Suspense>
           </div>
         </main>
       </div>

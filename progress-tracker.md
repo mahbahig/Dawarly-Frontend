@@ -26,6 +26,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F12 | Admin panel | Done (catalog curation and flagged listings wait on the Backend) | [F12](spec/implemented/F12-admin.md) | F4, Backend B15 |
 | F13 | Launch readiness: performance, accessibility, security checks | Not started | [F13](spec/planned/F13-launch-readiness.md) | all |
 | F14 | Pickup orders, live shop orders (SSE), invitation-only shops, landing and "Carbon" palette | Done | [F14](spec/implemented/F14-pickup-live-orders.md) | F7, F9, F12, Backend B22 |
+| F15 | Demo accounts on the sign-in page | Done | (this tracker; Backend B23) | F4, Backend B23 |
 
 ## Open questions
 
@@ -36,6 +37,12 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-23: F15 demo accounts
+
+- `DemoAccounts` under the sign-in card: asks `GET /v1/auth/demo` and renders nothing when the API has them off (404). One click signs in; shop accounts open `/shop`, buyers `?next=` or the dashboard. Copy in Arabic and English (`auth.demo`).
+- The sign-in showcase and the site description no longer promise cash on delivery (pickup since F14).
+- Evidence: tsc clean, lint 0 errors; vitest 245; Playwright `demo-accounts.spec.ts` (4 tests × 2 projects) with auth and access links, 50 passed; real run against the local API (shop owner in one click, about 1 s).
 
 ### 2026-12-23: F14 pickup and live orders
 
