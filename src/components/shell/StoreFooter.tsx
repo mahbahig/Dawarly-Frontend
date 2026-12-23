@@ -23,7 +23,7 @@ export function StoreFooter({ t }: { t: Messages }) {
             {t.search.navLabel}
           </Link>
           <Link href="/#how" className={link}>
-            {t.landing.buyers.title}
+            {t.landing.nav.buyers}
           </Link>
           <Link href="/#faq" className={link}>
             {t.landing.nav.faq}
@@ -37,11 +37,8 @@ export function StoreFooter({ t }: { t: Messages }) {
           <Link href="/#shops" className={link}>
             {h.shopsCta}
           </Link>
-          <Link href="/#riders" className={link}>
-            {h.ridersCta}
-          </Link>
-          <Link href="/login" className={link}>
-            {t.shell.user.signIn}
+          <Link href="/login?next=%2Fshop" className={link}>
+            {h.shopsSignIn}
           </Link>
         </nav>
       </div>

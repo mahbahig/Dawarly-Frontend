@@ -17,59 +17,59 @@
 
 @theme {
   /*
-   * Dawarly's identity (redesign 2026-12-16), "Corniche": Alexandria's sea
-   * against its asphalt and limestone.
-   *   Petrol    #0E6B61  primary actions (white text, 6.4:1), links (#0B6157), the current place, the cart count
-   *   Asphalt   #1C232B  ink, the workspace sidebar, the footer, the rider bar
-   *   Mint      #4FD1B8  the brand on asphalt (8.4:1)
-   *   Limestone #F1F2EE  the page; paper #FFFFFF surfaces; kerb #DCDDD6 borders
-   *   Harbour   #1D5FA8  information only
-   * One brand hue: buttons, links, focus and markers all speak petrol.
+   * Dawarly's identity (2026-12-23), "Carbon": the blue of the carbon-copy
+   * receipt books every parts counter writes in, on counter steel.
+   *   Carbon    #2B3A92  primary actions (white text, 9.9:1), links, the current place, the pickup ticket
+   *   Graphite  #1A1F2B  ink, the workspace sidebar, the footer
+   *   Ink-light #A7B4FF  the brand on graphite (8.3:1)
+   *   Steel     #EEF0F4  the page; paper #FFFFFF surfaces; #D9DDE4 borders
+   *   Teal      #256577  information only (never confused with the brand blue)
+   * One brand hue: buttons, links, focus and markers all speak carbon.
    */
   --color-*: initial;
-  --color-brand: #0e6b61;
-  --color-brand-hover: #0a5a51;
-  --color-brand-active: #084b44;
+  --color-brand: #2b3a92;
+  --color-brand-hover: #24317c;
+  --color-brand-active: #1e2969;
   --color-brand-fg: #ffffff;
   /* Ink: links, active tabs and navigation text on light surfaces. */
-  --color-brand-ink: #0b6157;
-  --color-brand-soft: #ddf1ec;
-  --color-brand-subtle: #eef8f5;
-  --color-accent: #0e6b61;
+  --color-brand-ink: #2b3a92;
+  --color-brand-soft: #e4e8f7;
+  --color-brand-subtle: #f1f3fb;
+  --color-accent: #2b3a92;
   --color-accent-fg: #ffffff;
   /* The brand on the always-dark asphalt (sidebar, footer, rider bar): mint. */
-  --color-accent-bright: #4fd1b8;
-  --color-accent-soft: #ddf1ec;
+  --color-accent-bright: #a7b4ff;
+  --color-accent-soft: #e4e8f7;
 
   /* Asphalt: the workspace sidebar, the footer, the rider bar. Dark in both themes. */
-  --color-shell: #1c232b;
-  --color-shell-fg: #f3f4f0;
-  --color-shell-muted: #a9b0b8;
+  --color-shell: #1a1f2b;
+  --color-shell-fg: #f2f3f6;
+  --color-shell-muted: #a9afbc;
   --color-shell-hover: rgb(255 255 255 / 0.07);
   --color-shell-overlay: rgb(255 255 255 / 0.09);
   --color-shell-divider: rgb(255 255 255 / 0.1);
-  --color-shell-track: #262e38;
+  --color-shell-track: #252b38;
   --color-shell-bar: rgb(255 255 255 / 0.22);
 
   /* Surfaces, from the page up. */
-  --color-bg: #f1f2ee;
-  --color-content: #f1f2ee;
+  --color-bg: #eef0f4;
+  --color-content: #eef0f4;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f8f8f6;
-  --color-surface-muted: #ebece7;
+  --color-surface-subtle: #f7f8fa;
+  --color-surface-muted: #e6e9ee;
   --color-surface-raised: #ffffff;
-  --color-sidebar: #1c232b;
-  --color-overlay: rgb(20 24 29 / 0.55);
+  --color-sidebar: #1a1f2b;
+  --color-overlay: rgb(20 24 33 / 0.55);
 
-  --color-border: #dcddd6;
-  --color-border-strong: #c4c6be;
+  --color-border: #d9dde4;
+  --color-border-strong: #c2c8d1;
   /* Form controls need 3:1 against white (WCAG 1.4.11). */
-  --color-border-control: #8d939a;
+  --color-border-control: #868e9b;
 
-  --color-fg: #1c232b;
-  --color-fg-muted: #565d66;
-  --color-fg-subtle: #6b727b;
-  --color-fg-disabled: #a2a7ad;
+  --color-fg: #1a1f2b;
+  --color-fg-muted: #5a6170;
+  --color-fg-subtle: #5f6674;
+  --color-fg-disabled: #a4aab5;
 
   --color-success: #2e9e4f;
   --color-success-soft: #e4f4e6;
@@ -77,15 +77,15 @@
   --color-warning-soft: #fdeee0;
   --color-danger: #d63a3a;
   --color-danger-soft: #fbe9e8;
-  --color-info: #1d5fa8;
-  --color-info-soft: #e4eef9;
+  --color-info: #256577;
+  --color-info-soft: #e2f0f3;
   /* Status text ("ink"): 4.5:1 or more on white; fills and dots use the status colours. */
   --color-success-ink: #1e7a38;
   --color-warning-ink: #a64b00;
   --color-danger-ink: #b42828;
-  --color-info-ink: #1d5fa8;
+  --color-info-ink: #256577;
 
-  --color-focus: #0e6b61;
+  --color-focus: #2b3a92;
   --color-white: #ffffff;
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -232,37 +232,37 @@
  * The brand lightens to sea mint with asphalt text on it.
  */
 :root[data-theme="dark"] {
-  --color-brand: #3cc6ae;
-  --color-brand-hover: #5ed6bf;
-  --color-brand-active: #2bb39c;
-  --color-brand-fg: #14181d;
-  --color-brand-ink: #5ed6bf;
-  --color-brand-soft: #15302c;
-  --color-brand-subtle: #122622;
-  --color-accent: #3cc6ae;
-  --color-accent-fg: #14181d;
-  --color-accent-soft: #15302c;
+  --color-brand: #9daeff;
+  --color-brand-hover: #b5c2ff;
+  --color-brand-active: #8496f5;
+  --color-brand-fg: #141821;
+  --color-brand-ink: #b0beff;
+  --color-brand-soft: #1e2540;
+  --color-brand-subtle: #191f33;
+  --color-accent: #9daeff;
+  --color-accent-fg: #141821;
+  --color-accent-soft: #1e2540;
 
   /* As in light mode, the sidebar is the darkest layer, apart from both the page and the header bar, so its rounded edge and the active tab read clearly. */
-  --color-shell: #0f1216;
-  --color-shell-track: #1b2026;
+  --color-shell: #0f1218;
+  --color-shell-track: #1a1e27;
 
-  --color-bg: #14181d;
-  --color-content: #14181d;
-  --color-surface: #1c2128;
-  --color-surface-subtle: #1f252c;
-  --color-surface-muted: #242a32;
-  --color-surface-raised: #232931;
-  --color-sidebar: #0f1216;
+  --color-bg: #141821;
+  --color-content: #141821;
+  --color-surface: #1b202b;
+  --color-surface-subtle: #1e2430;
+  --color-surface-muted: #242a37;
+  --color-surface-raised: #222835;
+  --color-sidebar: #0f1218;
   --color-overlay: rgb(0 0 0 / 0.65);
 
-  --color-border: #2f363f;
-  --color-border-strong: #3d4550;
-  --color-border-control: #6b737d;
+  --color-border: #2d3442;
+  --color-border-strong: #3b4353;
+  --color-border-control: #6b7484;
 
-  --color-fg: #ecede8;
-  --color-fg-muted: #a3a9b1;
-  --color-fg-subtle: #8d949c;
+  --color-fg: #e9ebf0;
+  --color-fg-muted: #a3a9b5;
+  --color-fg-subtle: #8c93a0;
   --color-fg-disabled: #5d646d;
 
   --color-success: #4cb860;
@@ -271,14 +271,14 @@
   --color-warning-soft: #2e2014;
   --color-danger: #e5534b;
   --color-danger-soft: #331b1a;
-  --color-info: #5b9be0;
-  --color-info-soft: #172536;
+  --color-info: #5bb3c9;
+  --color-info-soft: #16282e;
   --color-success-ink: #6fcf7f;
   --color-warning-ink: #ff9f4a;
   --color-danger-ink: #ff7b7b;
-  --color-info-ink: #7db3f0;
+  --color-info-ink: #7fc6d8;
 
-  --color-focus: #5ed6bf;
+  --color-focus: #b0beff;
 
   --elevation-sm: 0 0 0 1px var(--color-border);
   --elevation-md: 0 0 0 1px var(--color-border), 0 8px 24px rgb(0 0 0 / 0.4);
@@ -756,16 +756,49 @@
     unicode-bidi: isolate;
   }
 
-  /* The landing hero's parts drawing: once, on load, the parts slide out along the axis and the callouts follow. */
-  .explode {
-    animation: explode 900ms var(--ease-out) both;
-    animation-delay: var(--explode-delay, 0ms);
+  /*
+   * The landing hero's pickup ticket: once, on load, the progress fills step
+   * by step and the shop's stamp lands. Reduced motion shows the end state.
+   */
+  .ticket-fill {
+    transform-origin: left;
+    animation: ticket-fill 420ms var(--ease-out) both;
   }
 
-  .callout {
-    opacity: 0;
-    animation: appear var(--duration-slow) var(--ease-out) forwards;
-    animation-delay: var(--explode-delay, 0ms);
+  :root[dir="rtl"] .ticket-fill {
+    transform-origin: right;
+  }
+
+  /* The live-connection dot: a soft ring while the order stream is open. */
+  .live-ping {
+    animation: live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .ticket-stamp {
+    rotate: -9deg;
+    opacity: 0.9;
+    animation: ticket-stamp 380ms cubic-bezier(0.3, 1.6, 0.5, 1) 1.45s both;
+  }
+
+  /* The stub's two notches: half circles of the page colour on each edge of the tear line. */
+  .ticket-tear::before,
+  .ticket-tear::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+  }
+
+  .ticket-tear::before {
+    inset-inline-start: -11px;
+  }
+
+  .ticket-tear::after {
+    inset-inline-end: -11px;
   }
 }
 
@@ -810,16 +843,24 @@
 }
 
 
-@keyframes appear {
-  to {
-    opacity: 1;
+@keyframes live-ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
   }
 }
 
-@keyframes explode {
+@keyframes ticket-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ticket-stamp {
   from {
     opacity: 0;
-    transform: translateX(var(--slide, 0));
+    scale: 1.6;
   }
 }
 

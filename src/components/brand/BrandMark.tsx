@@ -1,7 +1,7 @@
 import { cx } from "@/lib/cx";
 
 /**
- * The Dawarly mark: a magnifier holding a hex nut on a petrol tag
+ * The Dawarly mark: a magnifier holding a hex nut on a carbon tag
  * ("دوّرلي", find it for me). Drawn with tokens, so it is the same in both
  * themes; `tone` is kept for callers (the tag carries its own contrast).
  * `height` is its Tailwind size class (36px by default).

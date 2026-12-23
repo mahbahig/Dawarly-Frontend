@@ -19,8 +19,8 @@ async function signIn(page: Page, phone: string, next: string) {
   await expect(page).toHaveURL(new RegExp(`${next}$`));
 }
 
-async function newOrder(request: APIRequestContext, phone: string, title?: string): Promise<{ id: string }> {
-  const res = await request.post(`${API}/__test/shop-orders`, { data: { phone: intl(phone), title } });
+async function newOrder(request: APIRequestContext, phone: string, title?: string, fulfilment?: "pickup"): Promise<{ id: string }> {
+  const res = await request.post(`${API}/__test/shop-orders`, { data: { phone: intl(phone), title, fulfilment } });
   return (await res.json()).subOrder;
 }
 
@@ -51,7 +51,7 @@ test.describe("shop orders", () => {
     expect(await seriousViolations(page)).toEqual([]);
 
     await page.getByRole("button", { name: "Confirm and get ready for the rider" }).click();
-    await expect(page.getByText("Confirmed").first()).toBeVisible();
+    await expect(page.getByText("Preparing").first()).toBeVisible();
     await expect(page.getByText("We are finding a rider.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Confirm and get ready for the rider" })).toHaveCount(0);
 
@@ -65,6 +65,36 @@ test.describe("shop orders", () => {
     await expect(page.getByText("Nothing is waiting for you.")).toBeVisible();
     await page.getByRole("link", { name: "All" }).click();
     await expect(page.getByTestId("shop-order").filter({ visible: true })).toContainText("Rider on the way");
+  });
+
+  test("pickup (B22): the owner sees who collects, prepares, marks ready, and hands over against the code", async ({ page, request }) => {
+    const phone = ownerPhone();
+    await signIn(page, phone, "/shop");
+    const sub = await newOrder(request, phone, "Front brake pads", "pickup");
+    await page.goto(`/shop/o1/orders/${sub.id}`);
+    await expect(page.getByTestId("pickup-customer")).toContainText("Hassan Garage");
+    await expect(page.getByTestId("pickup-customer").getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+201012345678");
+    await expect(page.getByText(/name and number the buyer gave for collection/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Confirm and prepare" }).click();
+    await expect(page.getByText("Preparing").first()).toBeVisible();
+    await page.getByRole("button", { name: "Mark ready to collect" }).click();
+    const handOver = page.getByRole("form", { name: "Hand over to the buyer" });
+    await expect(handOver).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+
+    await handOver.getByLabel(/Pickup code/).fill("111111");
+    await handOver.getByRole("button", { name: "Confirm handover" }).click();
+    await expect(handOver.getByText("Wrong code. 4 tries left.")).toBeVisible();
+    await handOver.getByLabel(/Pickup code/).fill("482 913");
+    await handOver.getByRole("button", { name: "Confirm handover" }).click();
+    await expect(page.getByText("Handed over. The order is closed.")).toBeVisible();
+    await expect(page.getByText("Collected").first()).toBeVisible();
+    await expect(page.getByRole("form", { name: "Hand over to the buyer" })).toHaveCount(0);
+
+    // The counter's tabs: nothing left preparing or ready.
+    await page.goto("/shop/o1/orders?status=ready");
+    await expect(page.getByText("No orders waiting for the buyer.")).toBeVisible();
   });
 
   test("an owner rejects an order with a reason", async ({ page, request }) => {
@@ -82,13 +112,16 @@ test.describe("shop orders", () => {
     await expect(page.getByRole("button", { name: "Reject order" })).toHaveCount(0);
   });
 
-  test("new orders appear without a reload", async ({ page, request }) => {
+  test("new orders are pushed live (SSE): no reload, a toast, well inside the fallback poll", async ({ page, request }) => {
     const phone = ownerPhone();
     await signIn(page, phone, "/shop");
     await page.goto("/shop/o1/orders");
     await expect(page.getByText("Nothing is waiting for you.")).toBeVisible();
+    await expect(page.getByTestId("live-status")).toHaveAttribute("data-connected", "true");
     await newOrder(request, phone, "Oil filter");
-    await expect(page.getByTestId("shop-order").filter({ visible: true })).toContainText("Oil filter", { timeout: 25_000 });
+    // The fallback poll runs every 20 s; only the pushed event can be this quick.
+    await expect(page.getByTestId("shop-order").filter({ visible: true })).toContainText("Oil filter", { timeout: 8_000 });
+    await expect(page.getByText(/^New order /)).toBeVisible();
   });
 
   test("a refused part comes back and the owner records it", async ({ page, request }) => {

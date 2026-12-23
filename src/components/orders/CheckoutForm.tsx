@@ -3,13 +3,14 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { Alert, Button, Card, Input, Money, Select } from "@/components/ui";
+import { MapPin } from "lucide-react";
+import { Alert, Button, Card, Input, Money, RadioGroup, Select } from "@/components/ui";
 import { ApiError } from "@/lib/api/errors";
 import { signInPath } from "@/lib/auth/next-path";
 import { fillTemplate, formatMoney, formatNumber } from "@/lib/format";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
-import { ALEXANDRIA_AREAS } from "@/lib/leads/areas";
+import { ALEXANDRIA_AREAS, areaName } from "@/lib/leads/areas";
 import { placeOrder } from "@/lib/orders/api";
 import type { Cart } from "@/lib/orders/schemas";
 import { normalizeEgyptianMobile } from "@/lib/phone";
@@ -28,7 +29,9 @@ const text = (data: FormData, name: string) => {
 };
 
 /**
- * Checkout (F7): delivery details and the API's totals, cash on delivery.
+ * Checkout (F7, B22): by default pickup, so only who will collect (the shop
+ * sees that name and number) and the API's pickup total (items only, paid at
+ * the shop). Delivery details appear only when the API offers delivery.
  * Sends the total the buyer is looking at; if prices or stock changed, the API
  * refuses, the page reloads the cart and the buyer confirms again.
  */
@@ -39,6 +42,10 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [banner, setBanner] = useState<Banner | null>(null);
   const c = t.checkout;
+  const methods = cart.fulfilment.methods;
+  const [method, setMethod] = useState<"pickup" | "delivery">(methods.includes("pickup") ? "pickup" : "delivery");
+  const pickup = method === "pickup";
+  const expectedTotal = pickup ? cart.fulfilment.pickupTotalPiastres : cart.totals.totalPiastres;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,8 +62,8 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
     const found: Partial<Record<Field, string>> = {};
     if (delivery.contactName.length < 2) found.contactName = c.errors.contactName;
     if (!delivery.contactPhone) found.contactPhone = c.errors.contactPhone;
-    if (!ALEXANDRIA_AREAS.some((a) => a.value === delivery.area)) found.area = c.errors.area;
-    if (delivery.addressLine.length < 5) found.addressLine = c.errors.addressLine;
+    if (!pickup && !ALEXANDRIA_AREAS.some((a) => a.value === delivery.area)) found.area = c.errors.area;
+    if (!pickup && delivery.addressLine.length < 5) found.addressLine = c.errors.addressLine;
     setErrors(found);
     if (Object.keys(found).length > 0) {
       setBanner({ kind: "error", message: c.errors.summary });
@@ -67,8 +74,11 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
     setBusy(true);
     setBanner(null);
     try {
+      const reference = text(data, "reference") || null;
       const order = await placeOrder(
-        { delivery, reference: text(data, "reference") || null, expectedTotalPiastres: cart.totals.totalPiastres },
+        pickup
+          ? { pickup: { contactName: delivery.contactName, contactPhone: delivery.contactPhone }, reference, expectedTotalPiastres: expectedTotal }
+          : { delivery, reference, expectedTotalPiastres: expectedTotal },
         key.current,
       );
       // Stay busy: the page is leaving, a second click must not send anything.
@@ -97,12 +107,34 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
   return (
     <form onSubmit={(event) => void onSubmit(event)} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]" aria-label={c.title}>
       <Card className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold">{c.deliveryTitle}</h2>
+        {methods.length > 1 && (
+          <div
+            onChange={(event) => {
+              const value = (event.target as HTMLInputElement).value;
+              key.current = null;
+              setMethod(value === "delivery" ? "delivery" : "pickup");
+            }}
+          >
+            <RadioGroup
+              name="method"
+              legend={c.methodLabel}
+              options={[
+                { value: "pickup", label: c.methodPickup },
+                { value: "delivery", label: c.methodDelivery },
+              ]}
+              defaultValue={method}
+            />
+          </div>
+        )}
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold">{pickup ? c.pickupTitle : c.deliveryTitle}</h2>
+          {pickup && <p className="text-sm text-fg-muted">{c.pickupIntro}</p>}
+        </div>
         <Input name="contactName" label={c.contactName} autoComplete="name" maxLength={80} required error={errors.contactName} />
         <Input
           name="contactPhone"
           label={c.contactPhone}
-          hint={c.phoneHint}
+          hint={pickup ? c.pickupPhoneHint : c.phoneHint}
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -111,10 +143,14 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
           required
           error={errors.contactPhone}
         />
-        <Select name="area" label={c.area} placeholder={c.areaPlaceholder} options={areaOptions} required defaultValue="" error={errors.area} />
-        <Input name="addressLine" label={c.addressLine} hint={c.addressHint} autoComplete="street-address" maxLength={200} required error={errors.addressLine} />
-        <Input name="landmark" label={c.landmark} maxLength={120} />
-        <Input name="notes" label={c.notes} maxLength={500} />
+        {!pickup && (
+          <>
+            <Select name="area" label={c.area} placeholder={c.areaPlaceholder} options={areaOptions} required defaultValue="" error={errors.area} />
+            <Input name="addressLine" label={c.addressLine} hint={c.addressHint} autoComplete="street-address" maxLength={200} required error={errors.addressLine} />
+            <Input name="landmark" label={c.landmark} maxLength={120} />
+            <Input name="notes" label={c.notes} maxLength={500} />
+          </>
+        )}
         <Input name="reference" label={c.reference} hint={c.referenceHint} maxLength={40} />
       </Card>
 
@@ -129,11 +165,15 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
           </Alert>
         )}
         {banner?.kind === "error" && <Alert tone="danger" title={banner.message} />}
+        {pickup && <p className="text-xs font-medium text-fg-muted">{c.collectFrom}</p>}
         <ul className="flex flex-col gap-2 text-sm">
           {cart.groups.map((group) => (
             <li key={group.branch?.id ?? group.offerIds.join()} className="flex justify-between gap-2" data-testid="checkout-group">
-              <span>{group.shop && group.branch ? fillTemplate(t.cart.fromShop, { shop: group.shop.name, area: group.branch.area }) : ""}</span>
-              <Money piastres={group.totalPiastres} locale={locale} />
+              <span className={pickup ? "flex items-start gap-1.5" : undefined}>
+                {pickup && <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-ink" />}
+                {group.shop && group.branch ? fillTemplate(t.cart.fromShop, { shop: group.shop.name, area: areaName(group.branch.area, locale) }) : ""}
+              </span>
+              <Money piastres={pickup ? group.itemsPiastres : group.totalPiastres} locale={locale} />
             </li>
           ))}
         </ul>
@@ -142,16 +182,27 @@ export function CheckoutForm({ locale, t, cart, defaultPhone }: { locale: Locale
           <dd>
             <Money piastres={cart.totals.itemsPiastres} locale={locale} />
           </dd>
-          <dt>{fillTemplate(t.cart.deliveryTotal, { count: formatNumber(cart.totals.pickupPoints, locale) })}</dt>
-          <dd>
-            <Money piastres={cart.totals.deliveryPiastres} locale={locale} />
-          </dd>
+          {pickup ? (
+            <>
+              <dt>{c.pickupFee}</dt>
+              <dd>
+                <Money piastres={0} locale={locale} />
+              </dd>
+            </>
+          ) : (
+            <>
+              <dt>{fillTemplate(t.cart.deliveryTotal, { count: formatNumber(cart.totals.pickupPoints, locale) })}</dt>
+              <dd>
+                <Money piastres={cart.totals.deliveryPiastres} locale={locale} />
+              </dd>
+            </>
+          )}
           <dt className="text-lg font-semibold">{t.cart.total}</dt>
           <dd className="text-lg font-semibold" data-testid="checkout-total">
-            <Money piastres={cart.totals.totalPiastres} locale={locale} />
+            <Money piastres={expectedTotal} locale={locale} />
           </dd>
         </dl>
-        <p className="text-sm font-medium">{c.payment}</p>
+        <p className="text-sm font-medium">{pickup ? c.payAtShop : c.payment}</p>
         <Button type="submit" size="lg" fullWidth loading={busy} loadingLabel={c.placing} disabled={!cart.canCheckout}>
           {c.place}
         </Button>

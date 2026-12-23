@@ -20,21 +20,21 @@ async function mockLeads(page: Page, status = 202, body: unknown = { status: "re
 }
 
 test.describe("landing page", () => {
-  test("a shop owner signs up in Arabic", async ({ page }) => {
+  test("a shop owner requests an invitation in Arabic", async ({ page }) => {
     const requests = await mockLeads(page);
     await gotoAr(page, "/");
-    await page.getByRole("region", { name: /قطع غيار/ }).getByRole("link", { name: "سجّل محلك" }).click();
+    await page.getByRole("region", { name: /اطلب القطعة أونلاين/ }).getByRole("link", { name: "اطلب دعوة لمحلك" }).click();
 
-    const form = page.getByRole("form", { name: "سجّل محلك" });
+    const form = page.getByRole("form", { name: "اطلب دعوة" });
     await form.getByLabel("الاسم").fill("محمود");
     await form.getByLabel("اسم المحل").fill("قطع غيار النور");
     await form.getByLabel("رقم الموبايل").fill("٠١٠١٢٣٤٥٦٧٨");
     await form.getByLabel("المنطقة").selectOption({ label: "سموحة" });
     await form.getByLabel("محل قطع غيار").check();
     await form.getByLabel(/أوافق/).check();
-    await form.getByRole("button", { name: "سجّل" }).click();
+    await form.getByRole("button", { name: "اطلب دعوة" }).click();
 
-    await expect(page.getByText("شكراً! استلمنا تسجيلك.")).toBeVisible();
+    await expect(page.getByText("شكراً! استلمنا طلبك.")).toBeVisible();
     expect(requests).toEqual([
       {
         type: "shop",
@@ -49,22 +49,23 @@ test.describe("landing page", () => {
     ]);
   });
 
-  test("a rider sees field errors and a rate-limit message in English", async ({ page }) => {
+  test("the invitation form shows field errors and a rate-limit message in English", async ({ page }) => {
     const requests = await mockLeads(page, 429, { code: "RATE_LIMITED", message: "x", requestId: "r" });
     await gotoEn(page, "/");
-    const form = page.getByRole("form", { name: "Join as a rider" });
+    const form = page.getByRole("form", { name: "Request an invitation" });
 
-    await form.getByRole("button", { name: "Sign up" }).click();
+    await form.getByRole("button", { name: "Request an invitation" }).click();
     await expect(form.getByRole("alert")).toHaveText("Check the highlighted fields.");
     await expect(form.getByLabel(/^Name/)).toBeFocused();
     expect(requests).toHaveLength(0);
 
     await form.getByLabel(/^Name/).fill("Ahmed");
+    await form.getByLabel(/^Shop name/).fill("Miami Motors");
     await form.getByLabel(/^Mobile number/).fill("01112345678");
     await form.getByLabel(/^Area/).selectOption("Miami");
-    await form.getByLabel("Motorcycle").check();
+    await form.getByLabel("Parts shop").check();
     await form.getByLabel(/I agree/).check();
-    await form.getByRole("button", { name: "Sign up" }).click();
+    await form.getByRole("button", { name: "Request an invitation" }).click();
 
     await expect(form.getByRole("alert")).toContainText(/Too many/i);
     expect(requests).toHaveLength(1);

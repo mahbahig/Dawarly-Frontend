@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 /**
- * Contract with Backend B11 (cart, checkout, orders) and B13 (delivery state).
+ * Contract with Backend B11 (cart, checkout, orders), B13 (delivery state)
+ * and B22 (pickup: the buyer collects at the shop with a code and pays there).
  * Every amount is integer piastres from the API; the browser never adds them
  * up (architecture Invariant 1).
  */
@@ -46,18 +47,34 @@ export const CartSchema = z.object({
   items: z.array(CartItemSchema),
   groups: z.array(CartGroupSchema),
   totals: z.object({ itemsPiastres: Piastres, deliveryPiastres: Piastres, totalPiastres: Piastres, pickupPoints: z.number().int().nonnegative() }),
+  /** B22: how the order can be fulfilled; pickup costs the items only. */
+  fulfilment: z
+    .object({ methods: z.array(z.enum(["pickup", "delivery"])), pickupTotalPiastres: Piastres })
+    .default({ methods: ["delivery"], pickupTotalPiastres: 0 }),
   canCheckout: z.boolean(),
 });
 export type Cart = z.infer<typeof CartSchema>;
 
-export const SUB_ORDER_STATUSES = ["pending_shop", "confirmed", "dispatched", "picked_up", "delivered", "cancelled", "rejected", "returned"] as const;
+export const SUB_ORDER_STATUSES = [
+  "pending_shop",
+  "confirmed",
+  "ready_for_pickup",
+  "collected",
+  "dispatched",
+  "picked_up",
+  "delivered",
+  "cancelled",
+  "rejected",
+  "returned",
+] as const;
 export type SubOrderStatus = (typeof SUB_ORDER_STATUSES)[number];
+export type Fulfilment = "pickup" | "delivery";
 
 /** States after which nothing changes any more (no need to keep checking). */
-export const FINAL_STATUSES: readonly SubOrderStatus[] = ["delivered", "cancelled", "rejected", "returned"];
+export const FINAL_STATUSES: readonly SubOrderStatus[] = ["delivered", "collected", "cancelled", "rejected", "returned"];
 
-/** The buyer may cancel before a rider is on the way (Backend sub-order state machine). */
-export const BUYER_CANCELLABLE: readonly SubOrderStatus[] = ["pending_shop", "confirmed"];
+/** The buyer may cancel before a rider is on the way, or before collecting (Backend sub-order state machine). */
+export const BUYER_CANCELLABLE: readonly SubOrderStatus[] = ["pending_shop", "confirmed", "ready_for_pickup"];
 
 export const OrderLineSchema = z.object({
   id: z.string(),
@@ -79,15 +96,37 @@ export const SubOrderSchema = z.object({
   totals: z.object({ itemsPiastres: Piastres, deliveryFeePiastres: Piastres, totalPiastres: Piastres }),
   closed: z.object({ by: z.enum(["buyer", "shop", "system"]), reason: z.string().nullable(), note: z.string().nullable(), at: z.string().nullable() }).nullable(),
   lines: z.array(OrderLineSchema),
+  fulfilment: z.enum(["pickup", "delivery"]).default("delivery"),
   /** The rider job (B13); `code` is set only while a rider is on the way. */
   delivery: z.object({ status: z.string(), code: z.string().nullable() }).nullable(),
+  /** Pickup (B22): where to collect, and the code to show there (set while confirmed or ready). */
+  pickup: z
+    .object({
+      code: z.string().nullable(),
+      place: z
+        .object({
+          name: z.string(),
+          area: z.string(),
+          addressLine: z.string().nullable(),
+          phone: z.string().nullable(),
+          latitude: z.coerce.number().nullable(),
+          longitude: z.coerce.number().nullable(),
+        })
+        .nullable(),
+      readyAt: z.string().nullable(),
+      collectedAt: z.string().nullable(),
+    })
+    .nullable()
+    .default(null),
   confirmedAt: z.string().nullable(),
 });
 export type SubOrder = z.infer<typeof SubOrderSchema>;
 
 export const OrderSchema = z.object({
   id: z.string(),
-  paymentMethod: z.literal("cash_on_delivery"),
+  fulfilment: z.enum(["pickup", "delivery"]).default("delivery"),
+  paymentMethod: z.enum(["cash_on_delivery", "pay_at_pickup"]),
+  contact: z.object({ name: z.string(), phone: z.string() }).optional(),
   delivery: z.object({
     contactName: z.string(),
     contactPhone: z.string(),
@@ -95,7 +134,7 @@ export const OrderSchema = z.object({
     addressLine: z.string(),
     landmark: z.string().nullable(),
     notes: z.string().nullable(),
-  }),
+  }).nullable(),
   reference: z.string().nullable(),
   totals: z.object({ itemsPiastres: Piastres, deliveryPiastres: Piastres, totalPiastres: Piastres }),
   subOrders: z.array(SubOrderSchema),
@@ -106,6 +145,11 @@ export type Order = z.infer<typeof OrderSchema>;
 export const OrderResponseSchema = z.object({ order: OrderSchema });
 export const OrderPageSchema = z.object({ items: z.array(OrderSchema), nextCursor: z.string().nullable() });
 export type OrderPage = z.infer<typeof OrderPageSchema>;
+
+export interface PickupDetails {
+  contactName: string;
+  contactPhone: string;
+}
 
 export interface DeliveryDetails {
   contactName: string;

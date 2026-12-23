@@ -9,7 +9,7 @@ import { isActive } from "./nav";
 /**
  * Phones (store pages): the five places a buyer goes, as a bottom tab bar
  * within thumb reach. Signed out, the last tab is sign in. The current tab is
- * marked with a petrol cap; the cart carries its count.
+ * marked with a carbon cap; the cart carries its count.
  */
 export function BottomNav({ t, signedIn, cart }: { t: Messages["shell"]; signedIn: boolean; cart: number }) {
   const pathname = usePathname() ?? "/";

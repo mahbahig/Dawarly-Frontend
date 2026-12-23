@@ -142,7 +142,7 @@ test.describe("disputes", () => {
     const sub = (await (await request.post(`${API}/__test/shop-orders`, { data: { phone: intl(owner) } })).json()).subOrder as { id: string };
     await page.goto(`/shop/o1/orders/${sub.id}`);
     await page.getByRole("button", { name: "Confirm and get ready for the rider" }).click();
-    await expect(page.getByText("Confirmed").first()).toBeVisible();
+    await expect(page.getByText("Preparing").first()).toBeVisible();
     await page.getByRole("button", { name: "Report a problem with this order" }).click();
     const form = page.getByTestId("report-problem");
     await form.getByLabel("Delivery refused").check();

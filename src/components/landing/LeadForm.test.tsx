@@ -61,7 +61,7 @@ describe("LeadForm", () => {
   it("shows every missing field, links the messages and focuses the first", async () => {
     const fetchMock = mockFetch(202, { status: "received" });
     renderForm();
-    await userEvent.click(screen.getByRole("button", { name: "Sign up" }));
+    await userEvent.click(screen.getByRole("button", { name: "Request an invitation" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent(en.leads.errors.summary);
     expect(screen.getByLabelText(/^Name/)).toHaveAccessibleDescription(en.leads.errors.name);
@@ -76,7 +76,7 @@ describe("LeadForm", () => {
     const user = await fillShop();
     await user.clear(screen.getByLabelText(/^Mobile number/));
     await user.type(screen.getByLabelText(/^Mobile number/), "+14155550100");
-    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    await user.click(screen.getByRole("button", { name: "Request an invitation" }));
     expect(screen.getByLabelText(/^Mobile number/)).toHaveFocus();
     expect(screen.getByText(en.leads.errors.phone)).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -86,7 +86,7 @@ describe("LeadForm", () => {
     const fetchMock = mockFetch(202, { status: "received" });
     renderForm();
     const user = await fillShop();
-    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    await user.click(screen.getByRole("button", { name: "Request an invitation" }));
 
     expect(await screen.findByText(en.leads.successTitle)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId("shop-lead-success")).toHaveFocus());
@@ -107,7 +107,7 @@ describe("LeadForm", () => {
     });
     renderForm();
     const user = await fillShop();
-    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    await user.click(screen.getByRole("button", { name: "Request an invitation" }));
     expect(await screen.findByText(en.leads.errors.phone)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Mobile number/)).toHaveFocus();
   });
@@ -119,7 +119,7 @@ describe("LeadForm", () => {
     mockFetch(status, { code, message: "x", requestId: "r" });
     renderForm();
     const user = await fillShop();
-    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    await user.click(screen.getByRole("button", { name: "Request an invitation" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(en.errors[code as keyof typeof en.errors]);
     expect(screen.getByLabelText(/^Name/)).toHaveValue("Mahmoud");
   });
@@ -128,7 +128,7 @@ describe("LeadForm", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("offline"))));
     renderForm();
     const user = await fillShop();
-    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    await user.click(screen.getByRole("button", { name: "Request an invitation" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(en.errors.NETWORK_ERROR);
   });
 

@@ -35,3 +35,12 @@ export const ALEXANDRIA_AREAS = [
 ] as const;
 
 export type AreaValue = (typeof ALEXANDRIA_AREAS)[number]["value"];
+
+/**
+ * An area as stored by the API (the English name) in the reader's language.
+ * Free text a shop typed itself is shown as is.
+ */
+export function areaName(value: string, locale: "ar" | "en"): string {
+  if (locale === "en") return value;
+  return ALEXANDRIA_AREAS.find((a) => a.value.toLowerCase() === value.trim().toLowerCase())?.ar ?? value;
+}

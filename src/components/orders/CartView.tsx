@@ -1,5 +1,6 @@
 "use client";
 
+import { areaName } from "@/lib/leads/areas";
 import Link from "next/link";
 import { useState } from "react";
 import { Alert, Button, Card, ConditionBadge, EmptyState, Money } from "@/components/ui";
@@ -48,6 +49,10 @@ export function CartView({ locale, t, initial }: { locale: Locale; t: Messages; 
       />
     );
   }
+
+  /** B22: pickup is the default whenever the API offers it (no delivery fee). */
+
+  const pickup = cart.fulfilment.methods.includes("pickup");
 
   const itemOf = new Map(cart.items.map((item) => [item.offerId, item]));
   const needsAttention = cart.items.filter((item) => item.problem !== null);
@@ -124,7 +129,7 @@ export function CartView({ locale, t, initial }: { locale: Locale; t: Messages; 
         {cart.groups.map((group) => (
           <Card key={group.branch?.id ?? group.offerIds.join()} data-testid="cart-group" className="flex flex-col gap-2">
             {group.shop && group.branch && (
-              <h2 className="font-semibold">{fillTemplate(t.cart.fromShop, { shop: group.shop.name, area: group.branch.area })}</h2>
+              <h2 className="font-semibold">{fillTemplate(t.cart.fromShop, { shop: group.shop.name, area: areaName(group.branch.area, locale) })}</h2>
             )}
             <ul>{group.offerIds.map((id) => itemOf.get(id)).filter((item): item is CartItem => item !== undefined).map(row)}</ul>
             <dl className="grid grid-cols-[1fr_auto] [&>dd]:text-end gap-x-4 gap-y-1 border-t border-border pt-2 text-sm">
@@ -132,13 +137,17 @@ export function CartView({ locale, t, initial }: { locale: Locale; t: Messages; 
               <dd>
                 <Money piastres={group.itemsPiastres} locale={locale} />
               </dd>
-              <dt>{t.cart.deliveryFee}</dt>
-              <dd>
-                <Money piastres={group.deliveryFeePiastres} locale={locale} />
-              </dd>
+              {!pickup && (
+                <>
+                  <dt>{t.cart.deliveryFee}</dt>
+                  <dd>
+                    <Money piastres={group.deliveryFeePiastres} locale={locale} />
+                  </dd>
+                </>
+              )}
               <dt className="font-semibold">{t.cart.shopTotal}</dt>
               <dd className="font-semibold">
-                <Money piastres={group.totalPiastres} locale={locale} />
+                <Money piastres={pickup ? group.itemsPiastres : group.totalPiastres} locale={locale} />
               </dd>
             </dl>
           </Card>
@@ -151,17 +160,28 @@ export function CartView({ locale, t, initial }: { locale: Locale; t: Messages; 
           <dd>
             <Money piastres={cart.totals.itemsPiastres} locale={locale} />
           </dd>
-          <dt>{fillTemplate(t.cart.deliveryTotal, { count: formatNumber(cart.totals.pickupPoints, locale) })}</dt>
-          <dd>
-            <Money piastres={cart.totals.deliveryPiastres} locale={locale} />
-          </dd>
+          {pickup ? (
+            <>
+              <dt>{t.checkout.pickupFee}</dt>
+              <dd>
+                <Money piastres={0} locale={locale} />
+              </dd>
+            </>
+          ) : (
+            <>
+              <dt>{fillTemplate(t.cart.deliveryTotal, { count: formatNumber(cart.totals.pickupPoints, locale) })}</dt>
+              <dd>
+                <Money piastres={cart.totals.deliveryPiastres} locale={locale} />
+              </dd>
+            </>
+          )}
           <dt className="text-lg font-semibold">{t.cart.total}</dt>
           <dd className="text-lg font-semibold" data-testid="cart-total">
-            <Money piastres={cart.totals.totalPiastres} locale={locale} />
+            <Money piastres={pickup ? cart.fulfilment.pickupTotalPiastres : cart.totals.totalPiastres} locale={locale} />
           </dd>
         </dl>
-        <p className="text-sm text-fg-muted">{t.cart.cashNote}</p>
-        {cart.totals.pickupPoints > 1 && <p className="text-sm text-fg-muted">{t.cart.splitNote}</p>}
+        <p className="text-sm text-fg-muted">{pickup ? t.cart.pickupNote : t.cart.cashNote}</p>
+        {!pickup && cart.totals.pickupPoints > 1 && <p className="text-sm text-fg-muted">{t.cart.splitNote}</p>}
         {cart.canCheckout ? (
           <Link href="/checkout" className="btn-primary inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-4 font-medium text-brand-fg">
             {t.cart.checkout}

@@ -1,36 +1,118 @@
-import { ArrowLeft, ArrowRight, Bike, CarFront, MapPin, Search, Store, Truck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bike, CarFront, Check, MapPin, Search, Store, Ticket } from "lucide-react";
 import Link from "next/link";
 import { categoryIcon } from "@/components/catalog/categoryIcons";
 import { getCategories } from "@/lib/catalog/server";
 import { searchHref } from "@/lib/catalog/search-params";
 import { SEARCH_SUGGESTIONS } from "@/lib/catalog/suggestions";
+import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { nameIn } from "@/lib/vehicles/names";
 import { getMakes } from "@/lib/vehicles/server";
-import { BrakeDiagram } from "./BrakeDiagram";
 
 type Props = { locale: Locale; t: Messages };
 
 const container = "mx-auto w-full max-w-(--container-max) px-4 md:px-8";
 
 /**
- * The hero: where we are, what Dawarly does, one large search; beside it the
- * exploded brake (the page's one bold element), whose legend searches each part.
+ * The pickup ticket: what an order looks like once the shop has it ready,
+ * drawn like the carbon-copy receipt books parts counters write in. The
+ * page's one bold element; its progress fills and the shop's stamp lands
+ * once on load (still under reduced motion). An example, and says so.
+ */
+/** The example ticket's numbers (not words, so not in the messages). */
+const EXAMPLE_QUANTITIES = [1, 2];
+const EXAMPLE_CODE = "482 913";
+
+function PickupTicket({ locale, t }: Props) {
+  const k = t.landing.market.ticket;
+  return (
+    <figure aria-labelledby="ticket-label" className="mx-auto w-full max-w-md lg:me-0">
+      <div className="pickup-ticket relative overflow-hidden rounded-xl border border-border bg-surface shadow-(--elevation-md) lg:-rotate-1">
+        <div className="flex items-center justify-between gap-3 bg-brand px-5 py-3 text-brand-fg">
+          <p className="flex items-center gap-2 font-display font-bold">
+            <Ticket aria-hidden="true" className="size-5" />
+            {k.title}
+          </p>
+          <p className="font-display text-sm tabular-nums opacity-90">{k.ref}</p>
+        </div>
+        <div className="flex flex-col gap-5 px-5 pt-5 pb-6">
+          <div>
+            <p className="font-display text-lg font-semibold">{k.shop}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-fg-muted">
+              <MapPin aria-hidden="true" className="size-4 shrink-0" />
+              {k.area}
+            </p>
+          </div>
+          <ul className="flex flex-col gap-2 border-y border-dashed border-border-strong py-3 text-sm">
+            {k.lines.map((line, i) => (
+              <li key={line.name} className="flex items-baseline gap-3">
+                <span className="min-w-0 flex-1">{line.name}</span>
+                <span className="text-fg-muted tabular-nums" dir="ltr">
+                  ×{formatNumber(EXAMPLE_QUANTITIES[i] ?? 1, locale)}
+                </span>
+                <span className="w-20 text-end font-display font-semibold tabular-nums">{line.price}</span>
+              </li>
+            ))}
+          </ul>
+          <ol className="grid grid-cols-3 gap-2" aria-label={k.steps.join("، ")}>
+            {k.steps.map((step, i) => {
+              const current = i === k.steps.length - 1;
+              return (
+                <li key={step} className="flex flex-col gap-2">
+                  <span aria-hidden="true" className="ticket-bar h-1.5 overflow-hidden rounded-full bg-surface-muted">
+                    <span className="ticket-fill block h-full rounded-full bg-brand" style={{ animationDelay: `${300 + i * 350}ms` }} />
+                  </span>
+                  <span className={current ? "flex items-center gap-1 text-xs font-semibold text-brand-ink" : "flex items-center gap-1 text-xs text-fg-muted"}>
+                    {!current && <Check aria-hidden="true" className="size-3.5" />}
+                    {step}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        {/* The tear line, with the two notches a perforated stub has. */}
+        <div aria-hidden="true" className="ticket-tear relative border-t-2 border-dashed border-border-strong" />
+        <div className="flex items-end justify-between gap-4 bg-brand-subtle px-5 pt-4 pb-5">
+          <div>
+            <p className="text-xs font-medium text-fg-muted">{k.codeLabel}</p>
+            <p className="font-display text-4xl font-bold tracking-wider text-brand-ink tabular-nums" dir="ltr">
+              {EXAMPLE_CODE}
+            </p>
+          </div>
+          <div className="text-end">
+            <p className="text-xs font-medium text-fg-muted">{k.pay}</p>
+            <p className="font-display text-xl font-bold tabular-nums">{k.total}</p>
+          </div>
+        </div>
+        <span aria-hidden="true" className="ticket-stamp pointer-events-none absolute end-5 top-20 rounded-md border-[3px] border-brand px-2.5 py-1 font-display text-sm font-black text-brand-ink">
+          {k.steps[k.steps.length - 1]}
+        </span>
+      </div>
+      <figcaption id="ticket-label" className="mt-4 text-center text-sm text-fg-muted">
+        {k.label}
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * The hero: what Dawarly is now (order online, collect at the shop), one
+ * large search, and beside it the pickup ticket.
  */
 export function MarketHero({ locale, t }: Props) {
   const m = t.landing.market;
   const home = t.landing.home;
-  const d = m.diagram;
   return (
-    <section aria-labelledby="hero-title" className="border-b border-border">
-      <div className={`${container} grid grid-cols-1 items-center gap-10 py-10 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14`}>
+    <section aria-labelledby="hero-title" className="overflow-hidden border-b border-border">
+      <div className={`${container} grid grid-cols-1 items-center gap-12 py-10 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16`}>
         <div className="flex flex-col gap-6">
-          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-shell py-1 ps-2.5 pe-3.5 text-sm font-medium text-shell-fg">
-            <MapPin aria-hidden="true" className="size-4 text-accent-bright" />
+          <p className="inline-flex w-fit items-center gap-2 text-sm font-medium text-fg-muted">
+            <MapPin aria-hidden="true" className="size-4 text-brand-ink" />
             {m.eyebrow}
           </p>
-          <h1 id="hero-title" className="max-w-[17ch] text-4xl font-bold md:text-5xl">
+          <h1 id="hero-title" className="max-w-[16ch] text-4xl font-bold md:text-5xl">
             {m.title}
           </h1>
           <p className="max-w-[54ch] text-lg text-fg-muted">{m.subtitle}</p>
@@ -64,41 +146,12 @@ export function MarketHero({ locale, t }: Props) {
               ))}
             </ul>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            <a href="#shops" className="inline-flex min-h-10 items-center gap-1.5 font-medium text-brand-ink underline-offset-4 hover:underline">
-              <Store aria-hidden="true" className="size-4" />
-              {home.shopsCta}
-            </a>
-            <a href="#riders" className="inline-flex min-h-10 items-center gap-1.5 font-medium text-brand-ink underline-offset-4 hover:underline">
-              <Truck aria-hidden="true" className="size-4" />
-              {home.ridersCta}
-            </a>
-          </div>
+          <a href="#shops" className="inline-flex min-h-10 w-fit items-center gap-1.5 text-sm font-medium text-brand-ink underline-offset-4 hover:underline">
+            <Store aria-hidden="true" className="size-4" />
+            {home.shopsCta}
+          </a>
         </div>
-
-        <figure className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-4 md:p-6" aria-labelledby="diagram-title">
-          <BrakeDiagram title={d.title} className="h-auto w-full" />
-          <figcaption className="flex flex-col gap-3 border-t border-border pt-4">
-            <div>
-              <p id="diagram-title" className="font-display font-semibold">
-                {d.title}
-              </p>
-              <p className="text-sm text-fg-muted">{d.caption}</p>
-            </div>
-            <ol className="grid grid-cols-2 gap-x-4 gap-y-1">
-              {d.parts.map((part, i) => (
-                <li key={part.q}>
-                  <Link href={searchHref({ q: part.q, page: 1 })} className="group flex min-h-11 items-center gap-2.5 rounded-md px-1 text-sm font-medium hover:bg-surface-muted">
-                    <span aria-hidden="true" className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-brand font-display text-xs font-bold text-brand-fg">
-                      {i + 1}
-                    </span>
-                    <span className="underline-offset-4 group-hover:underline">{part.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </figcaption>
-        </figure>
+        <PickupTicket locale={locale} t={t} />
       </div>
     </section>
   );

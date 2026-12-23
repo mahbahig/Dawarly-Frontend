@@ -39,7 +39,7 @@ export const MyOrganizationSchema = z.object({
   id: z.string(),
   type: z.string(),
   name: z.string(),
-  phone: z.string(),
+  phone: z.string().nullable(),
   verificationStatus: z.enum(VERIFICATION_STATUSES),
   createdAt: z.string(),
   role: z.enum(MEMBER_ROLES),

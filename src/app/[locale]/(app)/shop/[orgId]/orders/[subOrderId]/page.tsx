@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { areaName } from "@/lib/leads/areas";
 import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { Suspense } from "react";
-import { AutoRefresh } from "@/components/AutoRefresh";
+import { Phone } from "lucide-react";
+import { LiveUpdates } from "@/components/LiveUpdates";
 import { ShopOrderStatusBadge } from "@/components/orders/OrderStatusBadge";
 import { ShopFrame, shopContext } from "@/components/shop/ShopFrame";
 import { ReceiveReturn, SubOrderActions } from "@/components/shop/SubOrderActions";
@@ -38,7 +40,7 @@ export default async function ShopOrderPage({ params }: PageProps<"/[locale]/sho
   );
 }
 
-const CLOSE_REASONS = ["out_of_stock", "damaged", "price_error", "other"] as const;
+const CLOSE_REASONS = ["not_collected", "out_of_stock", "damaged", "price_error", "other"] as const;
 
 async function ShopOrder({ locale, t, params }: { locale: Locale; t: Messages; params: PageProps<"/[locale]/shop/[orgId]/orders/[subOrderId]">["params"] }) {
   const { orgId, subOrderId } = await params;
@@ -56,11 +58,11 @@ async function ShopOrder({ locale, t, params }: { locale: Locale; t: Messages; p
 
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="orders">
-      {live && <AutoRefresh seconds={15} />}
+      {live && <LiveUpdates path={`/orgs/${encodeURIComponent(orgId)}/notifications/stream`} chimeFor={["new_order"]} />}
       <PageHeader
         eyebrow={shop.name}
         title={fillTemplate(o.order, { ref: orderRef(sub.orderId) })}
-        description={`${fillTemplate(o.receivedOn, { date: formatDateTime(sub.createdAt, locale) })} · ${fillTemplate(o.branch, { area: sub.branch.area })}`}
+        description={`${fillTemplate(o.receivedOn, { date: formatDateTime(sub.createdAt, locale) })} · ${fillTemplate(o.branch, { area: areaName(sub.branch.area, locale) })}`}
         meta={<ShopOrderStatusBadge status={sub.status} t={t} />}
         breadcrumbs={[{ label: t.shell.nav.shopOrders, href: `/shop/${orgId}/orders` }, { label: orderRef(sub.orderId) }]}
       />
@@ -108,13 +110,44 @@ async function ShopOrder({ locale, t, params }: { locale: Locale; t: Messages; p
               </dd>
             </dl>
           </Section>
-          <p className="text-sm text-fg-muted">{o.privacy}</p>
+          <p className="text-sm text-fg-muted">{sub.fulfilment === "pickup" ? o.pickupPrivacy : o.privacy}</p>
         </div>
 
         {/* On phones the decision comes first; on wide screens it sits beside the parts. */}
         <div className="order-first flex flex-col gap-6 lg:order-none">
+          {sub.fulfilment === "pickup" && sub.customer?.name && (
+            <Section title={o.customerTitle}>
+              <div className="flex flex-wrap items-center justify-between gap-3" data-testid="pickup-customer">
+                <div>
+                  <p className="font-medium">{sub.customer.name}</p>
+                  {sub.customer.phone && (
+                    <p dir="ltr" className="text-sm text-fg-muted tabular-nums">
+                      {sub.customer.phone}
+                    </p>
+                  )}
+                </div>
+                {sub.customer.phone && (
+                  <a href={`tel:${sub.customer.phone}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border-strong px-3 text-sm font-medium hover:border-fg">
+                    <Phone aria-hidden="true" className="size-4" />
+                    {o.call}
+                  </a>
+                )}
+              </div>
+              {sub.status === "ready_for_pickup" && sub.readyAt && (
+                <p className="mt-3 text-sm text-fg-muted">
+                  {o.waitingCollection} {fillTemplate(t.orders.readySince, { time: formatDateTime(sub.readyAt, locale) })}
+                </p>
+              )}
+              {sub.collectedAt && <p className="mt-3 text-sm">{fillTemplate(t.orders.collectedOn, { date: formatDateTime(sub.collectedAt, locale) })}</p>}
+            </Section>
+          )}
+          {sub.fulfilment === "pickup" && ["pending_shop", "confirmed", "ready_for_pickup"].includes(sub.status) && (
+            <Section title={sub.status === "pending_shop" ? o.confirmTitle : sub.status === "confirmed" ? o.readyTitle : o.handOverTitle}>
+              {manage ? <SubOrderActions t={t} orgId={orgId} subOrder={sub} /> : <p className="text-sm text-fg-muted">{o.readOnly}</p>}
+            </Section>
+          )}
           {/* One "Delivery" section: the rider's progress, then (while still confirmed) cancelling. */}
-          {(sub.status === "pending_shop" || (sub.status === "confirmed" && !delivery && !comingBack)) && (
+          {sub.fulfilment === "delivery" && (sub.status === "pending_shop" || (sub.status === "confirmed" && !delivery && !comingBack)) && (
             <Section title={sub.status === "pending_shop" ? o.confirmTitle : o.deliveryTitle}>
               {manage ? <SubOrderActions t={t} orgId={orgId} subOrder={sub} /> : <p className="text-sm text-fg-muted">{o.readOnly}</p>}
             </Section>

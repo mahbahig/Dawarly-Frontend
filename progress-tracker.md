@@ -25,6 +25,7 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 | F11 | Rider app (mobile web) | Done (pickup photos wait on the Backend; real-device check pending) | [F11](spec/implemented/F11-rider-app.md) | F4, Backend B13 |
 | F12 | Admin panel | Done (catalog curation and flagged listings wait on the Backend) | [F12](spec/implemented/F12-admin.md) | F4, Backend B15 |
 | F13 | Launch readiness: performance, accessibility, security checks | Not started | [F13](spec/planned/F13-launch-readiness.md) | all |
+| F14 | Pickup orders, live shop orders (SSE), invitation-only shops, landing and "Carbon" palette | Done | [F14](spec/implemented/F14-pickup-live-orders.md) | F7, F9, F12, Backend B22 |
 
 ## Open questions
 
@@ -35,6 +36,12 @@ Status: Not started · In progress · Blocked · Done. Each unit has a spec in `
 ## Session notes
 
 Newest first.
+
+### 2026-12-23: F14 pickup and live orders
+
+- Orders are collected at the shop (Backend B22): pickup checkout, pickup ticket with code on the order page, shop actions ready and hand over, live updates over SSE for buyer and shop, admin "invite a shop". Landing rewritten for pickup and invitation-only shops; riders removed from it. Palette "Carbon".
+- Fixed: rider offer stream URL (missing `/v1`), nullable shop phone.
+- Evidence: tsc and lint clean; vitest 28 files, 245 tests; Playwright 277 passed (new pickup and live-push tests); two-browser pickup run against the local API (see F14).
 
 ### 2026-12-16: redesign, the "Corniche" identity
 

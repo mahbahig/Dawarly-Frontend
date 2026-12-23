@@ -1,7 +1,7 @@
-import { BadgeCheck, CarFront, CheckCircle2, HandCoins, KeyRound, ShieldCheck, Store, Truck, Wallet } from "lucide-react";
+import { BadgeCheck, BellRing, Boxes, CheckCircle2, FileSpreadsheet, HandCoins, KeyRound, LogIn, PackageCheck, Store, Users, Wrench } from "lucide-react";
+import Link from "next/link";
 import { PublicHeader } from "@/components/shell/PublicHeader";
 import { StoreFooter } from "@/components/shell/StoreFooter";
-import { ButtonLink } from "@/components/ui";
 import type { Locale } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/messages/ar";
 import { ALEXANDRIA_AREAS } from "@/lib/leads/areas";
@@ -29,9 +29,8 @@ export function SiteHeader({ locale, t }: Props) {
       locale={locale}
       t={t}
       links={[
-        { href: "#how", label: t.landing.buyers.title },
+        { href: "#how", label: t.landing.nav.buyers },
         { href: "#shops", label: t.landing.nav.shops },
-        { href: "#riders", label: t.landing.nav.riders },
         { href: "#faq", label: t.landing.nav.faq },
       ]}
     />
@@ -40,7 +39,7 @@ export function SiteHeader({ locale, t }: Props) {
 
 /** The three rules buyers can rely on, as one quiet strip under the hero. */
 export function Pillars({ t }: Props) {
-  const icons = [BadgeCheck, CarFront, HandCoins];
+  const icons = [PackageCheck, HandCoins, BadgeCheck];
   return (
     <section aria-label={t.landing.home.benefits.eyebrow} className="border-b border-border bg-surface">
       <ul className={`${container} grid grid-cols-1 divide-border py-2 md:grid-cols-3 md:divide-x rtl:md:divide-x-reverse`}>
@@ -62,18 +61,18 @@ export function Pillars({ t }: Props) {
 }
 
 /**
- * How a part reaches you, as a road: an asphalt band with a dashed mint
- * lane line, the five real steps as numbered stops (choosing, then the
- * delivery). Vertical on phones, along the reading direction from md.
+ * How it works, as a route on the graphite band: a dashed line through the
+ * four real steps, numbered because they are a sequence (search, order, the
+ * shop prepares, collect). Vertical on phones, along the reading direction from md.
  */
 export function Road({ t }: Props) {
   const r = t.landing.market.road;
-  const stops = [...t.landing.buyers.steps.slice(0, 2), ...t.landing.home.delivery.steps];
+  const stops = t.landing.home.steps;
   return (
     <section id="how" aria-labelledby="how-title" className="shell-hero py-16 md:py-20">
       <div className={`${container} flex flex-col gap-12`}>
         <Heading id="how-title" title={r.title} intro={r.intro} tone="asphalt" />
-        <ol className="relative grid grid-cols-1 gap-8 md:grid-cols-5 md:gap-6">
+        <ol className="relative grid grid-cols-1 gap-8 md:grid-cols-4 md:gap-8">
           {/* The lane line: down the reading start on phones, across on wider screens. */}
           <span aria-hidden="true" className="absolute inset-y-4 start-4.25 w-0 border-s-2 border-dashed border-accent-bright md:inset-x-4 md:top-4.25 md:bottom-auto md:h-0 md:w-auto md:border-s-0 md:border-t-2" />
           {stops.map((stop, i) => (
@@ -91,10 +90,10 @@ export function Road({ t }: Props) {
   );
 }
 
-/** The rules behind the promises (verification, the two codes, the ledger). */
+/** What makes it work for mechanics and owners (several shops, a job reference, the code). */
 export function Trust({ t }: Props) {
   const trust = t.landing.home.trust;
-  const icons = [ShieldCheck, KeyRound, Wallet];
+  const icons = [Store, Wrench, KeyRound];
   return (
     <section aria-labelledby="trust-title" className="py-16 md:py-20">
       <div className={`${container} flex flex-col gap-10`}>
@@ -129,9 +128,12 @@ function formText(t: Messages, title: string): LeadFormText {
   };
 }
 
-function SignUp({ id, locale, t, section, kind }: Props & { id: string; section: Messages["landing"]["shops"]; kind: "shop" | "rider" }) {
+/** Shops join by invitation (B22): what the dashboard does, and the request form (a shop lead). */
+function ShopInvite({ id, locale, t }: Props & { id: string }) {
+  const section = t.landing.shops;
+  const kind = "shop" as const;
   const areas = ALEXANDRIA_AREAS.map((a) => ({ value: a.value, label: locale === "ar" ? a.ar : a.value }));
-  const Icon = kind === "shop" ? Store : Truck;
+  const Icon = Store;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="grid grid-cols-1 items-start gap-8 rounded-xl border border-border bg-surface p-5 md:p-8 lg:grid-cols-[1fr_1.15fr] lg:gap-12">
       <div className="flex flex-col gap-5">
@@ -145,13 +147,20 @@ function SignUp({ id, locale, t, section, kind }: Props & { id: string; section:
           <p className="text-fg-muted">{section.intro}</p>
         </div>
         <ul className="flex flex-col gap-3">
-          {section.points.map((point) => (
-            <li key={point} className="flex gap-3">
-              <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success-ink" />
-              <span>{point}</span>
-            </li>
-          ))}
+          {section.points.map((point, i) => {
+            const PointIcon = [BellRing, Boxes, FileSpreadsheet, Users][i] ?? CheckCircle2;
+            return (
+              <li key={point} className="flex gap-3">
+                <PointIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand-ink" />
+                <span>{point}</span>
+              </li>
+            );
+          })}
         </ul>
+        <Link href="/login?next=%2Fshop" className="inline-flex min-h-11 w-fit items-center gap-2 font-medium text-brand-ink underline-offset-4 hover:underline">
+          <LogIn aria-hidden="true" className="size-4 flip-rtl" />
+          {t.landing.home.shopsSignIn}
+        </Link>
       </div>
       <div className="rounded-lg bg-bg p-5 md:p-6">
         <h4 className="mb-5 font-display text-lg font-semibold">{section.formTitle}</h4>
@@ -168,23 +177,14 @@ function SignUp({ id, locale, t, section, kind }: Props & { id: string; section:
   );
 }
 
-/** Joining: the pilot note, then shops and riders, each with its sign-up form. */
+/** For shops: invitation only (B22), the pilot note, then the dashboard and the request form. */
 export function Join(props: Props) {
   const { t } = props;
   return (
     <section aria-labelledby="join-title" className="border-t border-border py-16 md:py-20">
       <div className={`${container} flex flex-col gap-8`}>
-        <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-end">
-          <Heading id="join-title" title={t.landing.market.joinTitle} intro={t.landing.pilot.body} />
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink href="#shops">{t.landing.home.shopsCta}</ButtonLink>
-            <ButtonLink href="#riders" variant="secondary">
-              {t.landing.home.ridersCta}
-            </ButtonLink>
-          </div>
-        </div>
-        <SignUp {...props} id="shops" section={t.landing.shops} kind="shop" />
-        <SignUp {...props} id="riders" section={t.landing.riders} kind="rider" />
+        <Heading id="join-title" title={t.landing.market.joinTitle} intro={t.landing.pilot.body} />
+        <ShopInvite {...props} id="shops" />
       </div>
     </section>
   );

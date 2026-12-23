@@ -4,9 +4,8 @@ import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { Suspense } from "react";
 import { ChevronRight, ClipboardList } from "lucide-react";
-import { AutoRefresh } from "@/components/AutoRefresh";
+import { LiveUpdates } from "@/components/LiveUpdates";
 import { ShopOrderStatusBadge } from "@/components/orders/OrderStatusBadge";
-import { NewOrderChime } from "@/components/shop/NewOrderChime";
 import { ShopFrame, shopContext } from "@/components/shop/ShopFrame";
 import { Alert, DataTable, EmptyState, LinkTabs, Money, PageHeader, Skeleton, Td, Th, THead, Tr } from "@/components/ui";
 import { fillTemplate, formatDateTime, formatNumber } from "@/lib/format";
@@ -22,9 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * A shop's incoming orders (F9): the ones waiting for it first, or all of
- * them. The page re-reads itself, so new orders appear without a reload, and
- * a chime plays when the number waiting goes up.
+ * A shop's incoming orders (F9, B22), as the counter works them: waiting for
+ * confirmation, being prepared, ready and waiting for the buyer, or all.
+ * Live over the shop's notification stream (SSE): a new order re-reads the
+ * page, chimes and shows a toast, with no reload.
  */
 export default async function ShopOrdersPage({ params, searchParams }: PageProps<"/[locale]/shop/[orgId]/orders">) {
   const locale = await rootLocale();
@@ -36,6 +36,8 @@ export default async function ShopOrdersPage({ params, searchParams }: PageProps
     </Suspense>
   );
 }
+
+const TABS = ["pending", "preparing", "ready", "all"] as const;
 
 async function Orders({
   locale,
@@ -52,18 +54,22 @@ async function Orders({
   const { shop, shops } = await shopContext(locale, orgId, `/shop/${orgId}/orders`);
   if (!can(shop, "orders.read")) notFound();
   const raw = (await searchParams).status;
-  const all = (Array.isArray(raw) ? raw[0] : raw) === "all";
-  const [pending, items] = await Promise.all([getSubOrders(orgId, "pending_shop"), all ? getSubOrders(orgId) : null]);
-  const list = items ?? pending;
+  const tab = TABS.find((x) => x === (Array.isArray(raw) ? raw[0] : raw)) ?? "pending";
+  const [pending, preparing, ready, everything] = await Promise.all([
+    getSubOrders(orgId, "pending_shop"),
+    getSubOrders(orgId, "confirmed"),
+    getSubOrders(orgId, "ready_for_pickup"),
+    tab === "all" ? getSubOrders(orgId) : null,
+  ]);
+  const list = { pending, preparing, ready, all: everything ?? [] }[tab];
+  const all = tab === "all";
   const o = t.shopOrders;
   const base = `/shop/${orgId}/orders`;
   const count = (sub: (typeof list)[number]) => sub.lines.reduce((sum, line) => sum + line.quantity, 0);
 
   return (
     <ShopFrame t={t} shop={shop} shops={shops} section="orders">
-      <AutoRefresh seconds={15} />
-      <NewOrderChime pending={pending.length} />
-      <PageHeader title={o.title} description={o.autoUpdate} />
+      <PageHeader title={o.title} actions={<LiveUpdates path={`/orgs/${encodeURIComponent(orgId)}/notifications/stream`} chimeFor={["new_order"]} onLabel={o.liveOn} offLabel={o.liveOff} />} />
       {pending.length > 0 && (
         <Alert tone="warning" title={fillTemplate(o.newOrders, { count: formatNumber(pending.length, locale) })} />
       )}
@@ -71,12 +77,14 @@ async function Orders({
         <LinkTabs
           label={o.title}
           tabs={[
-            { href: base, label: o.toConfirm, active: !all, count: pending.length > 0 ? formatNumber(pending.length, locale) : undefined },
+            { href: base, label: o.toConfirm, active: tab === "pending", count: pending.length > 0 ? formatNumber(pending.length, locale) : undefined },
+            { href: `${base}?status=preparing`, label: o.tabPreparing, active: tab === "preparing", count: preparing.length > 0 ? formatNumber(preparing.length, locale) : undefined },
+            { href: `${base}?status=ready`, label: o.tabReady, active: tab === "ready", count: ready.length > 0 ? formatNumber(ready.length, locale) : undefined },
             { href: `${base}?status=all`, label: o.all, active: all },
           ]}
         />
         {list.length === 0 ? (
-          <EmptyState icon={<ClipboardList className="size-5" />} title={all ? o.empty : o.emptyToConfirm} />
+          <EmptyState icon={<ClipboardList className="size-5" />} title={{ pending: o.emptyToConfirm, preparing: o.emptyPreparing, ready: o.emptyReady, all: o.empty }[tab]} />
         ) : (
           <DataTable
             caption={o.title}
@@ -91,6 +99,7 @@ async function Orders({
                       <ShopOrderStatusBadge status={sub.status} t={t} />
                     </div>
                     <p className="text-sm text-fg-muted">{sub.lines.map((line) => line.title).join(locale === "ar" ? "، " : ", ")}</p>
+                    {sub.customer?.name && <p className="text-sm">{fillTemplate(o.collector, { name: sub.customer.name })}</p>}
                     <div className="flex items-center justify-between gap-3 text-sm">
                       <span className="text-fg-muted">{formatDateTime(sub.createdAt, locale)}</span>
                       <span className="font-semibold">
@@ -122,6 +131,7 @@ async function Orders({
                       {fillTemplate(o.order, { ref: orderRef(sub.orderId) })}
                     </Link>
                     <p className="max-w-md truncate text-xs text-fg-muted">{sub.lines.map((line) => line.title).join(locale === "ar" ? "، " : ", ")}</p>
+                    {sub.customer?.name && <p className="text-xs">{fillTemplate(o.collector, { name: sub.customer.name })}</p>}
                   </Td>
                   <Td className="whitespace-nowrap text-fg-muted">{formatDateTime(sub.createdAt, locale)}</Td>
                   <Td className="text-end tabular">{formatNumber(count(sub), locale)}</Td>

@@ -45,6 +45,7 @@ const twoShops: Cart = {
     { shop: { id: "s-Miami Motors", name: "Miami Motors" }, branch: { id: "b-Miami Motors", area: "Miami" }, offerIds: ["o2"], itemsPiastres: 25000, deliveryFeePiastres: 3000, totalPiastres: 28000 },
   ],
   totals: { itemsPiastres: 50000, deliveryPiastres: 6000, totalPiastres: 123456, pickupPoints: 2 },
+  fulfilment: { methods: ["delivery"], pickupTotalPiastres: 50000 },
   canCheckout: true,
 };
 
@@ -172,5 +173,41 @@ describe("CheckoutForm", () => {
     submit();
     expect(await screen.findByText(en.checkout.cartChanged)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: en.checkout.backToCart })).toHaveAttribute("href", "/cart");
+  });
+});
+
+/** B22: the same two shops when the API offers pickup only (the default). */
+const pickupOnly: Cart = { ...twoShops, fulfilment: { methods: ["pickup"], pickupTotalPiastres: 50000 } };
+
+describe("pickup (B22)", () => {
+  it("the cart shows no delivery fee and the API's pickup total", () => {
+    render(<CartView locale="en" t={en} initial={pickupOnly} />);
+    expect(screen.queryByText(en.cart.deliveryFee)).toBeNull();
+    expect(screen.getByTestId("cart-total")).toHaveTextContent("EGP 500");
+    expect(screen.getByText(en.cart.pickupNote)).toBeInTheDocument();
+  });
+
+  it("checkout asks only who will collect, and sends pickup with the pickup total", async () => {
+    api.placeOrder.mockResolvedValue({ id: "order-9" });
+    render(<CheckoutForm locale="en" t={en} cart={pickupOnly} defaultPhone="01012345678" />);
+    expect(screen.queryByLabelText(new RegExp(en.checkout.area))).toBeNull();
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+    expect(screen.getByText(en.checkout.payAtShop)).toBeInTheDocument();
+    expect(screen.getByTestId("checkout-total")).toHaveTextContent("EGP 500");
+    await userEvent.type(screen.getByLabelText(new RegExp(en.checkout.contactName)), "Hassan Garage");
+    submit();
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/orders/order-9?placed=1"));
+    const [request] = api.placeOrder.mock.calls[0];
+    expect(request).toEqual({ pickup: { contactName: "Hassan Garage", contactPhone: "+201012345678" }, reference: null, expectedTotalPiastres: 50000 });
+  });
+
+  it("when delivery is also offered, the buyer can switch to it", async () => {
+    api.placeOrder.mockResolvedValue({ id: "order-10" });
+    render(<CheckoutForm locale="en" t={en} cart={{ ...twoShops, fulfilment: { methods: ["pickup", "delivery"], pickupTotalPiastres: 50000 } }} defaultPhone="01012345678" />);
+    await userEvent.click(screen.getByLabelText(en.checkout.methodDelivery));
+    await fillDelivery();
+    submit();
+    await waitFor(() => expect(router.push).toHaveBeenCalled());
+    expect(api.placeOrder.mock.calls[0][0]).toMatchObject({ expectedTotalPiastres: 123456, delivery: { area: "Smouha" } });
   });
 });

@@ -32,7 +32,7 @@ export async function cartCount(): Promise<number> {
   }
 }
 
-/** The cart with its count on a petrol tag. */
+/** The cart with its count on a carbon tag. */
 export function CartLink({ count, label, className = iconButton }: { count: number; label: string; className?: string }) {
   return (
     <Link href="/cart" aria-label={count > 0 ? `${label} (${count})` : label} className={className} data-testid="header-cart">
@@ -91,7 +91,7 @@ async function Actions({ locale, t }: { locale: Locale; t: Messages }) {
   );
 }
 
-/** The search: one field and a petrol Search button (GET /search, works without JavaScript). */
+/** The search: one field and a carbon Search button (GET /search, works without JavaScript). */
 function SearchForm({ t, id, className }: { t: Messages; id: string; className?: string }) {
   return (
     <form action="/search" method="get" role="search" className={className}>

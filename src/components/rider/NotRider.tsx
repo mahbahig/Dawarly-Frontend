@@ -13,7 +13,7 @@ export function NotRider({ t }: { t: Messages["riderApp"] }) {
         {t.notRider.title}
       </h1>
       <p>{t.notRider.body}</p>
-      <ButtonLink href="/#riders" size="xl">
+      <ButtonLink href="/support" size="xl">
         {t.notRider.apply}
       </ButtonLink>
     </section>

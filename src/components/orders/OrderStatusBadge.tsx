@@ -1,10 +1,12 @@
 import { Badge, type BadgeTone } from "@/components/ui";
 import type { Messages } from "@/lib/i18n/messages/ar";
-import type { SubOrderStatus } from "@/lib/orders/schemas";
+import type { Fulfilment, SubOrderStatus } from "@/lib/orders/schemas";
 
 export const ORDER_STATUS_TONE: Record<SubOrderStatus, BadgeTone> = {
   pending_shop: "warning",
   confirmed: "info",
+  ready_for_pickup: "brand",
+  collected: "success",
   dispatched: "info",
   picked_up: "brand",
   delivered: "success",
@@ -24,20 +26,27 @@ export function ShopOrderStatusBadge({ status, t }: { status: SubOrderStatus; t:
 
 /** The happy path, in order; a closed sub-order shows its final state instead. */
 export const STEPS: readonly SubOrderStatus[] = ["pending_shop", "confirmed", "dispatched", "picked_up", "delivered"];
+/** Pickup (B22): ordered, the shop prepares, ready at the counter, collected. */
+export const PICKUP_STEPS = ["pending_shop", "confirmed", "ready_for_pickup", "collected"] as const satisfies readonly SubOrderStatus[];
 
 /**
- * Where a sub-order is on the way to delivery: a five-step bar, done steps in
- * green, the current one in brand blue (aria-current="step"), labels below.
+ * Where a sub-order is on its way: a step bar, done steps in green, the
+ * current one in brand blue (aria-current="step"), labels below. Pickup has
+ * four steps, delivery five.
  */
-export function OrderSteps({ status, t }: { status: SubOrderStatus; t: Messages }) {
-  const at = STEPS.indexOf(status);
+export function OrderSteps({ status, t, fulfilment = "delivery" }: { status: SubOrderStatus; t: Messages; fulfilment?: Fulfilment }) {
+  const steps: readonly SubOrderStatus[] = fulfilment === "pickup" ? PICKUP_STEPS : STEPS;
+  const at = steps.indexOf(status);
   if (at < 0) return null;
+  const label = (step: SubOrderStatus) =>
+    fulfilment === "pickup" ? t.orders.pickupSteps[step as (typeof PICKUP_STEPS)[number]] : t.orders.status[step];
+  const done = (i: number) => i < at || (i === at && at === steps.length - 1);
   return (
-    <ol className="grid grid-cols-5 gap-1.5" aria-label={t.orders.status[status]}>
-      {STEPS.map((step, i) => (
+    <ol className={`grid gap-1.5 ${steps.length === 4 ? "grid-cols-4" : "grid-cols-5"}`} aria-label={t.orders.status[status]}>
+      {steps.map((step, i) => (
         <li key={step} aria-current={i === at ? "step" : undefined} className="flex min-w-0 flex-col gap-1.5">
-          <span aria-hidden="true" className={`h-1.5 rounded-full ${i < at ? "bg-success" : i === at ? "bg-brand" : "bg-border"}`} />
-          <span className={`text-xs leading-tight ${i === at ? "font-semibold text-fg" : i < at ? "text-fg-muted" : "text-fg-subtle"}`}>{t.orders.status[step]}</span>
+          <span aria-hidden="true" className={`h-1.5 rounded-full ${done(i) ? "bg-success" : i === at ? "bg-brand" : "bg-border"}`} />
+          <span className={`text-xs leading-tight ${i === at ? "font-semibold text-fg" : i < at ? "text-fg-muted" : "text-fg-subtle"}`}>{label(step)}</span>
         </li>
       ))}
     </ol>

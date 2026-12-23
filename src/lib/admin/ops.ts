@@ -95,3 +95,20 @@ export function assignJob(jobId: string, riderId: string) {
 export function unlockCode(jobId: string, kind: "pickup" | "delivery") {
   return call(() => apiRequest({ method: "POST", path: `/admin/delivery-jobs/${encodeURIComponent(jobId)}/codes/${kind}/unlock`, schema: Ok }));
 }
+
+export interface InviteShopRequest {
+  ownerPhone: string;
+  type: "parts_shop" | "repair_shop" | "both";
+  name: string;
+  phone: string | null;
+  branch: { name: string; area: string; addressLine: string; phone: string | null };
+}
+
+/**
+ * B22: shops join by invitation only. Creates the shop (pending verification)
+ * owned by the account with `ownerPhone`, creating that account if needed; the
+ * owner then signs in with that number.
+ */
+export function inviteShop(body: InviteShopRequest): Promise<AdminShopDetail> {
+  return call(() => apiRequest({ method: "POST", path: "/admin/shops", body, schema: AdminShopDetailSchema }));
+}

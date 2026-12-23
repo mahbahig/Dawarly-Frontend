@@ -497,6 +497,12 @@ function send(res, status, body, extraHeaders = {}) {
 
 const clear = ["dawarly_at=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"];
 
+/** Open SSE responses per phone (B22 live updates). */
+const liveStreams = new Map();
+function pushLive(phone, event) {
+  for (const res of liveStreams.get(phone) ?? []) res.write(`event: notification\nid: ${event.id}\ndata: ${JSON.stringify(event)}\n\n`);
+}
+
 createServer(async (req, res) => {
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
@@ -515,8 +521,20 @@ createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const route = `${req.method} ${url.pathname}`;
 
-  // Vehicle tree (public) and garage (B6).
+  // Live notification streams (B22, SSE): held open; the test hooks below push to them.
   let match;
+  if ((match = route.match(/^GET \/v1\/(?:me|orgs\/[^/]+)\/notifications\/stream$/))) {
+    if (!phone) return send(res, 401, error("UNAUTHENTICATED"));
+    res.writeHead(200, { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Credentials": "true", "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
+    res.write(": connected\n\n");
+    const set = liveStreams.get(phone) ?? new Set();
+    liveStreams.set(phone, set);
+    set.add(res);
+    req.on("close", () => set.delete(res));
+    return;
+  }
+
+  // Vehicle tree (public) and garage (B6).
   if (route === "GET /v1/vehicles/makes") {
     return send(res, 200, { items: MAKES.filter((m) => m.vehicleType === url.searchParams.get("type")) });
   }
@@ -672,10 +690,14 @@ createServer(async (req, res) => {
     const sub = {
       id: uuid(12000 + n), orderId: uuid(11000 + n), branch: { id: BRANCHES[0].id, area: BRANCHES[0].area }, status: "pending_shop",
       totals: { itemsPiastres: 84_000, commissionPiastres: 0 }, closed: null,
+      fulfilment: body.fulfilment ?? "delivery",
+      customer: body.fulfilment === "pickup" ? { name: "Hassan Garage", phone: "+201012345678" } : null,
+      readyAt: null, collectedAt: null, pickupCode: "482913", failedAttempts: 0,
       lines: [{ id: uuid(13000 + n), offerId: uuid(8001), partId: null, title: body.title ?? "Front brake pads", condition: "new", warrantyDays: 30, unitPricePiastres: 42_000, quantity: 2, totalPiastres: 84_000 }],
       createdAt: new Date().toISOString(), confirmedAt: null,
     };
     list.unshift(sub);
+    pushLive(body.phone, { id: uuid(16000 + n), template: "new_order", createdAt: sub.createdAt, title: `New order ${sub.orderId.slice(-6).toUpperCase()}`, body: "Confirm or reject it on Dawarly.", link: null });
     return send(res, 201, { subOrder: sub });
   }
   // Move a sub-order's delivery along (a rider accepted, or a refused part is coming back).
@@ -838,14 +860,32 @@ createServer(async (req, res) => {
         if (subOrder.status === "confirmed") return send(res, 200, { subOrder }); // idempotent, like the API
         if (subOrder.status !== "pending_shop") return send(res, 409, error("ORDER_STATUS_CONFLICT"));
         Object.assign(subOrder, { status: "confirmed", confirmedAt: new Date().toISOString() });
+        if (subOrder.fulfilment === "pickup") return send(res, 200, { subOrder }); // B22: no rider for pickup
         const jobs = shopJobs.get(phone) ?? [];
         shopJobs.set(phone, jobs);
         jobs.unshift({ id: uuid(14000 + ++shopOrderSeq), kind: "delivery", status: "searching", subOrderId: subOrder.id, rider: null, itemsPiastres: subOrder.totals.itemsPiastres, pickupCode: null, createdAt: new Date().toISOString() });
         return send(res, 200, { subOrder });
       }
+      // Pickup (B22): ready at the counter, then handed over against the buyer's code.
+      if (req.method === "POST" && sub === "ready") {
+        if (subOrder.fulfilment !== "pickup" || subOrder.status !== "confirmed") return send(res, 409, error("ORDER_STATUS_CONFLICT"));
+        Object.assign(subOrder, { status: "ready_for_pickup", readyAt: new Date().toISOString() });
+        return send(res, 200, { subOrder });
+      }
+      if (req.method === "POST" && sub === "collect") {
+        if (subOrder.fulfilment !== "pickup" || subOrder.status !== "ready_for_pickup") return send(res, 409, error("ORDER_STATUS_CONFLICT"));
+        if (subOrder.failedAttempts >= 5) return send(res, 409, error("HANDOVER_CODE_LOCKED"));
+        if (body.code !== subOrder.pickupCode) {
+          subOrder.failedAttempts += 1;
+          return send(res, 422, { ...error("HANDOVER_CODE_INVALID"), details: [{ path: "code", issue: "wrong code", attemptsLeft: 5 - subOrder.failedAttempts }] });
+        }
+        Object.assign(subOrder, { status: "collected", collectedAt: new Date().toISOString() });
+        return send(res, 200, { subOrder });
+      }
       if (req.method === "POST" && (sub === "reject" || sub === "cancel")) {
-        if (!SHOP_CLOSE_REASONS.includes(body.reason)) return send(res, 400, error("VALIDATION_FAILED"));
-        if (subOrder.status !== (sub === "reject" ? "pending_shop" : "confirmed")) return send(res, 409, error("ORDER_STATUS_CONFLICT"));
+        if (!SHOP_CLOSE_REASONS.includes(body.reason) && body.reason !== "not_collected") return send(res, 400, error("VALIDATION_FAILED"));
+        const open = sub === "reject" ? ["pending_shop"] : ["confirmed", "ready_for_pickup"];
+        if (!open.includes(subOrder.status)) return send(res, 409, error("ORDER_STATUS_CONFLICT"));
         Object.assign(subOrder, { status: sub === "reject" ? "rejected" : "cancelled", closed: { by: "shop", reason: body.reason, note: body.note ?? null, at: new Date().toISOString() } });
         for (const job of shopJobs.get(phone) ?? []) if (job.subOrderId === subOrder.id && job.status === "searching") job.status = "cancelled";
         return send(res, 200, { subOrder });

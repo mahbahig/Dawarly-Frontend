@@ -149,10 +149,10 @@ test.describe("rider app", () => {
     await expect(page.getByText("Done", { exact: true })).toBeVisible();
   });
 
-  test("someone who is not a rider is told where to apply", async ({ page }) => {
+  test("someone who is not a rider is pointed to support", async ({ page }) => {
     await signIn(page, testPhone("2222"), "/rider");
     await expect(page.getByTestId("not-rider")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Apply as a rider" })).toHaveAttribute("href", /#riders$/);
+    await expect(page.getByRole("link", { name: "Contact support" })).toHaveAttribute("href", /\/support$/);
     await page.goto("/rider/wallet");
     await expect(page.getByTestId("not-rider")).toBeVisible();
   });

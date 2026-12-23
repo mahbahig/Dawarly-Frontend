@@ -4,7 +4,7 @@ import { Radar } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/components/ui";
-import { apiBaseUrl } from "@/lib/api/client";
+import { apiBaseUrl, buildUrl } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import type { Locale } from "@/lib/format";
 import type { Messages } from "@/lib/i18n/messages/ar";
@@ -41,7 +41,7 @@ export function OfferFeed({ initial, locale, t, errors }: { initial: RiderOffer[
     }, POLL_MS);
     let source: EventSource | null = null;
     try {
-      source = new EventSource(`${apiBaseUrl()}/rider/offers/stream`, { withCredentials: true });
+      source = new EventSource(buildUrl(apiBaseUrl(), "/rider/offers/stream"), { withCredentials: true });
       source.addEventListener("offer", () => void reload());
       source.addEventListener("offer_withdrawn", () => void reload());
       source.onerror = () => {

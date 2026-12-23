@@ -1,4 +1,5 @@
 import { AddToCart } from "@/components/orders/AddToCart";
+import { areaName } from "@/lib/leads/areas";
 import { Badge, Card, ConditionBadge, Money } from "@/components/ui";
 import { fillTemplate, formatNumber } from "@/lib/format";
 import type { Locale } from "@/lib/i18n/config";
@@ -37,7 +38,7 @@ export function OfferList({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-display font-semibold">{offer.shop.name}</p>
-                <p className="text-sm text-fg-muted">{offer.branch.area}</p>
+                <p className="text-sm text-fg-muted">{areaName(offer.branch.area, locale)}</p>
               </div>
               <div className="flex flex-col items-end gap-1">
                 {offer.pricePiastres === lowest && <span className="rounded-xs bg-brand px-1.5 font-display text-xs font-bold text-brand-fg">{t.part.lowestPrice}</span>}

@@ -6,7 +6,7 @@ import { Spinner } from "./Spinner";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "subtle" | "on-brand";
 export type ButtonSize = "sm" | "md" | "lg" | "xl";
 
-// Primary is petrol with white text: the one action that moves things on. Secondary is
+// Primary is carbon blue with white text: the one action that moves things on. Secondary is
 // paper with a firm border, ghost is bare, danger red, on-brand for the asphalt frame.
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "btn-primary bg-brand text-brand-fg hover:bg-brand-hover active:bg-brand-active",

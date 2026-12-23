@@ -1,6 +1,6 @@
 import { apiRequest } from "@/lib/api/client";
 import { withSessionRefresh } from "@/lib/auth/api";
-import { CartSchema, OrderResponseSchema, type Cart, type DeliveryDetails, type Order } from "./schemas";
+import { CartSchema, OrderResponseSchema, type Cart, type DeliveryDetails, type Order, type PickupDetails } from "./schemas";
 
 // Browser calls (client components). Each needs a session and renews it once on 401.
 
@@ -15,8 +15,10 @@ export function removeCartItem(offerId: string): Promise<Cart> {
   return withSessionRefresh(() => apiRequest({ method: "DELETE", path: itemPath(offerId), schema: CartSchema }));
 }
 
+/** Exactly one of `pickup` (B22, the default) or `delivery` (only where the API offers it). */
 export interface CheckoutRequest {
-  delivery: DeliveryDetails;
+  pickup?: PickupDetails;
+  delivery?: DeliveryDetails;
   /** A mechanic's job or customer reference. */
   reference: string | null;
   /** The total the buyer saw, exactly as the API returned it. */
